@@ -1,0 +1,3 @@
+# Koruma kancaları tüm işletim sistemlerinde (özellikle Windows Git Bash) sorunsuz çalışsın diye LF kalmalıdır
+.githooks/* text eol=lf
+*.sh text eol=lf

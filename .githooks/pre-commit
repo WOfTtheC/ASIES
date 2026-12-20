@@ -19,10 +19,10 @@ if [ "$ASIES_ALLOW_MAIN" = "1" ] && ! git rev-parse --verify HEAD >/dev/null 2>&
   exit 0
 fi
 
-# Rolü .asies-role dosyasından veya dal adından belirle
+# Rolü .asies-role dosyasından veya dal adından belirle (BOM ve boşlukları temizle)
 ROLE=""
 if [ -f ".asies-role" ]; then
-  ROLE=$(tr -d '\r\n ' < .asies-role)
+  ROLE=$(tr -cd 'a-z0-9-' < .asies-role)
 else
   case "$BRANCH" in
     feature/ana-site) ROLE="ana-site" ;;
@@ -78,7 +78,7 @@ if [ -n "$VIOLATIONS" ]; then
   echo ""
   echo "❌ [ASIES KORUMA] Yetkin dışındaki dosyalarda değişiklik tespit edildi!"
   echo "   Aktif rolün: $ROLE"
-  echo "   Engellenen dosyalar:$VIOLATIONS"
+  printf "   Engellenen dosyalar:%b\n" "$VIOLATIONS"
   echo ""
   echo "   Her ekip üyesi yalnızca kendi klasörünü düzenleyebilir."
   echo "   Bu değişiklikleri geri almak için: git restore --staged <dosya>"
