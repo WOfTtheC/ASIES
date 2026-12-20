@@ -124,7 +124,7 @@
     if (btn) {
       const syncSoundLabel = function () {
         const on = window.AsiesAudio.isEnabled();
-        if (label) label.textContent = on ? 'Ses: Açık' : 'Ses: Kapalı';
+        if (label) label.textContent = on ? 'Sayfa Sesi: Açık' : 'Sayfa Sesi: Kapalı';
       };
       syncSoundLabel();
       btn.addEventListener('click', function () {
@@ -146,6 +146,48 @@
         syncMusicLabel();
       });
     }
+
+    // Melodi ses yüksekliği kaydırma çubuğu
+    const slider = document.getElementById('music-volume-slider');
+    const volumeValue = document.getElementById('music-volume-value');
+    if (slider) {
+      const initialPct = Math.round(window.AsiesAudio.getMusicVolume() * 100);
+      slider.value = String(initialPct);
+      if (volumeValue) volumeValue.textContent = '%' + initialPct;
+
+      slider.addEventListener('input', function () {
+        const pct = Number(slider.value);
+        if (volumeValue) volumeValue.textContent = '%' + pct;
+        window.AsiesAudio.setMusicVolume(pct / 100);
+      });
+    }
+
+    // Melodi modu seçici (Otomatik / Ihlamur Kütüphanesi / Sabah Bahçesi)
+    const modeButtons = document.querySelectorAll('[data-music-mode]');
+    const syncModeButtons = function () {
+      const activeMode = window.AsiesAudio.getMusicMode();
+      modeButtons.forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-music-mode') === activeMode);
+      });
+    };
+    syncModeButtons();
+    modeButtons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        const mode = b.getAttribute('data-music-mode');
+        window.AsiesAudio.setMusicMode(mode);
+        syncModeButtons();
+      });
+    });
+
+    // Şu an çalan melodi etiketi
+    const trackLabel = document.getElementById('current-track-label');
+    const updateTrackLabel = function (track) {
+      if (trackLabel && track) {
+        trackLabel.textContent = 'Çalan: ' + track.name;
+      }
+    };
+    updateTrackLabel(window.AsiesAudio.getCurrentTrack());
+    window.AsiesAudio.onTrackChange(updateTrackLabel);
 
     // Site açıldığında huzurlu arka plan melodisini başlat (tarayıcı izni varsa hemen, yoksa ilk etkileşimde)
     if (window.AsiesAudio.isMusicEnabled()) {

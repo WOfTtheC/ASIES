@@ -55,21 +55,13 @@
       </a>
 
       <nav class="book-nav" aria-label="Üst menü">
-        <button type="button" class="bookmark-pill" id="music-toggle-btn" aria-label="Huzurlu arka plan müziğini aç veya kapat" title="Arka plan melodisini aç/kapat">
+        <button type="button" class="bookmark-pill" id="audio-menu-btn" popovertarget="audio-menu" aria-label="Ses ve melodi ayarları">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 18V5l12-2v13"/>
             <circle cx="6" cy="18" r="3"/>
             <circle cx="18" cy="16" r="3"/>
           </svg>
-          <span id="music-toggle-label">Müzik: Açık</span>
-        </button>
-        <button type="button" class="bookmark-pill" id="sound-toggle-btn" aria-label="Sayfa seslerini aç veya kapat" title="Sayfa seslerini aç/kapat">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-          </svg>
-          <span id="sound-toggle-label">Ses: Açık</span>
+          <span>Ses &amp; Melodi</span>
         </button>
         <button type="button" class="bookmark-pill" id="header-notes-btn">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -251,6 +243,43 @@
       <button type="button" class="book-footer__replay" id="replay-book-intro">Kitabı Tekrar Aç</button>
       <span class="book-footer__page-num">— Sayfa 1 —</span>
     </footer>
+  </div>
+
+  <!-- Ses & Melodi Kontrol Menüsü (Native Popover) -->
+  <div id="audio-menu" popover class="audio-popover" aria-label="Ses ve Melodi Kontrolü">
+    <div class="audio-popover__header">
+      <div>
+        <h2 class="audio-popover__title">Ses &amp; Melodi</h2>
+        <p class="audio-popover__now" id="current-track-label">Çalan: Ihlamur Kütüphanesi</p>
+      </div>
+      <button type="button" class="notes-dialog__close" popovertarget="audio-menu" popovertargetaction="hide" aria-label="Menüyü kapat">&times;</button>
+    </div>
+
+    <div class="audio-popover__group">
+      <div class="audio-popover__row">
+        <label for="music-volume-slider" class="audio-popover__label">Melodi Ses Yüksekliği</label>
+        <span class="audio-popover__value" id="music-volume-value">%60</span>
+      </div>
+      <input type="range" id="music-volume-slider" class="audio-slider" min="0" max="100" value="60">
+    </div>
+
+    <div class="audio-popover__group">
+      <span class="audio-popover__label">Melodi Seçimi</span>
+      <div class="audio-mode-list" role="group" aria-label="Melodi modu">
+        <button type="button" class="audio-mode-btn" data-music-mode="auto">Otomatik Sırayla</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="linden">1. Ihlamur Kütüphanesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="garden">2. Sabah Bahçesi</button>
+      </div>
+    </div>
+
+    <div class="audio-popover__toggles">
+      <button type="button" class="bookmark-pill" id="music-toggle-btn">
+        <span id="music-toggle-label">Müzik: Açık</span>
+      </button>
+      <button type="button" class="bookmark-pill" id="sound-toggle-btn">
+        <span id="sound-toggle-label">Sayfa Sesi: Açık</span>
+      </button>
+    </div>
   </div>
 
   <!-- Notlarım Ders Seçim Paneli (Native Modal Dialog) -->

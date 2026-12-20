@@ -1,15 +1,16 @@
 /**
- * ASIES — Web Audio Kitap Sesleri & Huzurlu Çalışma Melodisi Motoru (AsiesAudio)
- * Harici ses dosyası gerektirmeden:
- *  - Belirgin ve doğal kitap açılma / sayfa çevirme sesleri
- *  - Sakin, doğa ve kütüphane atmosferine uygun huzurlu arka plan melodisi
- * üretir. Tüm ders sayfaları da aynı ses motorunu kullanabilir.
+ * ASIES — Web Audio Kitap Sesleri & Çoklu Huzurlu Melodi Motoru (AsiesAudio)
+ * - Yükseltilmiş doğal kitap açılma & sayfa çevirme sesleri
+ * - 2 farklı huzurlu arka plan melodisi (otomatik sırayla değişerek çalar)
+ * - Ayarlanabilir melodi ses yüksekliği (localStorage'da saklanır)
  */
 (function (global) {
   'use strict';
 
   const SOUND_KEY = 'asies_v1_sound_enabled';
   const MUSIC_KEY = 'asies_v1_music_enabled';
+  const VOLUME_KEY = 'asies_v1_music_volume';
+  const MODE_KEY = 'asies_v1_music_mode'; // 'auto' | 'linden' | 'garden'
 
   let audioCtx = null;
   let masterOut = null;
@@ -19,41 +20,98 @@
   let musicTimer = null;
   let musicPlaying = false;
   let stepIndex = 0;
+  let currentTrackIdx = 0;
+  let cyclesOnTrack = 0;
+  const trackListeners = [];
 
-  // Sıcak F Majör / D Minör kütüphane-doğa akor yürüyüşü (Hz)
-  const CHORDS = [
-    { pad: [174.61, 220.0, 261.63, 329.63], melody: [349.23, 440.0, 523.25, 659.25, 587.33] }, // Fmaj7
-    { pad: [146.83, 220.0, 261.63, 349.23], melody: [293.66, 349.23, 440.0, 523.25, 587.33] }, // Dm7
-    { pad: [233.08, 293.66, 349.23, 440.0], melody: [349.23, 440.0, 466.16, 587.33, 698.46] }, // Bbmaj7
-    { pad: [196.0, 261.63, 329.63, 440.0],  melody: [329.63, 392.0, 440.0, 523.25, 659.25] }   // C6
+  // İki farklı karakterde huzurlu çalışma melodisi
+  const TRACKS = [
+    {
+      id: 'linden',
+      name: 'Ihlamur Kütüphanesi',
+      style: 'piano',
+      tempoMs: 620,
+      pattern: [0, 2, 3, null, 4, 2, null, 1],
+      chords: [
+        { pad: [174.61, 220.0, 261.63, 329.63], melody: [349.23, 440.0, 523.25, 659.25, 587.33] }, // Fmaj7
+        { pad: [146.83, 220.0, 261.63, 349.23], melody: [293.66, 349.23, 440.0, 523.25, 587.33] }, // Dm7
+        { pad: [233.08, 293.66, 349.23, 440.0], melody: [349.23, 440.0, 466.16, 587.33, 698.46] }, // Bbmaj7
+        { pad: [196.0, 261.63, 329.63, 440.0],  melody: [329.63, 392.0, 440.0, 523.25, 659.25] }   // C6
+      ]
+    },
+    {
+      id: 'garden',
+      name: 'Sabah Bahçesi',
+      style: 'harp',
+      tempoMs: 520,
+      pattern: [0, 1, 3, 2, 4, null, 3, 1],
+      chords: [
+        { pad: [196.0, 246.94, 293.66, 369.99], melody: [392.0, 493.88, 587.33, 739.99, 659.25] }, // Gmaj7
+        { pad: [164.81, 246.94, 293.66, 369.99], melody: [329.63, 392.0, 493.88, 587.33, 659.25] }, // Em9
+        { pad: [261.63, 329.63, 392.0, 493.88], melody: [392.0, 493.88, 523.25, 659.25, 783.99] }, // Cmaj7
+        { pad: [146.83, 220.0, 293.66, 369.99], melody: [369.99, 440.0, 587.33, 659.25, 493.88] }  // D6
+      ]
+    }
   ];
 
-  // Her akor boyunca çalınacak sakin nota sırası (null = huzurlu nefes boşluğu)
-  const MELODY_PATTERN = [0, 2, 3, null, 4, 2, null, 1];
-
-  function readFlag(key, fallback) {
+  function readStorage(key, fallback) {
     try {
       const val = global.localStorage.getItem(key);
-      return val === null ? fallback : val === 'true';
+      return val === null ? fallback : val;
     } catch (e) {
       return fallback;
     }
   }
 
-  function writeFlag(key, enabled) {
+  function writeStorage(key, val) {
     try {
-      global.localStorage.setItem(key, enabled ? 'true' : 'false');
+      global.localStorage.setItem(key, String(val));
     } catch (e) {
       // yoksay
     }
   }
 
   function isEnabled() {
-    return readFlag(SOUND_KEY, true);
+    return readStorage(SOUND_KEY, 'true') === 'true';
   }
 
   function isMusicEnabled() {
-    return readFlag(MUSIC_KEY, true);
+    return readStorage(MUSIC_KEY, 'true') === 'true';
+  }
+
+  function getMusicVolume() {
+    const raw = parseFloat(readStorage(VOLUME_KEY, '0.6'));
+    if (Number.isNaN(raw)) return 0.6;
+    return Math.min(1, Math.max(0, raw));
+  }
+
+  function getMusicMode() {
+    const mode = readStorage(MODE_KEY, 'auto');
+    if (mode === 'linden' || mode === 'garden') return mode;
+    return 'auto';
+  }
+
+  function applyMusicVolume(smooth) {
+    if (!audioCtx || !musicGain) return;
+    const target = isMusicEnabled() && musicPlaying ? getMusicVolume() * 0.72 : 0.0001;
+    const now = audioCtx.currentTime;
+    musicGain.gain.cancelScheduledValues(now);
+    if (smooth) {
+      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, target), now + 0.18);
+    } else {
+      musicGain.gain.setValueAtTime(Math.max(0.0001, target), now);
+    }
+  }
+
+  function notifyTrackListeners() {
+    const current = TRACKS[currentTrackIdx];
+    trackListeners.forEach(function (fn) {
+      try {
+        fn(current);
+      } catch (e) {
+        // yoksay
+      }
+    });
   }
 
   function getContext() {
@@ -61,7 +119,6 @@
     if (!AudioCtx) return null;
     if (!audioCtx) {
       audioCtx = new AudioCtx();
-      // Ses yükseltildiğinde bozulmayı önleyen yumuşak kompresör
       const comp = audioCtx.createDynamicsCompressor();
       comp.threshold.setValueAtTime(-14, audioCtx.currentTime);
       comp.knee.setValueAtTime(18, audioCtx.currentTime);
@@ -72,7 +129,7 @@
       masterOut = comp;
 
       musicGain = audioCtx.createGain();
-      musicGain.gain.setValueAtTime(0.42, audioCtx.currentTime);
+      musicGain.gain.setValueAtTime(getMusicVolume() * 0.72, audioCtx.currentTime);
       musicGain.connect(masterOut);
     }
     return audioCtx;
@@ -150,23 +207,22 @@
     osc.stop(startTime + 0.22);
   }
 
-  // Yumuşak arka plan akor pedi (sıcak ve sakin)
-  function playPadChord(ctx, freqs, duration) {
+  function playPadChord(ctx, freqs, duration, isHarp) {
     const now = ctx.currentTime;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(560, now);
+    lp.frequency.setValueAtTime(isHarp ? 680 : 540, now);
     lp.connect(musicGain);
 
     freqs.forEach(function (f) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
+      osc.type = isHarp ? 'sine' : 'triangle';
       osc.frequency.setValueAtTime(f, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.045, now + 1.1);
-      gain.gain.setValueAtTime(0.042, now + duration - 1.1);
+      gain.gain.linearRampToValueAtTime(isHarp ? 0.05 : 0.045, now + 0.9);
+      gain.gain.setValueAtTime(0.042, now + Math.max(1.2, duration - 1.0));
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.2);
 
       osc.connect(gain);
@@ -176,62 +232,114 @@
     });
   }
 
-  // Huzurlu keçe piyano / müzik kutusu melodi notası
-  function playMelodyNote(ctx, freq) {
+  function playMelodyNote(ctx, freq, style) {
     const now = ctx.currentTime;
     const oscMain = ctx.createOscillator();
     const oscOver = ctx.createOscillator();
     const lp = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
-    oscMain.type = 'sine';
-    oscMain.frequency.setValueAtTime(freq, now);
+    if (style === 'harp') {
+      // Ferah arp / kalimba tınısı
+      oscMain.type = 'triangle';
+      oscMain.frequency.setValueAtTime(freq, now);
+      oscOver.type = 'sine';
+      oscOver.frequency.setValueAtTime(freq * 3, now);
 
-    oscOver.type = 'triangle';
-    oscOver.frequency.setValueAtTime(freq * 2, now);
+      const overGain = ctx.createGain();
+      overGain.gain.setValueAtTime(0.09, now);
 
-    const overGain = ctx.createGain();
-    overGain.gain.setValueAtTime(0.14, now);
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2400, now);
+      lp.frequency.exponentialRampToValueAtTime(780, now + 1.15);
 
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(1600, now);
-    lp.frequency.exponentialRampToValueAtTime(620, now + 1.5);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.115, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.11, now + 0.035);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
+      oscMain.connect(lp);
+      oscOver.connect(overGain);
+      overGain.connect(lp);
+      lp.connect(gain);
+      gain.connect(musicGain);
 
-    oscMain.connect(lp);
-    oscOver.connect(overGain);
-    overGain.connect(lp);
-    lp.connect(gain);
-    gain.connect(musicGain);
+      oscMain.start(now);
+      oscOver.start(now);
+      oscMain.stop(now + 1.4);
+      oscOver.stop(now + 1.4);
+    } else {
+      // Sıcak keçe piyano tınısı
+      oscMain.type = 'sine';
+      oscMain.frequency.setValueAtTime(freq, now);
+      oscOver.type = 'triangle';
+      oscOver.frequency.setValueAtTime(freq * 2, now);
 
-    oscMain.start(now);
-    oscOver.start(now);
-    oscMain.stop(now + 1.9);
-    oscOver.stop(now + 1.9);
+      const overGain = ctx.createGain();
+      overGain.gain.setValueAtTime(0.14, now);
+
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1600, now);
+      lp.frequency.exponentialRampToValueAtTime(620, now + 1.5);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.115, now + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
+
+      oscMain.connect(lp);
+      oscOver.connect(overGain);
+      overGain.connect(lp);
+      lp.connect(gain);
+      gain.connect(musicGain);
+
+      oscMain.start(now);
+      oscOver.start(now);
+      oscMain.stop(now + 1.9);
+      oscOver.stop(now + 1.9);
+    }
   }
 
-  function scheduleMusicTick() {
+  function scheduleNextTick() {
     if (!musicPlaying || !isMusicEnabled()) return;
     const ctx = getContext();
     if (!ctx || ctx.state !== 'running') return;
 
-    const chordIdx = Math.floor(stepIndex / 8) % CHORDS.length;
+    const track = TRACKS[currentTrackIdx];
+    const totalStepsInCycle = track.chords.length * 8;
+    const chordIdx = Math.floor(stepIndex / 8) % track.chords.length;
     const posInChord = stepIndex % 8;
-    const chord = CHORDS[chordIdx];
+    const chord = track.chords[chordIdx];
 
     if (posInChord === 0) {
-      playPadChord(ctx, chord.pad, 4.9);
+      playPadChord(ctx, chord.pad, (track.tempoMs * 8) / 1000, track.style === 'harp');
     }
 
-    const noteSlot = MELODY_PATTERN[posInChord];
+    const noteSlot = track.pattern[posInChord];
     if (noteSlot !== null && chord.melody[noteSlot]) {
-      playMelodyNote(ctx, chord.melody[noteSlot]);
+      playMelodyNote(ctx, chord.melody[noteSlot], track.style);
     }
 
     stepIndex++;
+
+    // Otomatik modda her 2 döngüde (~18-20 sn) diğer huzurlu melodiye yumuşak geçiş yap
+    if (stepIndex >= totalStepsInCycle) {
+      stepIndex = 0;
+      cyclesOnTrack++;
+      if (getMusicMode() === 'auto' && cyclesOnTrack >= 2) {
+        cyclesOnTrack = 0;
+        currentTrackIdx = (currentTrackIdx + 1) % TRACKS.length;
+        notifyTrackListeners();
+        musicTimer = setTimeout(scheduleNextTick, 1400); // Melodiler arası sakin nefes
+        return;
+      }
+    }
+
+    musicTimer = setTimeout(scheduleNextTick, track.tempoMs);
+  }
+
+  function syncTrackIndexWithMode() {
+    const mode = getMusicMode();
+    if (mode === 'linden') currentTrackIdx = 0;
+    else if (mode === 'garden') currentTrackIdx = 1;
   }
 
   function startMusicInternal() {
@@ -239,14 +347,16 @@
     const ctx = getContext();
     if (!ctx) return;
 
+    syncTrackIndexWithMode();
+
     const begin = function () {
       if (!isMusicEnabled() || musicPlaying || ctx.state !== 'running') return;
       musicPlaying = true;
       musicGain.gain.cancelScheduledValues(ctx.currentTime);
-      musicGain.gain.setValueAtTime(0.001, ctx.currentTime);
-      musicGain.gain.linearRampToValueAtTime(0.45, ctx.currentTime + 1.2);
-      scheduleMusicTick();
-      musicTimer = setInterval(scheduleMusicTick, 620);
+      musicGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, getMusicVolume() * 0.72), ctx.currentTime + 1.0);
+      notifyTrackListeners();
+      scheduleNextTick();
     };
 
     if (ctx.state === 'suspended') {
@@ -259,13 +369,13 @@
   function stopMusicInternal() {
     musicPlaying = false;
     if (musicTimer) {
-      clearInterval(musicTimer);
+      clearTimeout(musicTimer);
       musicTimer = null;
     }
     if (audioCtx && musicGain) {
       const now = audioCtx.currentTime;
       musicGain.gain.cancelScheduledValues(now);
-      musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+      musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.3);
     }
   }
 
@@ -283,7 +393,6 @@
     }
   }
 
-  // İlk kullanıcı etkileşiminde hem AudioContext'i uyandır hem huzurlu melodiyi başlat
   function unlockOnFirstGesture() {
     const unlock = function () {
       const ctx = getContext();
@@ -306,17 +415,58 @@
   const AsiesAudio = {
     isEnabled: isEnabled,
     isMusicEnabled: isMusicEnabled,
+    getMusicVolume: getMusicVolume,
+    getMusicMode: getMusicMode,
+
+    getTracks() {
+      return TRACKS.map(function (t) {
+        return { id: t.id, name: t.name };
+      });
+    },
+
+    getCurrentTrack() {
+      return { id: TRACKS[currentTrackIdx].id, name: TRACKS[currentTrackIdx].name };
+    },
+
+    onTrackChange(fn) {
+      if (typeof fn === 'function') trackListeners.push(fn);
+    },
+
+    setMusicVolume(value) {
+      const clamped = Math.min(1, Math.max(0, Number(value) || 0));
+      writeStorage(VOLUME_KEY, clamped.toFixed(2));
+      applyMusicVolume(true);
+      return clamped;
+    },
+
+    setMusicMode(mode) {
+      const next = mode === 'linden' || mode === 'garden' ? mode : 'auto';
+      writeStorage(MODE_KEY, next);
+      if (next === 'linden') currentTrackIdx = 0;
+      else if (next === 'garden') currentTrackIdx = 1;
+      stepIndex = 0;
+      cyclesOnTrack = 0;
+      notifyTrackListeners();
+
+      if (musicPlaying) {
+        if (musicTimer) clearTimeout(musicTimer);
+        scheduleNextTick();
+      } else if (isMusicEnabled()) {
+        startMusicInternal();
+      }
+      return next;
+    },
 
     toggle() {
       const next = !isEnabled();
-      writeFlag(SOUND_KEY, next);
+      writeStorage(SOUND_KEY, next ? 'true' : 'false');
       if (next) this.playPageFlip();
       return next;
     },
 
     toggleMusic() {
       const next = !isMusicEnabled();
-      writeFlag(MUSIC_KEY, next);
+      writeStorage(MUSIC_KEY, next ? 'true' : 'false');
       if (next) {
         startMusicInternal();
       } else {
@@ -333,7 +483,6 @@
       stopMusicInternal();
     },
 
-    /** Yükseltilmiş ve net sayfa çevirme sesi */
     playPageFlip() {
       withUnlockedContext(function (ctx) {
         const t = ctx.currentTime;
@@ -342,7 +491,6 @@
       });
     },
 
-    /** Yükseltilmiş kitap açılma sesi */
     playBookOpen() {
       withUnlockedContext(function (ctx) {
         const t = ctx.currentTime;
