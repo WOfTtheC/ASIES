@@ -198,76 +198,28 @@
     return audioCtx;
   }
 
-  function getPaperNoiseBuffer(ctx) {
-    if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
-      return noiseBuffer;
-    }
-    const length = Math.floor(ctx.sampleRate * 1.2);
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-    for (let i = 0; i < length; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.12;
-      b6 = white * 0.115926;
-    }
-
-    noiseBuffer = buffer;
-    return buffer;
-  }
-
-  function triggerPaperSweep(ctx, startTime, duration, startFreq, peakFreq, endFreq, peakGain, qVal) {
-    const src = ctx.createBufferSource();
-    src.buffer = getPaperNoiseBuffer(ctx);
-
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.setValueAtTime(320, startTime);
-
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.Q.setValueAtTime(qVal || 1.25, startTime);
-    bp.frequency.setValueAtTime(startFreq, startTime);
-    bp.frequency.exponentialRampToValueAtTime(peakFreq, startTime + duration * 0.42);
-    bp.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
-
+  // Temiz, cızırtısız sıcak ahşap / arp efekt notası
+  function playCozyTone(ctx, startTime, freq, duration, peakGain, type) {
+    const osc = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
     const gain = ctx.createGain();
+
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1400, startTime);
+
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.exponentialRampToValueAtTime(peakGain, startTime + duration * 0.22);
-    gain.gain.exponentialRampToValueAtTime(peakGain * 0.58, startTime + duration * 0.68);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
-    src.connect(hp);
-    hp.connect(bp);
-    bp.connect(gain);
+    osc.connect(lp);
+    lp.connect(gain);
     gain.connect(masterOut);
 
-    src.start(startTime, Math.random() * 0.25, duration + 0.04);
-    src.stop(startTime + duration + 0.05);
-  }
-
-  function triggerCoverThud(ctx, startTime) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(132, startTime);
-    osc.frequency.exponentialRampToValueAtTime(52, startTime + 0.18);
-
-    gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.18, startTime + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.2);
-
-    osc.connect(gain);
-    gain.connect(masterOut);
     osc.start(startTime);
-    osc.stop(startTime + 0.22);
+    osc.stop(startTime + duration + 0.03);
   }
 
   // Çok yumuşak, kısa ve uğultusuz bas dokunuşu
@@ -590,21 +542,23 @@
       stopMusicInternal();
     },
 
+    /** Yumuşak, cızırtısız sayfa / panel açılış dokunuşu */
     playPageFlip() {
       withUnlockedContext(function (ctx) {
         const t = ctx.currentTime;
-        triggerPaperSweep(ctx, t, 0.29, 920, 3100, 1200, 0.52, 1.15);
-        triggerPaperSweep(ctx, t + 0.16, 0.15, 1450, 920, 600, 0.24, 1.7);
+        playCozyTone(ctx, t, 392.0, 0.14, 0.14, 'triangle');        // G4 sıcak dokunuş
+        playCozyTone(ctx, t + 0.055, 523.25, 0.18, 0.12, 'sine');   // C5 yumuşak tını
       });
     },
 
+    /** Sıcak masal kitabı açılış arp akoru */
     playBookOpen() {
       withUnlockedContext(function (ctx) {
         const t = ctx.currentTime;
-        triggerCoverThud(ctx, t + 0.04);
-        triggerPaperSweep(ctx, t + 0.05, 0.44, 520, 1550, 760, 0.44, 0.92);
-        triggerPaperSweep(ctx, t + 0.34, 0.36, 900, 2850, 1120, 0.5, 1.2);
-        triggerPaperSweep(ctx, t + 0.56, 0.3, 1100, 2400, 900, 0.34, 1.35);
+        playCozyTone(ctx, t + 0.02, 261.63, 0.42, 0.14, 'sine');    // C4
+        playCozyTone(ctx, t + 0.12, 329.63, 0.44, 0.13, 'triangle');// E4
+        playCozyTone(ctx, t + 0.22, 392.0, 0.48, 0.14, 'sine');     // G4
+        playCozyTone(ctx, t + 0.34, 523.25, 0.58, 0.11, 'sine');    // C5
       });
     }
   };
