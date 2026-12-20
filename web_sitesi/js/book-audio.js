@@ -1,12 +1,8 @@
 /**
- * ASIES — Web Audio Kitap Sesleri & Melodi Motoru (AsiesAudio)
- * - Sürekli uğultu/pad sesi YOKTUR; tüm notalar temiz ve doğal sönümlü çalar.
- * - 4 farklı karakterde melodi (Otomatik Sırayla veya manuel seçim):
- *   1) Ihlamur Kütüphanesi (Akıcı sıcak piyano)
- *   2) Sabah Bahçesi (Ferah arp / kalimba)
- *   3) Orman Şenliği (Enerjik dans ritmi & marimba)
- *   4) Karanlık Orman Gecesi (Yankılı gece müzik kutusu)
- * - Yükseltilmiş doğal kitap açılma ve sayfa çevirme sesleri
+ * ASIES — Web Audio Kitap Sesleri & Yumuşak Çalışma Melodileri Motoru (AsiesAudio)
+ * - Sürekli uğultu/pad sesi YOKTUR.
+ * - Sıcak alçak-geçiren filtre (warm lowpass) ve orta oktav notalarla kulağı yormaz.
+ * - 5 farklı sakin/ritmik melodi + doğal kitap açılma & sayfa çevirme sesleri.
  */
 (function (global) {
   'use strict';
@@ -14,11 +10,12 @@
   const SOUND_KEY = 'asies_v1_sound_enabled';
   const MUSIC_KEY = 'asies_v1_music_enabled';
   const VOLUME_KEY = 'asies_v1_music_volume';
-  const MODE_KEY = 'asies_v1_music_mode'; // 'auto' | 'linden' | 'garden' | 'dance' | 'forest'
+  const MODE_KEY = 'asies_v1_music_mode';
 
   let audioCtx = null;
   let masterOut = null;
   let musicGain = null;
+  let musicWarmFilter = null;
   let noiseBuffer = null;
 
   let musicTimer = null;
@@ -28,11 +25,11 @@
   let cyclesOnTrack = 0;
   const trackListeners = [];
 
-  // Nota frekans sözlüğü (Hz)
+  // Kulağı yormayan sıcak alt ve orta oktav frekansları (Hz)
   const N = {
-    A2: 110.0, B2: 123.47, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, A3: 220.0, Bb3: 233.08, B3: 246.94,
+    A2: 110.0, B2: 123.47, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, Bb3: 233.08, B3: 246.94,
     C4: 261.63, Cs4: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, A4: 440.0, Bb4: 466.16, B4: 493.88,
-    C5: 523.25, Cs5: 554.37, D5: 587.33, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, A5: 880.0
+    C5: 523.25, D5: 587.33, E5: 659.25
   };
 
   const TRACKS = [
@@ -40,76 +37,74 @@
       id: 'linden',
       name: 'Ihlamur Kütüphanesi',
       style: 'piano',
-      tempoMs: 420,
-      // 16 adımlı akıcı, lirik piyano melodisi + kısa dokunuşlu sol el basları
-      melody: [N.F4, N.A4, N.C5, null, N.D5, N.C5, N.A4, null, N.Bb4, N.A4, N.G4, N.F4, N.G4, null, N.A4, null],
+      tempoMs: 650,
+      melody: [N.F4, null, N.A4, null, N.C5, N.A4, null, null, N.Bb4, null, N.A4, N.G4, N.F4, null, N.G4, null],
       bass:   [N.F3, null, null, null, N.D3, null, null, null, N.Bb3, null, null, null, N.C3, null, null, null]
     },
     {
       id: 'garden',
       name: 'Sabah Bahçesi',
       style: 'harp',
-      tempoMs: 360,
-      melody: [N.G4, N.B4, N.D5, N.Fs5, N.E5, null, N.D5, N.B4, N.C5, N.E5, N.G5, N.E5, N.D5, null, N.B4, null],
+      tempoMs: 580,
+      melody: [N.G4, null, N.B4, N.D5, null, N.B4, null, null, N.C5, null, N.B4, N.A4, N.G4, null, null, null],
       bass:   [N.G3, null, null, null, N.E3, null, null, null, N.C3, null, null, null, N.D3, null, null, null]
     },
     {
       id: 'dance',
       name: 'Orman Şenliği (Dans)',
       style: 'dance',
-      tempoMs: 220,
-      // Neşeli, zıplayan dans melodisi (D Majör) + ritmik vuruşlar
+      tempoMs: 340,
+      // Rahat, neşeli ve yormayan hafif dans ritmi
       melody: [
-        N.D5, N.Fs5, N.A5, N.Fs5, N.G5, N.E5, N.Fs5, N.D5,
-        N.E5, N.G5, N.Fs5, N.E5, N.D5, N.Cs5, N.D5, null,
-        N.A4, N.D5, N.Fs5, N.A5, N.B4, N.G5, N.Fs5, N.E5,
-        N.D5, N.E5, N.Fs5, N.G5, N.A5, null, N.Fs5, null
+        N.D4, null, N.Fs4, N.A4, null, N.G4, N.Fs4, null,
+        N.E4, null, N.G4, N.Fs4, N.D4, null, null, null,
+        N.A4, null, N.B4, N.A4, null, N.G4, N.Fs4, null,
+        N.E4, N.Fs4, N.G4, null, N.Fs4, null, null, null
       ],
       bass: [
-        N.D3, null, N.A3, null, N.G3, null, N.D3, null,
-        N.A2, null, N.E3, null, N.D3, null, N.A2, null,
-        N.D3, null, N.A3, null, N.G3, null, N.B2, null,
-        N.A2, null, N.E3, null, N.D3, null, N.A2, null
+        N.D3, null, null, null, N.G3, null, null, null,
+        N.A2, null, null, null, N.D3, null, null, null,
+        N.D3, null, null, null, N.G3, null, null, null,
+        N.A2, null, null, null, N.D3, null, null, null
       ],
       beat: [
-        1, 0, 2, 0, 1, 0, 2, 2,
-        1, 0, 2, 0, 1, 0, 2, 0,
-        1, 0, 2, 0, 1, 0, 2, 2,
-        1, 0, 2, 0, 1, 2, 2, 0
+        1, 0, 0, 2, 1, 0, 2, 0,
+        1, 0, 0, 2, 1, 0, 0, 0,
+        1, 0, 0, 2, 1, 0, 2, 0,
+        1, 0, 2, 0, 1, 0, 0, 0
       ]
     },
     {
       id: 'forest',
       name: 'Karanlık Orman Gecesi',
       style: 'forest',
-      tempoMs: 520,
-      melody: [N.A4, null, N.E5, N.C5, N.B4, null, N.G4, null, N.F4, N.A4, N.C5, N.E5, N.D5, null, N.B4, null],
+      tempoMs: 760,
+      melody: [N.A3, null, N.E4, null, N.C4, null, N.B3, null, N.F4, null, N.E4, null, N.D4, null, null, null],
       bass:   [N.A2, null, null, null, N.E3, null, null, null, N.F3, null, null, null, N.E3, null, null, null]
     },
     {
       id: 'jungle',
       name: 'Tropik Ada Macerası (Jungle)',
       style: 'jungle',
-      tempoMs: 205,
-      // Tropik ada macerası: neşeli marimba + bongo/conga ritmi + ada bası
+      tempoMs: 330,
+      // Sakin ve sıcak tropik ada marimba + yumuşak conga/bongo
       melody: [
-        N.E5, null, N.G5, N.A5, null, N.G5, N.E5, N.D5,
-        N.C5, N.D5, N.E5, null, N.G5, null, N.E5, null,
-        N.A5, null, N.G5, N.E5, N.D5, N.E5, N.G5, null,
-        N.E5, N.D5, N.C5, N.D5, N.E5, null, null, null
+        N.E4, null, N.G4, N.A4, null, N.G4, null, N.E4,
+        N.C4, null, N.D4, N.E4, null, null, null, null,
+        N.A4, null, N.G4, null, N.E4, N.D4, N.E4, null,
+        N.D4, null, N.C4, N.D4, N.E4, null, null, null
       ],
       bass: [
-        N.A2, null, null, N.E3, null, null, N.G3, null,
-        N.C3, null, null, N.G3, null, null, N.E3, null,
-        N.F3, null, null, N.C3, null, null, N.G3, null,
-        N.A2, null, N.E3, null, N.A2, null, null, null
+        N.A2, null, null, null, N.E3, null, null, null,
+        N.C3, null, null, null, N.G3, null, null, null,
+        N.F3, null, null, null, N.C3, null, null, null,
+        N.A2, null, null, null, N.E3, null, null, null
       ],
-      // 1 = alçak conga, 2 = yüksek bongo, 3 = tropik shaker
       beat: [
-        1, 3, 2, 3, 1, 2, 3, 2,
-        1, 3, 2, 3, 1, 2, 2, 3,
-        1, 3, 2, 3, 1, 2, 3, 2,
-        1, 2, 1, 2, 1, 3, 2, 3
+        1, 0, 2, 0, 1, 0, 2, 0,
+        1, 0, 2, 0, 1, 0, 0, 0,
+        1, 0, 2, 0, 1, 0, 2, 0,
+        1, 0, 2, 0, 1, 0, 0, 0
       ]
     }
   ];
@@ -140,8 +135,8 @@
   }
 
   function getMusicVolume() {
-    const raw = parseFloat(readStorage(VOLUME_KEY, '0.6'));
-    if (Number.isNaN(raw)) return 0.6;
+    const raw = parseFloat(readStorage(VOLUME_KEY, '0.45'));
+    if (Number.isNaN(raw)) return 0.45;
     return Math.min(1, Math.max(0, raw));
   }
 
@@ -153,11 +148,11 @@
 
   function applyMusicVolume(smooth) {
     if (!audioCtx || !musicGain) return;
-    const target = isMusicEnabled() && musicPlaying ? getMusicVolume() * 0.78 : 0.0001;
+    const target = isMusicEnabled() && musicPlaying ? getMusicVolume() * 0.48 : 0.0001;
     const now = audioCtx.currentTime;
     musicGain.gain.cancelScheduledValues(now);
     if (smooth) {
-      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, target), now + 0.16);
+      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, target), now + 0.18);
     } else {
       musicGain.gain.setValueAtTime(Math.max(0.0001, target), now);
     }
@@ -180,16 +175,24 @@
     if (!audioCtx) {
       audioCtx = new AudioCtx();
       const comp = audioCtx.createDynamicsCompressor();
-      comp.threshold.setValueAtTime(-14, audioCtx.currentTime);
-      comp.knee.setValueAtTime(18, audioCtx.currentTime);
+      comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
+      comp.knee.setValueAtTime(20, audioCtx.currentTime);
       comp.ratio.setValueAtTime(4, audioCtx.currentTime);
-      comp.attack.setValueAtTime(0.005, audioCtx.currentTime);
-      comp.release.setValueAtTime(0.15, audioCtx.currentTime);
+      comp.attack.setValueAtTime(0.008, audioCtx.currentTime);
+      comp.release.setValueAtTime(0.2, audioCtx.currentTime);
       comp.connect(audioCtx.destination);
       masterOut = comp;
 
+      // Tüm melodiler için sıcak, kulak yormayan alçak-geçiren filtre
+      musicWarmFilter = audioCtx.createBiquadFilter();
+      musicWarmFilter.type = 'lowpass';
+      musicWarmFilter.frequency.setValueAtTime(1050, audioCtx.currentTime);
+      musicWarmFilter.Q.setValueAtTime(0.6, audioCtx.currentTime);
+
       musicGain = audioCtx.createGain();
-      musicGain.gain.setValueAtTime(getMusicVolume() * 0.78, audioCtx.currentTime);
+      musicGain.gain.setValueAtTime(getMusicVolume() * 0.48, audioCtx.currentTime);
+
+      musicWarmFilter.connect(musicGain);
       musicGain.connect(masterOut);
     }
     return audioCtx;
@@ -267,279 +270,141 @@
     osc.stop(startTime + 0.22);
   }
 
-  // Kısa, temiz ve uğultusuz bas dokunuşu (sürekli vınlama yok!)
-  function playSoftBassPluck(ctx, freq, isDance) {
+  // Çok yumuşak, kısa ve uğultusuz bas dokunuşu
+  function playSoftBassPluck(ctx, freq) {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
-    const lp = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
-    osc.type = isDance ? 'triangle' : 'sine';
+    osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, now);
 
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(isDance ? 520 : 420, now);
-
-    const dur = isDance ? 0.28 : 0.72;
+    const dur = 0.55;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(isDance ? 0.13 : 0.085, now + 0.015);
+    gain.gain.linearRampToValueAtTime(0.075, now + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-    osc.connect(lp);
-    lp.connect(gain);
-    gain.connect(musicGain);
+    osc.connect(gain);
+    gain.connect(musicWarmFilter);
 
     osc.start(now);
-    osc.stop(now + dur + 0.03);
+    osc.stop(now + dur + 0.04);
   }
 
-  // Dans ve Jungle melodileri için hafif ritmik davul / bongo / shaker vuruşları
-  function playDanceBeat(ctx, beatType, style) {
+  // Yumuşatılmış hafif ritim vuruşları (kulağı tırmalamaz)
+  function playSoftBeat(ctx, beatType, style) {
     const now = ctx.currentTime;
     if (style === 'jungle') {
       if (beatType === 1) {
-        // Alçak tropik conga
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(195, now);
-        osc.frequency.exponentialRampToValueAtTime(118, now + 0.11);
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.15, now + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        gain.gain.linearRampToValueAtTime(0.095, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
         osc.connect(gain);
-        gain.connect(musicGain);
+        gain.connect(musicWarmFilter);
         osc.start(now);
-        osc.stop(now + 0.15);
+        osc.stop(now + 0.14);
       } else if (beatType === 2) {
-        // Yüksek tropik bongo
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(360, now);
-        osc.frequency.exponentialRampToValueAtTime(245, now + 0.075);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.07);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.11, now + 0.004);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        gain.gain.linearRampToValueAtTime(0.07, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
         osc.connect(gain);
-        gain.connect(musicGain);
+        gain.connect(musicWarmFilter);
         osc.start(now);
-        osc.stop(now + 0.1);
-      } else if (beatType === 3) {
-        // Hafif tropik marakas / shaker
-        const src = ctx.createBufferSource();
-        src.buffer = getPaperNoiseBuffer(ctx);
-        const hp = ctx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.setValueAtTime(4200, now);
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.055, now + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-        src.connect(hp);
-        hp.connect(gain);
-        gain.connect(musicGain);
-        src.start(now, Math.random() * 0.3, 0.06);
-        src.stop(now + 0.06);
+        osc.stop(now + 0.095);
       }
       return;
     }
 
     if (beatType === 1) {
-      // Yumuşak kick
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(135, now);
-      osc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.09);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.13, now + 0.006);
+      gain.gain.linearRampToValueAtTime(0.085, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
       osc.connect(gain);
-      gain.connect(musicGain);
+      gain.connect(musicWarmFilter);
       osc.start(now);
       osc.stop(now + 0.12);
     } else if (beatType === 2) {
-      // Hafif ahşap ritim tıkı (woodblock)
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(840, now);
-      osc.frequency.exponentialRampToValueAtTime(520, now + 0.045);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(380, now + 0.045);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.065, now + 0.004);
+      gain.gain.linearRampToValueAtTime(0.042, now + 0.006);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
       osc.connect(gain);
-      gain.connect(musicGain);
+      gain.connect(musicWarmFilter);
       osc.start(now);
-      osc.stop(now + 0.06);
+      osc.stop(now + 0.065);
     }
   }
 
   function playMelodyNote(ctx, freq, style) {
     const now = ctx.currentTime;
 
-    if (style === 'jungle') {
-      // Tropik ahşap marimba + hafif ada flütü tınısı
-      const osc = ctx.createOscillator();
-      const over = ctx.createOscillator();
-      const overGain = ctx.createGain();
-      const gain = ctx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      over.type = 'sine';
-      over.frequency.setValueAtTime(freq * 2, now);
-      overGain.gain.setValueAtTime(0.18, now);
-      overGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.155, now + 0.007);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
-
-      osc.connect(gain);
-      over.connect(overGain);
-      overGain.connect(gain);
-      gain.connect(musicGain);
-
-      osc.start(now);
-      over.start(now);
-      osc.stop(now + 0.32);
-      over.stop(now + 0.32);
-      return;
-    }
-
-    if (style === 'dance') {
-      // Neşeli, parlak marimba / ahşap ksilofon tınısı
-      const osc = ctx.createOscillator();
-      const over = ctx.createOscillator();
-      const overGain = ctx.createGain();
-      const gain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      over.type = 'triangle';
-      over.frequency.setValueAtTime(freq * 4, now);
-      overGain.gain.setValueAtTime(0.08, now);
-      overGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.145, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-
-      osc.connect(gain);
-      over.connect(overGain);
-      overGain.connect(gain);
-      gain.connect(musicGain);
-
-      osc.start(now);
-      over.start(now);
-      osc.stop(now + 0.36);
-      over.stop(now + 0.36);
-      return;
-    }
-
     if (style === 'forest') {
-      // Gece ormanı yankılı kristal müzik kutusu (sürekli uğultusuz)
       [
-        { delay: 0, amp: 0.125, dur: 1.35 },
-        { delay: 0.24, amp: 0.042, dur: 1.0 }
+        { delay: 0, amp: 0.095, dur: 1.45 },
+        { delay: 0.3, amp: 0.032, dur: 1.1 }
       ].forEach(function (tap) {
         const start = now + tap.delay;
         const osc = ctx.createOscillator();
-        const over = ctx.createOscillator();
-        const overGain = ctx.createGain();
         const gain = ctx.createGain();
-
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, start);
-        over.type = 'sine';
-        over.frequency.setValueAtTime(freq * 2.002, start);
-        overGain.gain.setValueAtTime(0.14, start);
-
         gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.linearRampToValueAtTime(tap.amp, start + 0.02);
+        gain.gain.linearRampToValueAtTime(tap.amp, start + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + tap.dur);
-
         osc.connect(gain);
-        over.connect(overGain);
-        overGain.connect(gain);
-        gain.connect(musicGain);
-
+        gain.connect(musicWarmFilter);
         osc.start(start);
-        over.start(start);
-        osc.stop(start + tap.dur + 0.04);
-        over.stop(start + tap.dur + 0.04);
+        osc.stop(start + tap.dur + 0.05);
       });
       return;
     }
 
-    if (style === 'harp') {
-      // Ferah arp / kalimba tınısı
-      const osc = ctx.createOscillator();
-      const over = ctx.createOscillator();
-      const overGain = ctx.createGain();
-      const lp = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      over.type = 'sine';
-      over.frequency.setValueAtTime(freq * 2, now);
-      overGain.gain.setValueAtTime(0.12, now);
-
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(2200, now);
-      lp.frequency.exponentialRampToValueAtTime(780, now + 0.9);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.125, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
-
-      osc.connect(lp);
-      over.connect(overGain);
-      overGain.connect(lp);
-      lp.connect(gain);
-      gain.connect(musicGain);
-
-      osc.start(now);
-      over.start(now);
-      osc.stop(now + 1.1);
-      over.stop(now + 1.1);
-      return;
-    }
-
-    // Sıcak ve temiz akustik piyano tınısı
     const osc = ctx.createOscillator();
     const over = ctx.createOscillator();
     const overGain = ctx.createGain();
-    const lp = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
-    osc.type = 'sine';
+    const isRhythmic = style === 'dance' || style === 'jungle';
+    osc.type = style === 'harp' ? 'triangle' : 'sine';
     osc.frequency.setValueAtTime(freq, now);
-    over.type = 'triangle';
+
+    over.type = 'sine';
     over.frequency.setValueAtTime(freq * 2, now);
-    overGain.gain.setValueAtTime(0.14, now);
+    overGain.gain.setValueAtTime(isRhythmic ? 0.08 : 0.06, now);
 
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(1700, now);
-    lp.frequency.exponentialRampToValueAtTime(640, now + 1.0);
-
+    const dur = isRhythmic ? 0.42 : 1.15;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.13, now + 0.018);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+    gain.gain.linearRampToValueAtTime(isRhythmic ? 0.105 : 0.1, now + (isRhythmic ? 0.015 : 0.035));
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-    osc.connect(lp);
+    osc.connect(gain);
     over.connect(overGain);
-    overGain.connect(lp);
-    lp.connect(gain);
-    gain.connect(musicGain);
+    overGain.connect(gain);
+    gain.connect(musicWarmFilter);
 
     osc.start(now);
     over.start(now);
-    osc.stop(now + 1.2);
-    over.stop(now + 1.2);
+    osc.stop(now + dur + 0.04);
+    over.stop(now + dur + 0.04);
   }
 
   function scheduleNextTick() {
@@ -554,22 +419,25 @@
     const beatHit = track.beat ? track.beat[stepIndex] : 0;
 
     if (note) playMelodyNote(ctx, note, track.style);
-    if (bassNote) playSoftBassPluck(ctx, bassNote, track.style === 'dance' || track.style === 'jungle');
-    if (beatHit) playDanceBeat(ctx, beatHit, track.style);
+    if (bassNote) playSoftBassPluck(ctx, bassNote);
+    if (beatHit) playSoftBeat(ctx, beatHit, track.style);
 
     stepIndex++;
 
     if (stepIndex >= len) {
       stepIndex = 0;
       cyclesOnTrack++;
-      const maxCycles = track.style === 'dance' || track.style === 'jungle' ? 3 : 2;
+      const maxCycles = 2;
       if (getMusicMode() === 'auto' && cyclesOnTrack >= maxCycles) {
         cyclesOnTrack = 0;
         currentTrackIdx = (currentTrackIdx + 1) % TRACKS.length;
         notifyTrackListeners();
-        musicTimer = setTimeout(scheduleNextTick, 1000);
+        musicTimer = setTimeout(scheduleNextTick, 2200); // Melodiler arası sakin dinlenme
         return;
       }
+      // Aynı melodi tekrarından önce kısa sakin nefes
+      musicTimer = setTimeout(scheduleNextTick, 1200);
+      return;
     }
 
     musicTimer = setTimeout(scheduleNextTick, track.tempoMs);
@@ -593,7 +461,7 @@
       musicPlaying = true;
       musicGain.gain.cancelScheduledValues(ctx.currentTime);
       musicGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, getMusicVolume() * 0.78), ctx.currentTime + 0.6);
+      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, getMusicVolume() * 0.48), ctx.currentTime + 0.8);
       notifyTrackListeners();
       scheduleNextTick();
     };
@@ -614,7 +482,7 @@
     if (audioCtx && musicGain) {
       const now = audioCtx.currentTime;
       musicGain.gain.cancelScheduledValues(now);
-      musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
+      musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.3);
     }
   }
 
