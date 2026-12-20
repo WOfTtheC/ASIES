@@ -117,20 +117,40 @@
   }
 
   function initSoundToggle() {
+    if (!window.AsiesAudio) return;
+
     const btn = document.getElementById('sound-toggle-btn');
     const label = document.getElementById('sound-toggle-label');
-    if (!btn || !window.AsiesAudio) return;
-
-    function syncLabel() {
-      const on = window.AsiesAudio.isEnabled();
-      if (label) label.textContent = on ? 'Ses: Açık' : 'Ses: Kapalı';
+    if (btn) {
+      const syncSoundLabel = function () {
+        const on = window.AsiesAudio.isEnabled();
+        if (label) label.textContent = on ? 'Ses: Açık' : 'Ses: Kapalı';
+      };
+      syncSoundLabel();
+      btn.addEventListener('click', function () {
+        window.AsiesAudio.toggle();
+        syncSoundLabel();
+      });
     }
 
-    syncLabel();
-    btn.addEventListener('click', function () {
-      window.AsiesAudio.toggle();
-      syncLabel();
-    });
+    const musicBtn = document.getElementById('music-toggle-btn');
+    const musicLabel = document.getElementById('music-toggle-label');
+    if (musicBtn) {
+      const syncMusicLabel = function () {
+        const on = window.AsiesAudio.isMusicEnabled();
+        if (musicLabel) musicLabel.textContent = on ? 'Müzik: Açık' : 'Müzik: Kapalı';
+      };
+      syncMusicLabel();
+      musicBtn.addEventListener('click', function () {
+        window.AsiesAudio.toggleMusic();
+        syncMusicLabel();
+      });
+    }
+
+    // Site açıldığında huzurlu arka plan melodisini başlat (tarayıcı izni varsa hemen, yoksa ilk etkileşimde)
+    if (window.AsiesAudio.isMusicEnabled()) {
+      window.AsiesAudio.startMusic();
+    }
   }
 
   function initHome() {
