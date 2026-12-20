@@ -85,6 +85,32 @@
       tempoMs: 520,
       melody: [N.A4, null, N.E5, N.C5, N.B4, null, N.G4, null, N.F4, N.A4, N.C5, N.E5, N.D5, null, N.B4, null],
       bass:   [N.A2, null, null, null, N.E3, null, null, null, N.F3, null, null, null, N.E3, null, null, null]
+    },
+    {
+      id: 'jungle',
+      name: 'Tropik Ada Macerası (Jungle)',
+      style: 'jungle',
+      tempoMs: 205,
+      // Tropik ada macerası: neşeli marimba + bongo/conga ritmi + ada bası
+      melody: [
+        N.E5, null, N.G5, N.A5, null, N.G5, N.E5, N.D5,
+        N.C5, N.D5, N.E5, null, N.G5, null, N.E5, null,
+        N.A5, null, N.G5, N.E5, N.D5, N.E5, N.G5, null,
+        N.E5, N.D5, N.C5, N.D5, N.E5, null, null, null
+      ],
+      bass: [
+        N.A2, null, null, N.E3, null, null, N.G3, null,
+        N.C3, null, null, N.G3, null, null, N.E3, null,
+        N.F3, null, null, N.C3, null, null, N.G3, null,
+        N.A2, null, N.E3, null, N.A2, null, null, null
+      ],
+      // 1 = alçak conga, 2 = yüksek bongo, 3 = tropik shaker
+      beat: [
+        1, 3, 2, 3, 1, 2, 3, 2,
+        1, 3, 2, 3, 1, 2, 2, 3,
+        1, 3, 2, 3, 1, 2, 3, 2,
+        1, 2, 1, 2, 1, 3, 2, 3
+      ]
     }
   ];
 
@@ -267,9 +293,58 @@
     osc.stop(now + dur + 0.03);
   }
 
-  // Dans melodisi için hafif ritmik davul / tahta tıkırtısı
-  function playDanceBeat(ctx, beatType) {
+  // Dans ve Jungle melodileri için hafif ritmik davul / bongo / shaker vuruşları
+  function playDanceBeat(ctx, beatType, style) {
     const now = ctx.currentTime;
+    if (style === 'jungle') {
+      if (beatType === 1) {
+        // Alçak tropik conga
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.exponentialRampToValueAtTime(118, now + 0.11);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.15, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(musicGain);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (beatType === 2) {
+        // Yüksek tropik bongo
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(245, now + 0.075);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(musicGain);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } else if (beatType === 3) {
+        // Hafif tropik marakas / shaker
+        const src = ctx.createBufferSource();
+        src.buffer = getPaperNoiseBuffer(ctx);
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(4200, now);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(musicGain);
+        src.start(now, Math.random() * 0.3, 0.06);
+        src.stop(now + 0.06);
+      }
+      return;
+    }
+
     if (beatType === 1) {
       // Yumuşak kick
       const osc = ctx.createOscillator();
@@ -303,6 +378,36 @@
 
   function playMelodyNote(ctx, freq, style) {
     const now = ctx.currentTime;
+
+    if (style === 'jungle') {
+      // Tropik ahşap marimba + hafif ada flütü tınısı
+      const osc = ctx.createOscillator();
+      const over = ctx.createOscillator();
+      const overGain = ctx.createGain();
+      const gain = ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      over.type = 'sine';
+      over.frequency.setValueAtTime(freq * 2, now);
+      overGain.gain.setValueAtTime(0.18, now);
+      overGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.155, now + 0.007);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+
+      osc.connect(gain);
+      over.connect(overGain);
+      overGain.connect(gain);
+      gain.connect(musicGain);
+
+      osc.start(now);
+      over.start(now);
+      osc.stop(now + 0.32);
+      over.stop(now + 0.32);
+      return;
+    }
 
     if (style === 'dance') {
       // Neşeli, parlak marimba / ahşap ksilofon tınısı
@@ -449,15 +554,15 @@
     const beatHit = track.beat ? track.beat[stepIndex] : 0;
 
     if (note) playMelodyNote(ctx, note, track.style);
-    if (bassNote) playSoftBassPluck(ctx, bassNote, track.style === 'dance');
-    if (beatHit) playDanceBeat(ctx, beatHit);
+    if (bassNote) playSoftBassPluck(ctx, bassNote, track.style === 'dance' || track.style === 'jungle');
+    if (beatHit) playDanceBeat(ctx, beatHit, track.style);
 
     stepIndex++;
 
     if (stepIndex >= len) {
       stepIndex = 0;
       cyclesOnTrack++;
-      const maxCycles = track.style === 'dance' ? 3 : 2;
+      const maxCycles = track.style === 'dance' || track.style === 'jungle' ? 3 : 2;
       if (getMusicMode() === 'auto' && cyclesOnTrack >= maxCycles) {
         cyclesOnTrack = 0;
         currentTrackIdx = (currentTrackIdx + 1) % TRACKS.length;
