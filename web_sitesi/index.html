@@ -18,24 +18,28 @@
 <body>
   <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
 
-  <!-- Devasa 3B Kitap Açılma Sinematiği -->
+  <!-- Tüm Ekranı Kaplayan, Ortadan İkiye Açılan Devasa 3B Kitap Sinematiği -->
   <div class="book-intro-stage" id="book-intro-stage" aria-hidden="true">
-    <div class="giant-book">
-      <div class="giant-book__page-block"></div>
-      <div class="giant-book__leaf giant-book__leaf--2"></div>
-      <div class="giant-book__leaf giant-book__leaf--1"></div>
-      <div class="giant-book__cover">
-        <div class="giant-book__cover-front">
-          <div class="giant-book__frame">
-            <div class="giant-book__crest">A</div>
-            <p class="giant-book__title">ASIES</p>
-            <div class="giant-book__divider"></div>
-            <p class="giant-book__subtitle">6. Sınıf Etkileşimli Çalışma Kitabı</p>
-          </div>
-        </div>
-        <div class="giant-book__cover-back"></div>
-      </div>
+    <!-- Ortadan ikiye açılan iç eski roman sayfaları -->
+    <div class="book-wing book-wing--page-left"></div>
+    <div class="book-wing book-wing--page-right"></div>
+
+    <!-- Ortadan ikiye açılan devasa dış kitap kapakları -->
+    <div class="book-wing book-wing--cover-left">
+      <div class="book-wing__frame book-wing__frame--left"></div>
     </div>
+    <div class="book-wing book-wing--cover-right">
+      <div class="book-wing__frame book-wing__frame--right"></div>
+    </div>
+
+    <!-- Kapakların tam ortasındaki altın varak ASIES mührü -->
+    <div class="book-intro-seal">
+      <div class="book-intro-seal__crest">A</div>
+      <p class="book-intro-seal__title">ASIES</p>
+      <div class="book-intro-seal__divider"></div>
+      <p class="book-intro-seal__subtitle">6. Sınıf Etkileşimli Çalışma Kitabı</p>
+    </div>
+
     <span class="book-intro-hint">Kitap açılıyor... (Geçmek için tıkla)</span>
   </div>
 
