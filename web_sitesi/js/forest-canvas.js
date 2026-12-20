@@ -207,25 +207,48 @@
       }
     }
 
+    function isDarkActive() {
+      return document.body.classList.contains('theme-dark-forest');
+    }
+
     function loop() {
+      if (!isDarkActive() || document.hidden) {
+        rafId = null;
+        return;
+      }
       renderFrame(true);
       rafId = requestAnimationFrame(loop);
     }
 
-    resize();
-    if (!reducedMotion) {
-      loop();
+    function syncForestAnimation() {
+      if (isDarkActive()) {
+        resize();
+        if (reducedMotion) {
+          renderFrame(false);
+        } else if (!rafId) {
+          loop();
+        }
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     }
+
+    syncForestAnimation();
+
+    // Aydınlık <-> Karanlık mod değişimini otomatik algıla
+    window.addEventListener('asies-theme-change', syncForestAnimation);
 
     let resizeTimer;
     window.addEventListener('resize', function () {
+      if (!isDarkActive()) return;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(resize, 160);
     });
 
     // Sekme arka plandayken pil tasarrufu için duraklat
     document.addEventListener('visibilitychange', function () {
-      if (reducedMotion) return;
+      if (reducedMotion || !isDarkActive()) return;
       if (document.hidden && rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;

@@ -1,8 +1,12 @@
 /**
- * ASIES — Web Audio Kitap Sesleri & Çoklu Huzurlu Melodi Motoru (AsiesAudio)
- * - Yükseltilmiş doğal kitap açılma & sayfa çevirme sesleri
- * - 2 farklı huzurlu arka plan melodisi (otomatik sırayla değişerek çalar)
- * - Ayarlanabilir melodi ses yüksekliği (localStorage'da saklanır)
+ * ASIES — Web Audio Kitap Sesleri & Melodi Motoru (AsiesAudio)
+ * - Sürekli uğultu/pad sesi YOKTUR; tüm notalar temiz ve doğal sönümlü çalar.
+ * - 4 farklı karakterde melodi (Otomatik Sırayla veya manuel seçim):
+ *   1) Ihlamur Kütüphanesi (Akıcı sıcak piyano)
+ *   2) Sabah Bahçesi (Ferah arp / kalimba)
+ *   3) Orman Şenliği (Enerjik dans ritmi & marimba)
+ *   4) Karanlık Orman Gecesi (Yankılı gece müzik kutusu)
+ * - Yükseltilmiş doğal kitap açılma ve sayfa çevirme sesleri
  */
 (function (global) {
   'use strict';
@@ -10,7 +14,7 @@
   const SOUND_KEY = 'asies_v1_sound_enabled';
   const MUSIC_KEY = 'asies_v1_music_enabled';
   const VOLUME_KEY = 'asies_v1_music_volume';
-  const MODE_KEY = 'asies_v1_music_mode'; // 'auto' | 'linden' | 'garden'
+  const MODE_KEY = 'asies_v1_music_mode'; // 'auto' | 'linden' | 'garden' | 'dance' | 'forest'
 
   let audioCtx = null;
   let masterOut = null;
@@ -24,52 +28,65 @@
   let cyclesOnTrack = 0;
   const trackListeners = [];
 
-  // İki gündüz kitap melodisi + 1 Karanlık Orman gece melodisi (kullanıcı paneli için)
+  // Nota frekans sözlüğü (Hz)
+  const N = {
+    A2: 110.0, B2: 123.47, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, A3: 220.0, Bb3: 233.08, B3: 246.94,
+    C4: 261.63, Cs4: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, A4: 440.0, Bb4: 466.16, B4: 493.88,
+    C5: 523.25, Cs5: 554.37, D5: 587.33, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, A5: 880.0
+  };
+
   const TRACKS = [
     {
       id: 'linden',
       name: 'Ihlamur Kütüphanesi',
       style: 'piano',
-      tempoMs: 620,
-      pattern: [0, 2, 3, null, 4, 2, null, 1],
-      chords: [
-        { pad: [174.61, 220.0, 261.63, 329.63], melody: [349.23, 440.0, 523.25, 659.25, 587.33] }, // Fmaj7
-        { pad: [146.83, 220.0, 261.63, 349.23], melody: [293.66, 349.23, 440.0, 523.25, 587.33] }, // Dm7
-        { pad: [233.08, 293.66, 349.23, 440.0], melody: [349.23, 440.0, 466.16, 587.33, 698.46] }, // Bbmaj7
-        { pad: [196.0, 261.63, 329.63, 440.0],  melody: [329.63, 392.0, 440.0, 523.25, 659.25] }   // C6
-      ]
+      tempoMs: 420,
+      // 16 adımlı akıcı, lirik piyano melodisi + kısa dokunuşlu sol el basları
+      melody: [N.F4, N.A4, N.C5, null, N.D5, N.C5, N.A4, null, N.Bb4, N.A4, N.G4, N.F4, N.G4, null, N.A4, null],
+      bass:   [N.F3, null, null, null, N.D3, null, null, null, N.Bb3, null, null, null, N.C3, null, null, null]
     },
     {
       id: 'garden',
       name: 'Sabah Bahçesi',
       style: 'harp',
-      tempoMs: 520,
-      pattern: [0, 1, 3, 2, 4, null, 3, 1],
-      chords: [
-        { pad: [196.0, 246.94, 293.66, 369.99], melody: [392.0, 493.88, 587.33, 739.99, 659.25] }, // Gmaj7
-        { pad: [164.81, 246.94, 293.66, 369.99], melody: [329.63, 392.0, 493.88, 587.33, 659.25] }, // Em9
-        { pad: [261.63, 329.63, 392.0, 493.88], melody: [392.0, 493.88, 523.25, 659.25, 783.99] }, // Cmaj7
-        { pad: [146.83, 220.0, 293.66, 369.99], melody: [369.99, 440.0, 587.33, 659.25, 493.88] }  // D6
+      tempoMs: 360,
+      melody: [N.G4, N.B4, N.D5, N.Fs5, N.E5, null, N.D5, N.B4, N.C5, N.E5, N.G5, N.E5, N.D5, null, N.B4, null],
+      bass:   [N.G3, null, null, null, N.E3, null, null, null, N.C3, null, null, null, N.D3, null, null, null]
+    },
+    {
+      id: 'dance',
+      name: 'Orman Şenliği (Dans)',
+      style: 'dance',
+      tempoMs: 220,
+      // Neşeli, zıplayan dans melodisi (D Majör) + ritmik vuruşlar
+      melody: [
+        N.D5, N.Fs5, N.A5, N.Fs5, N.G5, N.E5, N.Fs5, N.D5,
+        N.E5, N.G5, N.Fs5, N.E5, N.D5, N.Cs5, N.D5, null,
+        N.A4, N.D5, N.Fs5, N.A5, N.B4, N.G5, N.Fs5, N.E5,
+        N.D5, N.E5, N.Fs5, N.G5, N.A5, null, N.Fs5, null
+      ],
+      bass: [
+        N.D3, null, N.A3, null, N.G3, null, N.D3, null,
+        N.A2, null, N.E3, null, N.D3, null, N.A2, null,
+        N.D3, null, N.A3, null, N.G3, null, N.B2, null,
+        N.A2, null, N.E3, null, N.D3, null, N.A2, null
+      ],
+      beat: [
+        1, 0, 2, 0, 1, 0, 2, 2,
+        1, 0, 2, 0, 1, 0, 2, 0,
+        1, 0, 2, 0, 1, 0, 2, 2,
+        1, 0, 2, 0, 1, 2, 2, 0
       ]
+    },
+    {
+      id: 'forest',
+      name: 'Karanlık Orman Gecesi',
+      style: 'forest',
+      tempoMs: 520,
+      melody: [N.A4, null, N.E5, N.C5, N.B4, null, N.G4, null, N.F4, N.A4, N.C5, N.E5, N.D5, null, N.B4, null],
+      bass:   [N.A2, null, null, null, N.E3, null, null, null, N.F3, null, null, null, N.E3, null, null, null]
     }
   ];
-
-  // Kullanıcı Paneli için özel Karanlık Orman melodisi (La Minör / D Dorian gece yankılı)
-  const FOREST_TRACK = {
-    id: 'forest',
-    name: 'Karanlık Orman Gecesi',
-    style: 'forest',
-    tempoMs: 740,
-    pattern: [0, null, 2, 3, null, 4, 1, null],
-    chords: [
-      { pad: [110.0, 164.81, 220.0, 261.63],  melody: [329.63, 392.0, 440.0, 493.88, 659.25] }, // Am9
-      { pad: [87.31, 130.81, 174.61, 246.94], melody: [261.63, 329.63, 392.0, 493.88, 523.25] }, // Fmaj7#11
-      { pad: [146.83, 220.0, 261.63, 329.63], melody: [293.66, 349.23, 440.0, 523.25, 587.33] }, // Dm9
-      { pad: [123.47, 164.81, 246.94, 293.66], melody: [293.66, 329.63, 392.0, 493.88, 587.33] }  // Em7
-    ]
-  };
-
-  let lockedTrack = null; // Kullanıcı panelinde FOREST_TRACK olarak kilitlenir
 
   function readStorage(key, fallback) {
     try {
@@ -104,17 +121,17 @@
 
   function getMusicMode() {
     const mode = readStorage(MODE_KEY, 'auto');
-    if (mode === 'linden' || mode === 'garden') return mode;
+    if (TRACKS.some(function (t) { return t.id === mode; })) return mode;
     return 'auto';
   }
 
   function applyMusicVolume(smooth) {
     if (!audioCtx || !musicGain) return;
-    const target = isMusicEnabled() && musicPlaying ? getMusicVolume() * 0.72 : 0.0001;
+    const target = isMusicEnabled() && musicPlaying ? getMusicVolume() * 0.78 : 0.0001;
     const now = audioCtx.currentTime;
     musicGain.gain.cancelScheduledValues(now);
     if (smooth) {
-      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, target), now + 0.18);
+      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, target), now + 0.16);
     } else {
       musicGain.gain.setValueAtTime(Math.max(0.0001, target), now);
     }
@@ -146,7 +163,7 @@
       masterOut = comp;
 
       musicGain = audioCtx.createGain();
-      musicGain.gain.setValueAtTime(getMusicVolume() * 0.72, audioCtx.currentTime);
+      musicGain.gain.setValueAtTime(getMusicVolume() * 0.78, audioCtx.currentTime);
       musicGain.connect(masterOut);
     }
     return audioCtx;
@@ -224,141 +241,200 @@
     osc.stop(startTime + 0.22);
   }
 
-  function playPadChord(ctx, freqs, duration, style) {
+  // Kısa, temiz ve uğultusuz bas dokunuşu (sürekli vınlama yok!)
+  function playSoftBassPluck(ctx, freq, isDance) {
     const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
     const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(style === 'forest' ? 360 : style === 'harp' ? 680 : 540, now);
-    lp.connect(musicGain);
+    const gain = ctx.createGain();
 
-    freqs.forEach(function (f) {
+    osc.type = isDance ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(isDance ? 520 : 420, now);
+
+    const dur = isDance ? 0.28 : 0.72;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(isDance ? 0.13 : 0.085, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    osc.connect(lp);
+    lp.connect(gain);
+    gain.connect(musicGain);
+
+    osc.start(now);
+    osc.stop(now + dur + 0.03);
+  }
+
+  // Dans melodisi için hafif ritmik davul / tahta tıkırtısı
+  function playDanceBeat(ctx, beatType) {
+    const now = ctx.currentTime;
+    if (beatType === 1) {
+      // Yumuşak kick
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = style === 'piano' ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(f, now);
-
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(135, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(style === 'forest' ? 0.065 : style === 'harp' ? 0.05 : 0.045, now + 1.15);
-      gain.gain.setValueAtTime(style === 'forest' ? 0.055 : 0.042, now + Math.max(1.2, duration - 1.1));
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.35);
-
+      gain.gain.linearRampToValueAtTime(0.13, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
       osc.connect(gain);
-      gain.connect(lp);
+      gain.connect(musicGain);
       osc.start(now);
-      osc.stop(now + duration + 0.4);
-    });
+      osc.stop(now + 0.12);
+    } else if (beatType === 2) {
+      // Hafif ahşap ritim tıkı (woodblock)
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(840, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.045);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.065, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+      osc.connect(gain);
+      gain.connect(musicGain);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    }
   }
 
   function playMelodyNote(ctx, freq, style) {
     const now = ctx.currentTime;
 
+    if (style === 'dance') {
+      // Neşeli, parlak marimba / ahşap ksilofon tınısı
+      const osc = ctx.createOscillator();
+      const over = ctx.createOscillator();
+      const overGain = ctx.createGain();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      over.type = 'triangle';
+      over.frequency.setValueAtTime(freq * 4, now);
+      overGain.gain.setValueAtTime(0.08, now);
+      overGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.145, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+      osc.connect(gain);
+      over.connect(overGain);
+      overGain.connect(gain);
+      gain.connect(musicGain);
+
+      osc.start(now);
+      over.start(now);
+      osc.stop(now + 0.36);
+      over.stop(now + 0.36);
+      return;
+    }
+
     if (style === 'forest') {
-      // Gece ormanı yankılı kristal flüt / celesta tınısı (ana nota + uzak orman yankısı)
+      // Gece ormanı yankılı kristal müzik kutusu (sürekli uğultusuz)
       [
-        { delay: 0, amp: 0.115, dur: 2.35 },
-        { delay: 0.28, amp: 0.042, dur: 1.9 }
+        { delay: 0, amp: 0.125, dur: 1.35 },
+        { delay: 0.24, amp: 0.042, dur: 1.0 }
       ].forEach(function (tap) {
         const start = now + tap.delay;
         const osc = ctx.createOscillator();
         const over = ctx.createOscillator();
-        const lp = ctx.createBiquadFilter();
-        const gain = ctx.createGain();
         const overGain = ctx.createGain();
+        const gain = ctx.createGain();
 
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, start);
         over.type = 'sine';
-        over.frequency.setValueAtTime(freq * 2.003, start); // Hafif büyülü detune
-        overGain.gain.setValueAtTime(0.18, start);
-
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(1450, start);
-        lp.frequency.exponentialRampToValueAtTime(480, start + tap.dur);
+        over.frequency.setValueAtTime(freq * 2.002, start);
+        overGain.gain.setValueAtTime(0.14, start);
 
         gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.linearRampToValueAtTime(tap.amp, start + 0.08);
+        gain.gain.linearRampToValueAtTime(tap.amp, start + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + tap.dur);
 
-        osc.connect(lp);
+        osc.connect(gain);
         over.connect(overGain);
-        overGain.connect(lp);
-        lp.connect(gain);
+        overGain.connect(gain);
         gain.connect(musicGain);
 
         osc.start(start);
         over.start(start);
-        osc.stop(start + tap.dur + 0.06);
-        over.stop(start + tap.dur + 0.06);
+        osc.stop(start + tap.dur + 0.04);
+        over.stop(start + tap.dur + 0.04);
       });
       return;
     }
 
-    const oscMain = ctx.createOscillator();
-    const oscOver = ctx.createOscillator();
+    if (style === 'harp') {
+      // Ferah arp / kalimba tınısı
+      const osc = ctx.createOscillator();
+      const over = ctx.createOscillator();
+      const overGain = ctx.createGain();
+      const lp = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      over.type = 'sine';
+      over.frequency.setValueAtTime(freq * 2, now);
+      overGain.gain.setValueAtTime(0.12, now);
+
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2200, now);
+      lp.frequency.exponentialRampToValueAtTime(780, now + 0.9);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.125, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+
+      osc.connect(lp);
+      over.connect(overGain);
+      overGain.connect(lp);
+      lp.connect(gain);
+      gain.connect(musicGain);
+
+      osc.start(now);
+      over.start(now);
+      osc.stop(now + 1.1);
+      over.stop(now + 1.1);
+      return;
+    }
+
+    // Sıcak ve temiz akustik piyano tınısı
+    const osc = ctx.createOscillator();
+    const over = ctx.createOscillator();
+    const overGain = ctx.createGain();
     const lp = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
-    if (style === 'harp') {
-      // Ferah arp / kalimba tınısı
-      oscMain.type = 'triangle';
-      oscMain.frequency.setValueAtTime(freq, now);
-      oscOver.type = 'sine';
-      oscOver.frequency.setValueAtTime(freq * 3, now);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    over.type = 'triangle';
+    over.frequency.setValueAtTime(freq * 2, now);
+    overGain.gain.setValueAtTime(0.14, now);
 
-      const overGain = ctx.createGain();
-      overGain.gain.setValueAtTime(0.09, now);
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1700, now);
+    lp.frequency.exponentialRampToValueAtTime(640, now + 1.0);
 
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(2400, now);
-      lp.frequency.exponentialRampToValueAtTime(780, now + 1.15);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.13, now + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
 
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.115, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+    osc.connect(lp);
+    over.connect(overGain);
+    overGain.connect(lp);
+    lp.connect(gain);
+    gain.connect(musicGain);
 
-      oscMain.connect(lp);
-      oscOver.connect(overGain);
-      overGain.connect(lp);
-      lp.connect(gain);
-      gain.connect(musicGain);
-
-      oscMain.start(now);
-      oscOver.start(now);
-      oscMain.stop(now + 1.4);
-      oscOver.stop(now + 1.4);
-    } else {
-      // Sıcak keçe piyano tınısı
-      oscMain.type = 'sine';
-      oscMain.frequency.setValueAtTime(freq, now);
-      oscOver.type = 'triangle';
-      oscOver.frequency.setValueAtTime(freq * 2, now);
-
-      const overGain = ctx.createGain();
-      overGain.gain.setValueAtTime(0.14, now);
-
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(1600, now);
-      lp.frequency.exponentialRampToValueAtTime(620, now + 1.5);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.115, now + 0.035);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
-
-      oscMain.connect(lp);
-      oscOver.connect(overGain);
-      overGain.connect(lp);
-      lp.connect(gain);
-      gain.connect(musicGain);
-
-      oscMain.start(now);
-      oscOver.start(now);
-      oscMain.stop(now + 1.9);
-      oscOver.stop(now + 1.9);
-    }
-  }
-
-  function getActiveTrackObj() {
-    return lockedTrack || TRACKS[currentTrackIdx];
+    osc.start(now);
+    over.start(now);
+    osc.stop(now + 1.2);
+    over.stop(now + 1.2);
   }
 
   function scheduleNextTick() {
@@ -366,32 +442,27 @@
     const ctx = getContext();
     if (!ctx || ctx.state !== 'running') return;
 
-    const track = getActiveTrackObj();
-    const totalStepsInCycle = track.chords.length * 8;
-    const chordIdx = Math.floor(stepIndex / 8) % track.chords.length;
-    const posInChord = stepIndex % 8;
-    const chord = track.chords[chordIdx];
+    const track = TRACKS[currentTrackIdx];
+    const len = track.melody.length;
+    const note = track.melody[stepIndex];
+    const bassNote = track.bass ? track.bass[stepIndex] : null;
+    const beatHit = track.beat ? track.beat[stepIndex] : 0;
 
-    if (posInChord === 0) {
-      playPadChord(ctx, chord.pad, (track.tempoMs * 8) / 1000, track.style);
-    }
-
-    const noteSlot = track.pattern[posInChord];
-    if (noteSlot !== null && chord.melody[noteSlot]) {
-      playMelodyNote(ctx, chord.melody[noteSlot], track.style);
-    }
+    if (note) playMelodyNote(ctx, note, track.style);
+    if (bassNote) playSoftBassPluck(ctx, bassNote, track.style === 'dance');
+    if (beatHit) playDanceBeat(ctx, beatHit);
 
     stepIndex++;
 
-    // Otomatik modda her 2 döngüde (~18-20 sn) diğer huzurlu melodiye yumuşak geçiş yap
-    if (stepIndex >= totalStepsInCycle) {
+    if (stepIndex >= len) {
       stepIndex = 0;
       cyclesOnTrack++;
-      if (!lockedTrack && getMusicMode() === 'auto' && cyclesOnTrack >= 2) {
+      const maxCycles = track.style === 'dance' ? 3 : 2;
+      if (getMusicMode() === 'auto' && cyclesOnTrack >= maxCycles) {
         cyclesOnTrack = 0;
         currentTrackIdx = (currentTrackIdx + 1) % TRACKS.length;
         notifyTrackListeners();
-        musicTimer = setTimeout(scheduleNextTick, 1400); // Melodiler arası sakin nefes
+        musicTimer = setTimeout(scheduleNextTick, 1000);
         return;
       }
     }
@@ -401,8 +472,8 @@
 
   function syncTrackIndexWithMode() {
     const mode = getMusicMode();
-    if (mode === 'linden') currentTrackIdx = 0;
-    else if (mode === 'garden') currentTrackIdx = 1;
+    const idx = TRACKS.findIndex(function (t) { return t.id === mode; });
+    if (idx >= 0) currentTrackIdx = idx;
   }
 
   function startMusicInternal() {
@@ -417,7 +488,7 @@
       musicPlaying = true;
       musicGain.gain.cancelScheduledValues(ctx.currentTime);
       musicGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, getMusicVolume() * 0.72), ctx.currentTime + 1.0);
+      musicGain.gain.linearRampToValueAtTime(Math.max(0.0001, getMusicVolume() * 0.78), ctx.currentTime + 0.6);
       notifyTrackListeners();
       scheduleNextTick();
     };
@@ -438,7 +509,7 @@
     if (audioCtx && musicGain) {
       const now = audioCtx.currentTime;
       musicGain.gain.cancelScheduledValues(now);
-      musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.3);
+      musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
     }
   }
 
@@ -488,21 +559,7 @@
     },
 
     getCurrentTrack() {
-      const active = getActiveTrackObj();
-      return { id: active.id, name: active.name };
-    },
-
-    startForestMusic() {
-      lockedTrack = FOREST_TRACK;
-      stepIndex = 0;
-      cyclesOnTrack = 0;
-      notifyTrackListeners();
-      if (musicPlaying) {
-        if (musicTimer) clearTimeout(musicTimer);
-        scheduleNextTick();
-      } else if (isMusicEnabled()) {
-        startMusicInternal();
-      }
+      return { id: TRACKS[currentTrackIdx].id, name: TRACKS[currentTrackIdx].name };
     },
 
     onTrackChange(fn) {
@@ -517,10 +574,10 @@
     },
 
     setMusicMode(mode) {
-      const next = mode === 'linden' || mode === 'garden' ? mode : 'auto';
+      const idx = TRACKS.findIndex(function (t) { return t.id === mode; });
+      const next = idx >= 0 ? mode : 'auto';
       writeStorage(MODE_KEY, next);
-      if (next === 'linden') currentTrackIdx = 0;
-      else if (next === 'garden') currentTrackIdx = 1;
+      if (idx >= 0) currentTrackIdx = idx;
       stepIndex = 0;
       cyclesOnTrack = 0;
       notifyTrackListeners();

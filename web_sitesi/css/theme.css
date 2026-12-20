@@ -1110,7 +1110,19 @@ dialog.notes-dialog[open]:where(:not([data-closing])) {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  display: none;
+}
+
+body.theme-dark-forest #asies-paper-canvas {
+  display: none;
+}
+
+body.theme-dark-forest #asies-forest-canvas {
   display: block;
+}
+
+html.theme-dark-forest {
+  background-color: #08120E;
 }
 
 body.theme-dark-forest {
@@ -1266,6 +1278,142 @@ body.theme-dark-forest .notes-dialog__close {
   background: rgba(20, 42, 32, 0.9);
   border-color: rgba(183, 212, 122, 0.35);
   color: var(--forest-ink);
+}
+
+/* Ana Sayfa 6 Pencere ve Notlarım Paneli Karanlık Orman Stilleri */
+body.theme-dark-forest .book-intro {
+  background: linear-gradient(135deg, rgba(24, 51, 38, 0.72) 0%, rgba(16, 36, 27, 0.68) 100%);
+  border-color: rgba(183, 212, 122, 0.28);
+}
+
+body.theme-dark-forest .book-intro__text {
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .book-intro__text strong {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .book-intro__meta {
+  background: rgba(14, 30, 23, 0.85);
+  border-color: rgba(233, 217, 126, 0.35);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .chapter-window {
+  background: linear-gradient(160deg, rgba(19, 41, 31, 0.88) 0%, rgba(13, 29, 22, 0.84) 100%);
+  border-color: rgba(183, 212, 122, 0.3);
+  color: var(--forest-ink);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(233, 217, 126, 0.12);
+}
+
+body.theme-dark-forest .chapter-window::after {
+  background: linear-gradient(135deg, transparent 50%, rgba(233, 217, 126, 0.18) 50%);
+}
+
+body.theme-dark-forest .chapter-window:hover,
+body.theme-dark-forest .chapter-window:focus-visible {
+  background: linear-gradient(160deg, rgba(27, 56, 43, 0.92) 0%, rgba(18, 39, 30, 0.88) 100%);
+  border-color: var(--forest-glow);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.48), 0 0 24px rgba(233, 217, 126, 0.16);
+}
+
+body.theme-dark-forest .chapter-window--notes {
+  background: linear-gradient(155deg, rgba(28, 52, 36, 0.9) 0%, rgba(20, 38, 26, 0.86) 100%);
+  border-color: rgba(233, 217, 126, 0.45);
+}
+
+body.theme-dark-forest .chapter-icon {
+  background: rgba(183, 212, 122, 0.14);
+  border-color: rgba(183, 212, 122, 0.35);
+  color: var(--forest-lime);
+}
+
+body.theme-dark-forest .chapter-window--notes .chapter-icon {
+  background: rgba(233, 217, 126, 0.16);
+  border-color: rgba(233, 217, 126, 0.42);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .chapter-number {
+  background: rgba(9, 20, 15, 0.72);
+  border-color: rgba(183, 212, 122, 0.28);
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .chapter-window__body h2 {
+  color: #F4F2E1;
+}
+
+body.theme-dark-forest .chapter-window__body p {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .chapter-window__footer {
+  border-top-color: rgba(183, 212, 122, 0.22);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .book-footer__replay {
+  color: var(--forest-lime);
+}
+
+body.theme-dark-forest .audio-mode-btn {
+  background: rgba(12, 26, 20, 0.88);
+  border-color: rgba(183, 212, 122, 0.28);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .audio-mode-btn:hover,
+body.theme-dark-forest .audio-mode-btn:focus-visible {
+  background: rgba(26, 54, 41, 0.92);
+  border-color: var(--forest-glow);
+}
+
+body.theme-dark-forest .audio-mode-btn.is-active {
+  background: linear-gradient(135deg, rgba(110, 143, 75, 0.42) 0%, rgba(233, 217, 126, 0.24) 100%);
+  border-color: var(--forest-glow);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest dialog.notes-dialog {
+  background: linear-gradient(170deg, #13281F 0%, #0B1913 100%);
+  border-color: rgba(233, 217, 126, 0.45);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .notes-dialog__title {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .notes-dialog__desc {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .notes-subject-link {
+  background: rgba(16, 35, 27, 0.88);
+  border-color: rgba(183, 212, 122, 0.28);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .notes-subject-link:hover,
+body.theme-dark-forest .notes-subject-link:focus-visible {
+  background: rgba(28, 58, 44, 0.92);
+  border-color: var(--forest-glow);
+}
+
+body.theme-dark-forest .notes-subject-link__icon {
+  background: rgba(183, 212, 122, 0.14);
+  color: var(--forest-lime);
+}
+
+body.theme-dark-forest .notes-subject-link__sub {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .notes-subject-link__badge {
+  background: rgba(233, 217, 126, 0.16);
+  color: var(--forest-glow);
 }
 
 /* ==========================================================================
