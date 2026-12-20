@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     ASIES Güvenli Git Senkronizasyon ve Kayıt Aracı.
 .DESCRIPTION

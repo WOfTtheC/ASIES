@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     ASIES Projesi Çoklu Çalışma Koruma Sistemi Kurulum Scripti.
 .DESCRIPTION
@@ -66,8 +66,8 @@ if ([string]::IsNullOrWhiteSpace($Role)) {
     }
 }
 
-# Rolü yerel .asies-role dosyasına yaz (git tarafından yoksayılır)
-Set-Content -Path ".asies-role" -Value $Role -NoNewline -Encoding UTF8
+# Rolü yerel .asies-role dosyasına BOM olmadan yaz (git tarafından yoksayılır)
+[System.IO.File]::WriteAllText((Join-Path $RepoRoot ".asies-role"), $Role, (New-Object System.Text.UTF8Encoding($false)))
 
 $BranchMap = @{
     "ana-site" = "feature/ana-site"
