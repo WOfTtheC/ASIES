@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sosyal Bilgiler Notlarım — ASIES</title>
+  <meta name="description" content="ASIES 6. Sınıf Sosyal Bilgiler dersine özel öğrenci not defteri.">
+  <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
+  <link rel="stylesheet" href="sosyal.css">
+  <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/asies-db.js" defer></script>
+</head>
+<body>
+  <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+
+  <div class="book-shell">
+    <header class="book-header">
+      <a class="book-brand" href="../../web_sitesi/index.html" aria-label="ASIES Ana Sayfa">
+        <div class="book-emblem" aria-hidden="true">N</div>
+        <div class="book-title-group">
+          <h1>Sosyal Bilgiler Notlarım</h1>
+          <p class="book-subtitle">ASIES &bull; IV. Bölüm Özel Çalışma Defteri</p>
+        </div>
+      </a>
+
+      <nav class="book-nav" aria-label="Not defteri menüsü">
+        <a class="bookmark-pill" href="../../web_sitesi/index.html">&larr; Ana Sayfa</a>
+        <a class="bookmark-pill bookmark-pill--accent" href="index.html">Sosyal Bilgiler Dersi</a>
+      </nav>
+    </header>
+
+    <section class="book-intro" aria-label="Not defteri özeti">
+      <p class="book-intro__text" id="notes-greeting">
+        Sosyal Bilgiler dersinde aldığın tüm notlar ve ders sayfalarından eklediğin özetler burada güvenle saklanır.
+      </p>
+      <div class="book-intro__meta" id="notes-counter-meta">0 kayıtlı not</div>
+    </section>
+
+    <main class="notes-layout">
+      <!-- Sol: Not Ekleme / Düzenleme Formu -->
+      <section class="notes-editor-card" aria-label="Not düzenleyici">
+        <h2 id="editor-heading">Yeni Not Ekle</h2>
+        <form id="note-form">
+          <input type="hidden" id="note-id" value="">
+
+          <div class="form-field">
+            <label for="note-title">Not Başlığı</label>
+            <input type="text" id="note-title" required placeholder="Örn. Türkiye'nin Mutlak Konumu">
+          </div>
+
+          <div class="form-field">
+            <label for="note-unit">Öğrenme Alanı</label>
+            <select id="note-unit">
+              <option value="1. Öğrenme Alanı — Birlikte Yaşamak">1. Öğrenme Alanı — Birlikte Yaşamak</option>
+              <option value="2. Öğrenme Alanı — Evimiz Dünya">2. Öğrenme Alanı — Evimiz Dünya</option>
+              <option value="3. Öğrenme Alanı — Ortak Mirasımız">3. Öğrenme Alanı — Ortak Mirasımız</option>
+              <option value="Genel Sosyal Bilgiler">Genel Sosyal Bilgiler</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="note-color">Ayraç Rengi</label>
+            <select id="note-color">
+              <option value="sage">Adaçayı Yeşili</option>
+              <option value="sun">Saman Sarısı</option>
+              <option value="olive">Zeytin Yeşili</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="note-content">Not İçeriği</label>
+            <textarea id="note-content" required placeholder="Önemli tarihleri, kavramları veya kendi özetini buraya yaz..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="bookmark-pill bookmark-pill--accent" id="save-note-btn">Notu Kaydet</button>
+            <button type="button" class="bookmark-pill" id="cancel-edit-btn" hidden>Düzenlemeyi İptal Et</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Sağ: Kayıtlı Notlar -->
+      <section class="notes-list-panel" aria-label="Kayıtlı notlar">
+        <h2>Kayıtlı Notların</h2>
+
+        <input
+          type="search"
+          id="notes-search"
+          class="glossary-search"
+          placeholder="Not başlığı veya içeriğinde ara..."
+          aria-label="Notlarda ara"
+        >
+
+        <div class="filter-row" id="notes-unit-filters"></div>
+        <div class="note-cards" id="note-cards"></div>
+      </section>
+    </main>
+
+    <footer class="book-footer">
+      <span>ASIES — Sosyal Bilgiler Özel Not Defteri (AsiesDB)</span>
+      <span class="book-footer__page-num">— Notlarım —</span>
+    </footer>
+  </div>
+
+  <div class="asies-toast" id="asies-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const UNITS = [
+        'Tümü',
+        '1. Öğrenme Alanı — Birlikte Yaşamak',
+        '2. Öğrenme Alanı — Evimiz Dünya',
+        '3. Öğrenme Alanı — Ortak Mirasımız',
+        'Genel Sosyal Bilgiler'
+      ];
+
+      let activeFilter = 'Tümü';
+      let searchQuery = '';
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatDate(iso) {
+        if (!iso) return '';
+        try {
+          return new Date(iso).toLocaleString('tr-TR', {
+            day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+        } catch (e) {
+          return iso;
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('asies-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { el.classList.remove('is-visible'); }, 2400);
+      }
+
+      function initNotes() {
+        const db = window.AsiesDB;
+        if (!db) return;
+
+        const student = db.student.get();
+        const greetEl = document.getElementById('notes-greeting');
+        if (student && student.name && greetEl) {
+          greetEl.innerHTML =
+            '<strong>' + escapeHtml(student.name) + '</strong>, Sosyal Bilgiler çalışma notlarını buradan düzenleyebilir veya yeni not ekleyebilirsin.';
+        }
+
+        const form = document.getElementById('note-form');
+        const idInput = document.getElementById('note-id');
+        const titleInput = document.getElementById('note-title');
+        const unitInput = document.getElementById('note-unit');
+        const colorInput = document.getElementById('note-color');
+        const contentInput = document.getElementById('note-content');
+        const headingEl = document.getElementById('editor-heading');
+        const saveBtn = document.getElementById('save-note-btn');
+        const cancelBtn = document.getElementById('cancel-edit-btn');
+        const searchEl = document.getElementById('notes-search');
+
+        function resetForm() {
+          idInput.value = '';
+          form.reset();
+          headingEl.textContent = 'Yeni Not Ekle';
+          saveBtn.textContent = 'Notu Kaydet';
+          cancelBtn.hidden = true;
+        }
+
+        function renderFilters() {
+          const container = document.getElementById('notes-unit-filters');
+          container.innerHTML = '';
+          UNITS.forEach(function (u) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'filter-chip' + (u === activeFilter ? ' is-active' : '');
+            btn.textContent = u === 'Tümü' ? 'Tümü' : u.split(' — ')[0];
+            btn.addEventListener('click', function () {
+              activeFilter = u;
+              renderFilters();
+              renderNotes();
+            });
+            container.appendChild(btn);
+          });
+        }
+
+        function renderNotes() {
+          const all = db.notes.list('sosyal');
+          const counter = document.getElementById('notes-counter-meta');
+          if (counter) counter.textContent = all.length + ' kayıtlı not';
+
+          const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
+          const list = all.filter(function (n) {
+            const unit = (n.meta && n.meta.unit) || 'Genel Sosyal Bilgiler';
+            const matchUnit = activeFilter === 'Tümü' || unit === activeFilter;
+            const matchQuery = !q ||
+              String(n.title || '').toLocaleLowerCase('tr-TR').includes(q) ||
+              String(n.content || '').toLocaleLowerCase('tr-TR').includes(q);
+            return matchUnit && matchQuery;
+          });
+
+          const cardsEl = document.getElementById('note-cards');
+          if (!list.length) {
+            cardsEl.innerHTML =
+              '<div class="empty-state">' +
+                (all.length === 0
+                  ? 'Henüz Sosyal Bilgiler notun yok. Soldaki formdan ilk notunu ekleyebilir veya ders sayfalarındaki <strong>"Bu Özeti Notlarıma Ekle"</strong> butonunu kullanabilirsin.'
+                  : 'Seçili filtreye uygun not bulunamadı.') +
+              '</div>';
+            return;
+          }
+
+          cardsEl.innerHTML = list.map(function (n) {
+            const unit = (n.meta && n.meta.unit) || 'Genel Sosyal Bilgiler';
+            const color = (n.meta && n.meta.color) || 'sage';
+            const colorClass = color === 'sun' ? ' note-item--sun' : color === 'olive' ? ' note-item--olive' : '';
+            return (
+              '<article class="note-item' + colorClass + '">' +
+                '<div class="note-item__head">' +
+                  '<h3 class="note-item__title">' + escapeHtml(n.title) + '</h3>' +
+                  '<span class="note-item__unit">' + escapeHtml(unit) + '</span>' +
+                '</div>' +
+                '<p class="note-item__body">' + escapeHtml(n.content) + '</p>' +
+                '<div class="note-item__foot">' +
+                  '<span>Güncelleme: ' + escapeHtml(formatDate(n.updatedAt)) + '</span>' +
+                  '<div class="note-item__btns">' +
+                    '<button type="button" class="mini-btn" data-edit="' + escapeHtml(n.id) + '">Düzenle</button>' +
+                    '<button type="button" class="mini-btn mini-btn--danger" data-del="' + escapeHtml(n.id) + '">Sil</button>' +
+                  '</div>' +
+                '</div>' +
+              '</article>'
+            );
+          }).join('');
+
+          cardsEl.querySelectorAll('[data-edit]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const id = btn.getAttribute('data-edit');
+              const target = all.find(function (n) { return n.id === id; });
+              if (!target) return;
+              idInput.value = target.id;
+              titleInput.value = target.title || '';
+              unitInput.value = (target.meta && target.meta.unit) || 'Genel Sosyal Bilgiler';
+              colorInput.value = (target.meta && target.meta.color) || 'sage';
+              contentInput.value = target.content || '';
+              headingEl.textContent = 'Notu Düzenle';
+              saveBtn.textContent = 'Değişiklikleri Kaydet';
+              cancelBtn.hidden = false;
+              titleInput.focus();
+            });
+          });
+
+          cardsEl.querySelectorAll('[data-del]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const id = btn.getAttribute('data-del');
+              if (!confirm('Bu notu silmek istediğine emin misin?')) return;
+              db.notes.remove('sosyal', id);
+              if (idInput.value === id) resetForm();
+              renderNotes();
+              showToast('Not silindi.');
+            });
+          });
+        }
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const title = titleInput.value.trim();
+          const content = contentInput.value.trim();
+          if (!title || !content) return;
+
+          const existingId = idInput.value.trim();
+          const payload = {
+            title: title,
+            content: content,
+            meta: {
+              unit: unitInput.value,
+              color: colorInput.value
+            }
+          };
+          if (existingId) payload.id = existingId;
+
+          db.notes.save('sosyal', payload);
+          resetForm();
+          renderNotes();
+          showToast(existingId ? 'Not güncellendi!' : 'Yeni not kaydedildi!');
+        });
+
+        cancelBtn.addEventListener('click', resetForm);
+        searchEl.addEventListener('input', function () {
+          searchQuery = searchEl.value;
+          renderNotes();
+        });
+
+        renderFilters();
+        renderNotes();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initNotes);
+      } else {
+        initNotes();
+      }
+    })();
+  </script>
+</body>
+</html>

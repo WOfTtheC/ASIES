@@ -44,11 +44,17 @@
 ---
 
 ## 5. Sosyal Bilgiler Dersi Sorumlusu (`ders/sosyal`)
-- **Üye:** *(Henüz kayıtlı değil)*
-- **Son Güncelleme:** —
-- **Durum:** Başlanmadı
-- **Yapılanlar:** —
-- **Sıradaki Adım:** İlk kimlik kaydı ve `library/sosyal/sosyalagentcore.md` planlaması.
+- **Üye:** Berat Şen (`@BAYBOZ91`)
+- **Son Güncelleme:** 2026-12-20
+- **Durum:** İlk Sürüm Tamamlandı
+- **Yapılanlar:**
+  - `readme/ekip.md` tablosuna Berat Şen (`@BAYBOZ91`) kaydı işlendi.
+  - `library/sosyal/sosyalagentcore.md` ders mimarisi ve müfredat haritası oluşturuldu.
+  - MEB 6. Sınıf Sosyal Bilgiler 1. Kitap müfredatının 3 öğrenme alanını (10 alt konu) kapsayan etkileşimli ders sitesi (`library/sosyal/index.html`, `sosyal.css`, `sosyal-data.js`, `sosyal.js`) ortak `theme.css`, `paper-canvas.js` ve `AsiesDB` standartlarına tam uyumlu şekilde geliştirildi (konu anlatımları, ilerleme takibi, tek tıkla notlara ekleme, tarih şeridi, 16 soruluk quiz, 24 kavram kartı ve aranabilir sözlük).
+  - `AsiesDB.notes` (`'sosyal'`) ile tam entegre `library/sosyal/sosyalnotes.html` not defteri oluşturuldu.
+  - Etkileşimli **Türkiye Mutlak Konum & Koordinat Hesaplayıcı** (SVG ızgara, mesafe ve yerel saat farkı), **3 ünitelik Kavram Eşleştirme Oyunu**, her ünite için 15'er anahtar kelimeden oluşan Hata Analiz Tablolu **Yeşil Test** ve konu anlatımından ayrı, yalnızca en kritik hap bilgilerden oluşan **Kırmızı Alan** hızlı özet bölümü eklendi.
+  - Tüm 10 konunun anlatımları ders kitabına uygun biçimde detaylandırıldı; **Konu Testleri** açılır-kapanır (ünite → konular → 20 soruluk test, tersi tıklamayla geri kapanan) düzene geçirildi ve 200 soruluk test bankası (`library/sosyal/sosyal-quiz-data.js`) eklendi.
+- **Sıradaki Adım:** Sayfaları tarayıcıda son kez test etmek ve `ders/sosyal` dalından Pull Request açmak.
 
 ---
 
