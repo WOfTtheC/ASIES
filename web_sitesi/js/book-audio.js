@@ -23,6 +23,24 @@
     ? new URL('../assets/sounds/page-turn.ogg', SCRIPT_SRC).href
     : 'assets/sounds/page-turn.ogg';
 
+  // Sıfır gecikmeli senkronizasyon için ön yüklemeli ses havuzu
+  const audioPool = [];
+  let poolIndex = 0;
+  function initAudioPool() {
+    if (audioPool.length > 0) return;
+    for (let i = 0; i < 4; i++) {
+      try {
+        const a = new Audio(PAGE_TURN_URL);
+        a.preload = 'auto';
+        a.load();
+        audioPool.push(a);
+      } catch (e) {
+        // yoksay
+      }
+    }
+  }
+  initAudioPool();
+
   let musicTimer = null;
   let musicPlaying = false;
   let stepIndex = 0;
@@ -203,48 +221,130 @@
     return audioCtx;
   }
 
-  // Gerçek kaydedilmiş kitap sayfası ses dosyasını (CC0 page-turn.ogg) çalar
+  // Ön yüklemeli havuzdan gerçek kitap sayfası sesini 0 gecikmeyle çalar
   function playRealBookClip(options) {
     if (!isEnabled()) return;
+    initAudioPool();
+    if (audioPool.length === 0) return;
+
     try {
-      const clip = new Audio(PAGE_TURN_URL);
+      const clip = audioPool[poolIndex % audioPool.length];
+      poolIndex++;
+
+      if (clip._stopTimer) {
+        clearTimeout(clip._stopTimer);
+        clip._stopTimer = null;
+      }
+
+      clip.pause();
       clip.volume = Math.min(1, Math.max(0, options.volume || 0.85));
       clip.playbackRate = options.rate || 1.0;
 
       const startAt = options.startAt || 0;
-      const maxDurationMs = options.durationMs || 1500;
+      const maxDurationMs = options.durationMs || 1100;
 
-      const beginPlay = function () {
-        if (startAt > 0) {
-          try {
-            clip.currentTime = startAt;
-          } catch (e) {
-            // yoksay
-          }
-        }
-        const p = clip.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(function () {});
-        }
-        setTimeout(function () {
-          try {
-            clip.pause();
-          } catch (e) {
-            // yoksay
-          }
-        }, maxDurationMs);
-      };
-
-      if (clip.readyState >= 1) {
-        beginPlay();
-      } else {
-        clip.addEventListener('loadedmetadata', beginPlay, { once: true });
-        clip.load();
+      try {
+        clip.currentTime = startAt;
+      } catch (e) {
+        // yoksay
       }
+
+      const p = clip.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {});
+      }
+
+      clip._stopTimer = setTimeout(function () {
+        try {
+          clip.pause();
+        } catch (e) {
+          // yoksay
+        }
+      }, maxDurationMs);
     } catch (e) {
       // yoksay
     }
   }
+
+  // Gerçekçi, net ve yumuşak mouse tıklama sesi (14ms mikro-switch darbesi)
+  function playMouseClickSound() {
+    if (!isEnabled()) return;
+    const ctx = getContext();
+    if (!ctx) return;
+
+    const trigger = function () {
+      if (ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+
+      // 1. Kısa mekanik tık darbesi (yüksek frekanslı kısa tıklama)
+      const bufLen = Math.floor(ctx.sampleRate * 0.014);
+      const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        const env = Math.exp(-i / (bufLen * 0.22));
+        ch[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2400, now);
+      bp.Q.setValueAtTime(1.8, now);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
+
+      src.connect(bp);
+      bp.connect(gain);
+      gain.connect(masterOut);
+      src.start(now);
+
+      // 2. Mouse gövdesi tok alt tık sesi
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(680, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.018);
+
+      oscGain.gain.setValueAtTime(0.085, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
+
+      osc.connect(oscGain);
+      oscGain.connect(masterOut);
+      osc.start(now);
+      osc.stop(now + 0.022);
+    };
+
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(trigger).catch(function () {});
+    } else {
+      trigger();
+    }
+  }
+
+  // Tüm sayfalardaki buton, link ve form tıklamalarına otomatik mouse click sesi bağla
+  function attachGlobalClickSounds() {
+    document.addEventListener('pointerdown', function (e) {
+      if (!isEnabled()) return;
+      const target = e.target && e.target.closest
+        ? e.target.closest('button, a, select, input[type="range"], input[type="checkbox"], input[type="radio"], summary')
+        : null;
+      if (!target) return;
+
+      // Kendi sayfa çevirme sesi olan büyük kitap/not pencerelerinde çift ses çalmasın
+      if (
+        target.matches('.chapter-window, #header-notes-btn, #open-notes-window, #replay-book-intro, [data-theme-toggle]')
+      ) {
+        return;
+      }
+
+      playMouseClickSound();
+    }, true);
+  }
+  attachGlobalClickSounds();
 
   // Çok yumuşak, kısa ve uğultusuz bas dokunuşu
   function playSoftBassPluck(ctx, freq) {
@@ -566,16 +666,25 @@
       stopMusicInternal();
     },
 
-    /** Gerçek kaydedilmiş tek sayfa çevirme sesi */
-    playPageFlip() {
-      playRealBookClip({ startAt: 0.12, rate: 1.32, volume: 0.85, durationMs: 1150 });
+    /** Net ve yumuşak mouse tıklama sesi */
+    playMouseClick() {
+      playMouseClickSound();
     },
 
-    /** Gerçek kaydedilmiş kitap açılma + ardışık sayfa çevrilme sesi */
+    /** Senkronize, 0 gecikmeli gerçek tek sayfa çevirme sesi */
+    playPageFlip() {
+      playRealBookClip({ startAt: 0.48, rate: 1.38, volume: 0.88, durationMs: 820 });
+    },
+
+    /** Kitap kapakları ve iç sayfalarının açılma zamanlamasıyla uyumlu gerçek kitap sesi */
     playBookOpen() {
-      playRealBookClip({ startAt: 0.0, rate: 0.92, volume: 0.95, durationMs: 1900 });
+      // 140ms: kapakların açılmaya başladığı an
       setTimeout(function () {
-        playRealBookClip({ startAt: 0.18, rate: 1.15, volume: 0.65, durationMs: 1200 });
+        playRealBookClip({ startAt: 0.38, rate: 1.0, volume: 0.92, durationMs: 1100 });
+      }, 140);
+      // 420ms: ortadaki iki roman sayfasının açıldığı an
+      setTimeout(function () {
+        playRealBookClip({ startAt: 0.52, rate: 1.22, volume: 0.72, durationMs: 850 });
       }, 420);
     }
   };
