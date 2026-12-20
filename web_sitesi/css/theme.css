@@ -1099,6 +1099,176 @@ dialog.notes-dialog[open]:where(:not([data-closing])) {
 }
 
 /* ==========================================================================
+   Karanlık Orman Özel Teması (Kullanıcı Paneli — register.html)
+   Ateş böcekli gece ormanı canvas'ı ve özel gece-yosun-altın renk paleti
+   ========================================================================== */
+
+#asies-forest-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+body.theme-dark-forest {
+  --forest-bg: #08120E;
+  --forest-surface: rgba(14, 30, 23, 0.78);
+  --forest-card: rgba(19, 39, 30, 0.86);
+  --forest-border: rgba(182, 206, 126, 0.32);
+  --forest-glow: #E9D97E;
+  --forest-lime: #B7D47A;
+  --forest-ink: #EFF1E4;
+  --forest-muted: #B2C2B0;
+
+  background-color: var(--forest-bg);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .book-shell {
+  background: linear-gradient(
+    160deg,
+    rgba(13, 29, 22, 0.82) 0%,
+    rgba(10, 23, 18, 0.76) 100%
+  );
+  border-color: var(--forest-border);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(233, 217, 126, 0.16),
+    inset 0 0 60px rgba(7, 17, 13, 0.55);
+}
+
+body.theme-dark-forest .book-header {
+  border-bottom-color: rgba(183, 212, 122, 0.28);
+}
+
+body.theme-dark-forest .book-emblem {
+  background: linear-gradient(135deg, #2D4A36 0%, #1C3224 100%);
+  border: 1.5px solid rgba(233, 217, 126, 0.65);
+  color: var(--forest-glow);
+  box-shadow: 0 0 22px rgba(233, 217, 126, 0.22);
+}
+
+body.theme-dark-forest .book-title-group h1 {
+  color: #F4F2E1;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+body.theme-dark-forest .book-subtitle {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .bookmark-pill {
+  background: rgba(20, 42, 32, 0.88);
+  border-color: rgba(183, 212, 122, 0.38);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .bookmark-pill:hover,
+body.theme-dark-forest .bookmark-pill:focus-visible {
+  background: rgba(34, 66, 50, 0.92);
+  border-color: var(--forest-glow);
+  box-shadow: 0 0 18px rgba(233, 217, 126, 0.2);
+}
+
+body.theme-dark-forest .bookmark-pill--accent {
+  background: linear-gradient(135deg, #6E8F4B 0%, #486332 100%);
+  border-color: rgba(233, 217, 126, 0.5);
+  color: #FAF9EE;
+}
+
+body.theme-dark-forest .bookmark-pill--accent:hover,
+body.theme-dark-forest .bookmark-pill--accent:focus-visible {
+  background: linear-gradient(135deg, #7FA357 0%, #57783C 100%);
+  box-shadow: 0 0 22px rgba(233, 217, 126, 0.28);
+}
+
+body.theme-dark-forest .book-form-card {
+  background: var(--forest-card);
+  border-color: rgba(233, 217, 126, 0.34);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(233, 217, 126, 0.14);
+}
+
+body.theme-dark-forest .book-form-card h2 {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .book-form-card p {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .form-field label {
+  color: #E2EAD8;
+}
+
+body.theme-dark-forest .form-field input,
+body.theme-dark-forest .form-field select {
+  background: rgba(9, 20, 15, 0.85);
+  border-color: rgba(183, 212, 122, 0.34);
+  color: #F4F5EA;
+}
+
+body.theme-dark-forest .form-field input::placeholder {
+  color: rgba(178, 194, 176, 0.55);
+}
+
+body.theme-dark-forest .form-field input:focus,
+body.theme-dark-forest .form-field select:focus {
+  border-color: var(--forest-glow);
+  box-shadow: 0 0 0 3px rgba(233, 217, 126, 0.2);
+}
+
+body.theme-dark-forest .status-banner {
+  background: rgba(110, 143, 75, 0.24);
+  border-color: rgba(233, 217, 126, 0.55);
+  color: #F2ECC2;
+}
+
+body.theme-dark-forest .book-footer {
+  border-top-color: rgba(183, 212, 122, 0.22);
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .book-footer__page-num {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .audio-popover {
+  background: linear-gradient(170deg, #13281F 0%, #0B1913 100%);
+  border-color: rgba(233, 217, 126, 0.45);
+  color: var(--forest-ink);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.58);
+}
+
+body.theme-dark-forest .audio-popover__now {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .audio-popover__label {
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .audio-popover__value {
+  background: rgba(233, 217, 126, 0.16);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .audio-slider {
+  accent-color: var(--forest-glow);
+}
+
+body.theme-dark-forest .notes-dialog__close {
+  background: rgba(20, 42, 32, 0.9);
+  border-color: rgba(183, 212, 122, 0.35);
+  color: var(--forest-ink);
+}
+
+/* ==========================================================================
    Duyarlılık (Responsive)
    ========================================================================== */
 

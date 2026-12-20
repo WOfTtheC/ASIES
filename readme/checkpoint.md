@@ -16,6 +16,7 @@
   - `web_sitesi/js/paper-canvas.js` gerçekçi fraktal kırışıklık yükseklik haritası ve 3B yüzey ışıklandırmalı eski kitap kağıdı dokusuna yükseltildi.
   - Ana sayfaya tüm ekranı kaplayan, ortadan ikiye açılan 3B kitap sinematiği (`index.html`, `theme.css`, `main.js`) eklendi.
   - Web Audio API tabanlı kitap açılma ve sayfa çevirme ses efektleri (`web_sitesi/js/book-audio.js`), 2 farklı otomatik dönüşümlü huzurlu melodi ve ses yüksekliği kontrol menüsü eklendi.
+  - Kullanıcı paneli (`web_sitesi/register.html`) için özel Karanlık Orman renk paleti, ateş böcekli gece ormanı canvas'ı (`web_sitesi/js/forest-canvas.js`) ve gizemli Karanlık Orman Gecesi melodisi eklendi.
 - **Sıradaki Adım:** Tüm güncellemeleri `main` ile birleştirmek ve ekip arkadaşlarının kayıtlarını almak.
 
 ---
