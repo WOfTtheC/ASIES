@@ -6,12 +6,38 @@
   <title>ASIES — 6. Sınıf Etkileşimli Çalışma Kitabı</title>
   <meta name="description" content="6. sınıf öğrencileri için Türkçe, Matematik, Fen Bilimleri, Sosyal Bilgiler ve İngilizce etkileşimli öğrenme ve not platformu.">
   <link rel="stylesheet" href="css/theme.css">
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('book-intro-playing');
+    }
+  </script>
   <script src="js/paper-canvas.js" defer></script>
   <script src="js/asies-db.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
   <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+
+  <!-- Devasa 3B Kitap Açılma Sinematiği -->
+  <div class="book-intro-stage" id="book-intro-stage" aria-hidden="true">
+    <div class="giant-book">
+      <div class="giant-book__page-block"></div>
+      <div class="giant-book__leaf giant-book__leaf--2"></div>
+      <div class="giant-book__leaf giant-book__leaf--1"></div>
+      <div class="giant-book__cover">
+        <div class="giant-book__cover-front">
+          <div class="giant-book__frame">
+            <div class="giant-book__crest">A</div>
+            <p class="giant-book__title">ASIES</p>
+            <div class="giant-book__divider"></div>
+            <p class="giant-book__subtitle">6. Sınıf Etkileşimli Çalışma Kitabı</p>
+          </div>
+        </div>
+        <div class="giant-book__cover-back"></div>
+      </div>
+    </div>
+    <span class="book-intro-hint">Kitap açılıyor... (Geçmek için tıkla)</span>
+  </div>
 
   <div class="book-shell">
     <header class="book-header">
@@ -201,6 +227,7 @@
 
     <footer class="book-footer">
       <span>ASIES — Altıncı Sınıflar İçin Etkileşimli Sistem</span>
+      <button type="button" class="book-footer__replay" id="replay-book-intro">Kitabı Tekrar Aç</button>
       <span class="book-footer__page-num">— Sayfa 1 —</span>
     </footer>
   </div>

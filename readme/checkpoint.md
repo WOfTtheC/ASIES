@@ -13,7 +13,9 @@
   - Eski roman sayfası & doğal yeşilimsi-sarı temalı 6 pencereli ana web sitesi (`web_sitesi/`) oluşturuldu.
   - GitHub uzak deposu (`https://github.com/WOfTtheC/ASIES.git`) bağlandı, ilk PR merge edildi ve `main` dalı koruması aktif edildi.
   - Yeni başlayan ekip üyeleri için otomatik ajan rehber mesajı (`readme/agentcore.md` ve kök `AGENTS.md`) eklendi.
-- **Sıradaki Adım:** Ana web sitesini (`web_sitesi/index.html`) tarayıcıda önizleyip görsel ince ayar yapmak ve ekip arkadaşlarının kayıtlarını almak.
+  - `web_sitesi/js/paper-canvas.js` gerçekçi fraktal kırışıklık yükseklik haritası ve 3B yüzey ışıklandırmalı eski kitap kağıdı dokusuna yükseltildi.
+  - Ana sayfaya devasa 3B kitap açılma sinematiği (`index.html`, `theme.css`, `main.js`) ve alt bilgiye tekrar oynatma butonu eklendi.
+- **Sıradaki Adım:** Yeni doku ve kitap açılış sinematiğini tarayıcıda inceleyip ince ayar yapmak ve ekip arkadaşlarının kayıtlarını almak.
 
 ---
 

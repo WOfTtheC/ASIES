@@ -44,7 +44,79 @@
     dialog.close();
   }
 
+  function initBookIntro() {
+    const stage = document.getElementById('book-intro-stage');
+    const replayBtn = document.getElementById('replay-book-intro');
+    const root = document.documentElement;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!stage || reducedMotion) {
+      root.classList.remove('book-intro-playing', 'book-intro-opening', 'book-intro-finishing');
+      if (replayBtn && reducedMotion) replayBtn.hidden = true;
+      return;
+    }
+
+    let timers = [];
+
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function finishIntro() {
+      clearTimers();
+      root.classList.add('book-intro-opening', 'book-intro-finishing');
+      timers.push(
+        setTimeout(function () {
+          root.classList.remove('book-intro-playing', 'book-intro-opening', 'book-intro-finishing');
+        }, 680)
+      );
+    }
+
+    function playIntro() {
+      clearTimers();
+      root.classList.remove('book-intro-opening', 'book-intro-finishing');
+      root.classList.add('book-intro-playing');
+
+      // İlk karede kapalı kitap görünsün, hemen ardından yumuşakça açılsın
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          timers.push(
+            setTimeout(function () {
+              root.classList.add('book-intro-opening');
+            }, 240)
+          );
+          timers.push(
+            setTimeout(function () {
+              finishIntro();
+            }, 1780)
+          );
+        });
+      });
+    }
+
+    // Tıklama veya Esc/Space ile anında geçilebilsin
+    stage.addEventListener('click', finishIntro);
+    document.addEventListener('keydown', function (e) {
+      if (root.classList.contains('book-intro-playing') && (e.key === 'Escape' || e.key === ' ')) {
+        finishIntro();
+      }
+    });
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        playIntro();
+      });
+    }
+
+    if (root.classList.contains('book-intro-playing')) {
+      playIntro();
+    }
+  }
+
   function initHome() {
+    initBookIntro();
     const db = window.AsiesDB;
     if (!db) return;
 
