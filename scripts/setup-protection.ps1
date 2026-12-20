@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     ASIES Projesi Çoklu Çalışma Koruma Sistemi Kurulum Scripti.
 .DESCRIPTION

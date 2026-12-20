@@ -44,7 +44,160 @@
     dialog.close();
   }
 
+  function initBookIntro() {
+    const stage = document.getElementById('book-intro-stage');
+    const replayBtn = document.getElementById('replay-book-intro');
+    const root = document.documentElement;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!stage || reducedMotion) {
+      root.classList.remove('book-intro-playing', 'book-intro-opening', 'book-intro-finishing');
+      if (replayBtn && reducedMotion) replayBtn.hidden = true;
+      return;
+    }
+
+    let timers = [];
+
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function finishIntro() {
+      clearTimers();
+      root.classList.add('book-intro-opening', 'book-intro-finishing');
+      timers.push(
+        setTimeout(function () {
+          root.classList.remove('book-intro-playing', 'book-intro-opening', 'book-intro-finishing');
+        }, 680)
+      );
+    }
+
+    function playIntro() {
+      clearTimers();
+      root.classList.remove('book-intro-opening', 'book-intro-finishing');
+      root.classList.add('book-intro-playing');
+
+      // İlk karede kapalı kitap görünsün, hemen ardından yumuşakça açılsın
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          timers.push(
+            setTimeout(function () {
+              root.classList.add('book-intro-opening');
+              if (window.AsiesAudio) window.AsiesAudio.playBookOpen();
+            }, 240)
+          );
+          timers.push(
+            setTimeout(function () {
+              finishIntro();
+            }, 1780)
+          );
+        });
+      });
+    }
+
+    // Tıklama veya Esc/Space ile anında geçilebilsin
+    stage.addEventListener('click', finishIntro);
+    document.addEventListener('keydown', function (e) {
+      if (root.classList.contains('book-intro-playing') && (e.key === 'Escape' || e.key === ' ')) {
+        finishIntro();
+      }
+    });
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        playIntro();
+      });
+    }
+
+    if (root.classList.contains('book-intro-playing')) {
+      playIntro();
+    }
+  }
+
+  function initSoundToggle() {
+    if (!window.AsiesAudio) return;
+
+    const btn = document.getElementById('sound-toggle-btn');
+    const label = document.getElementById('sound-toggle-label');
+    if (btn) {
+      const syncSoundLabel = function () {
+        const on = window.AsiesAudio.isEnabled();
+        if (label) label.textContent = on ? 'Sayfa Sesi: Açık' : 'Sayfa Sesi: Kapalı';
+      };
+      syncSoundLabel();
+      btn.addEventListener('click', function () {
+        window.AsiesAudio.toggle();
+        syncSoundLabel();
+      });
+    }
+
+    const musicBtn = document.getElementById('music-toggle-btn');
+    const musicLabel = document.getElementById('music-toggle-label');
+    if (musicBtn) {
+      const syncMusicLabel = function () {
+        const on = window.AsiesAudio.isMusicEnabled();
+        if (musicLabel) musicLabel.textContent = on ? 'Müzik: Açık' : 'Müzik: Kapalı';
+      };
+      syncMusicLabel();
+      musicBtn.addEventListener('click', function () {
+        window.AsiesAudio.toggleMusic();
+        syncMusicLabel();
+      });
+    }
+
+    // Melodi ses yüksekliği kaydırma çubuğu
+    const slider = document.getElementById('music-volume-slider');
+    const volumeValue = document.getElementById('music-volume-value');
+    if (slider) {
+      const initialPct = Math.round(window.AsiesAudio.getMusicVolume() * 100);
+      slider.value = String(initialPct);
+      if (volumeValue) volumeValue.textContent = '%' + initialPct;
+
+      slider.addEventListener('input', function () {
+        const pct = Number(slider.value);
+        if (volumeValue) volumeValue.textContent = '%' + pct;
+        window.AsiesAudio.setMusicVolume(pct / 100);
+      });
+    }
+
+    // Melodi modu seçici (Otomatik / Ihlamur Kütüphanesi / Sabah Bahçesi)
+    const modeButtons = document.querySelectorAll('[data-music-mode]');
+    const syncModeButtons = function () {
+      const activeMode = window.AsiesAudio.getMusicMode();
+      modeButtons.forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-music-mode') === activeMode);
+      });
+    };
+    syncModeButtons();
+    modeButtons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        const mode = b.getAttribute('data-music-mode');
+        window.AsiesAudio.setMusicMode(mode);
+        syncModeButtons();
+      });
+    });
+
+    // Şu an çalan melodi etiketi
+    const trackLabel = document.getElementById('current-track-label');
+    const updateTrackLabel = function (track) {
+      if (trackLabel && track) {
+        trackLabel.textContent = 'Çalan: ' + track.name;
+      }
+    };
+    updateTrackLabel(window.AsiesAudio.getCurrentTrack());
+    window.AsiesAudio.onTrackChange(updateTrackLabel);
+
+    // Site açıldığında huzurlu arka plan melodisini başlat (tarayıcı izni varsa hemen, yoksa ilk etkileşimde)
+    if (window.AsiesAudio.isMusicEnabled()) {
+      window.AsiesAudio.startMusic();
+    }
+  }
+
   function initHome() {
+    initSoundToggle();
+    initBookIntro();
     const db = window.AsiesDB;
     if (!db) return;
 
@@ -75,11 +228,12 @@
       statsEl.textContent = 'Son Çalışılan: ' + lastVisited.name;
     }
 
-    // 2. Ders kartlarına tıklanınca son ziyareti kaydet
+    // 2. Ders kartlarına tıklanınca son ziyareti kaydet ve sayfa sesi çal
     document.querySelectorAll('.chapter-window[data-subject]').forEach(function (card) {
       card.addEventListener('click', function () {
         const key = card.getAttribute('data-subject');
         if (key) db.progress.recordVisit(key);
+        if (window.AsiesAudio) window.AsiesAudio.playPageFlip();
       });
     });
 
@@ -123,6 +277,7 @@
 
     function openNotesDialog() {
       renderSubjectNotesList();
+      if (window.AsiesAudio) window.AsiesAudio.playPageFlip();
       if (!dialog.open) {
         dialog.showModal();
       }

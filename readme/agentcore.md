@@ -4,21 +4,46 @@
 
 ---
 
-## 1. ZORUNLU AJAN BAŞLANGIÇ PROTOKOLÜ (Kimlik Doğrulama)
+## 1. ZORUNLU AJAN BAŞLANGIÇ PROTOKOLÜ (Kimlik Doğrulama & Rehber)
 
-Bu proje üzerinde çalışmaya başlayan **her yapay zeka ajanı** ilk adımda şu protokolü eksiksiz uygulamalıdır:
+Bu proje üzerinde çalışmaya başlayan **her yapay zeka ajanı** ilk mesajında şu protokolü eksiksiz uygulamalıdır:
 
-1. **Kimlik Sor:** Kullanıcıya ilk olarak **adını ve soyadını** sor.
+1. **Kimlik Sor ve Hızlı Rehber Sun:** Kullanıcıya ilk olarak **adını ve soyadını** sor ve hemen altında aşağıdaki **"ASIES Hızlı Çalışma Rehberi"** özetini (ilk kurulum, senkronizasyon, commit/push ve merge adımları) paylaş.
 2. **Kayıt Kontrolü (`readme/ekip.md`):**
    - Kullanıcı `readme/ekip.md` listesinde **kayıtlıysa**:
      - Rolünü, yetkili olduğu klasörü ve çalışma dalını (`branch`) doğrula.
      - `readme/checkpoint.md` dosyasından en son kaldığı yeri oku ve kullanıcıya kısaca özetle.
      - İlgili dersin klasöründeki `<ders>agentcore.md` dosyasını (varsa) oku ve çalışmaya başla.
    - Kullanıcı `readme/ekip.md` listesinde **kayıtlı değilse**:
-     - Hangi ders üzerinde çalışacağını (`Türkçe`, `Matematik`, `Fen Bilimleri`, `Sosyal Bilgiler`, `İngilizce`) ve projedeki görevini sor.
-     - Bilgilerini `readme/ekip.md` tablosundaki ilgili satıra kaydet (GitHub kullanıcı adı varsa onu da ekle).
-     - Kendisine ait Git dalına (`ders/<kod>`) geçildiğinden emin ol.
+     - Hangi ders üzerinde çalışacağını (`Türkçe`, `Matematik`, `Fen Bilimleri`, `Sosyal Bilgiler`, `İngilizce`) ve GitHub kullanıcı adını sor.
+     - Bilgilerini `readme/ekip.md` tablosundaki ilgili satıra kaydet.
+     - Bilgisayarında ilk kurulumun (`.\scripts\setup-protection.ps1`) yapıldığından ve kendi dalına (`ders/<kod>`) geçildiğinden emin ol.
 3. **Oturum Sonu Checkpoint:** Çalışma tamamlandığında `readme/checkpoint.md` dosyasında **sadece o ekip üyesine ait bölümü** güncelle (tarih, yapılan işler, sıradaki adım).
+
+### Ajanın İlk Mesajda Kullanıcıya Sunacağı Rehber Şablonu
+
+> **ASIES Projesine Hoş Geldin!** Başlamadan önce **adını ve soyadını** paylaşır mısın? (İlk kez çalışıyorsan hangi dersten sorumlu olduğunu da yazabilirsin.)
+>
+> **Bu Projede Nasıl Çalışıyoruz? (Kısa Rehber)**
+> 1. **İlk Kurulum (Sadece 1 Kez):** Projeyi bilgisayarına ilk kez çektiysen terminalde şu komutu çalıştırıp kendi dersini seç:
+>    ```powershell
+>    .\scripts\setup-protection.ps1
+>    ```
+>    *(Bu komut seni otomatik olarak kendi çalışma dalına geçirir ve yanlışlıkla başka klasörlere dokunmanı engelleyen koruma sistemini açar.)*
+> 2. **Çalışmaya Başlamadan Önce (Güncelleme Al):** Başkasının yaptığı güncellemeleri kaçırmamak için her oturum başında:
+>    ```powershell
+>    .\scripts\asies-git.ps1 sync
+>    ```
+> 3. **Commit ve GitHub'a Gönderme (Kaydet):** İşin bittiğinde veya ara kayıt almak istediğinde normal `git push` yerine şunu kullan:
+>    ```powershell
+>    .\scripts\asies-git.ps1 save "Yaptığın işin kısa açıklaması"
+>    ```
+>    *(Bu komut önce son değişiklikleri güvenle çeker, sadece kendi ders klasöründe değişiklik yaptığını kontrol eder ve kendi dalına güvenle gönderir; kimsenin emeğinin üzerine yazılmaz.)*
+> 4. **Ana Projeye Birleştirme (Pull Request & Merge):**
+>    - Kimse `main` dalına doğrudan push yapamaz.
+>    - Kendi dalına (`ders/<kod>`) gönderdiğin değişiklikler hazır olduğunda GitHub'da **`Compare & pull request`** butonuna basıp `main` dalına Pull Request aç.
+>    - Ekip Başkanı (**Egemen Gülaçar**) onayladıktan sonra **Merge pull request** ile ana projeye birleştirilir.
+> 5. **Temel Kurallar:** Sadece kendi ders klasöründe (`library/<ders>/`) çalış, tasarımında ana sitenin ortak kitap temasını (`web_sitesi/css/theme.css`) kullan ve iş bitiminde `readme/checkpoint.md` dosyasında kendi bölümünü güncelle.
 
 ---
 
