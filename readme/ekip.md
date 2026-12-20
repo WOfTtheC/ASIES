@@ -10,7 +10,7 @@
 | 2 | *(Kayıt Bekleniyor)* | Ders Geliştiricisi | Türkçe | `library/tr/` | `ders/tr` | *(eklenecek)* | ⏳ Boş |
 | 3 | *(Kayıt Bekleniyor)* | Ders Geliştiricisi | Matematik | `library/math/` | `ders/math` | *(eklenecek)* | ⏳ Boş |
 | 4 | *(Kayıt Bekleniyor)* | Ders Geliştiricisi | Fen Bilimleri | `library/fen/` | `ders/fen` | *(eklenecek)* | ⏳ Boş |
-| 5 | *(Kayıt Bekleniyor)* | Ders Geliştiricisi | Sosyal Bilgiler | `library/sosyal/` | `ders/sosyal` | *(eklenecek)* | ⏳ Boş |
+| 5 | **Berat Şen** | Ders Geliştiricisi | Sosyal Bilgiler | `library/sosyal/` | `ders/sosyal` | `@BAYBOZ91` | ✅ Kayıtlı |
 | 6 | *(Kayıt Bekleniyor)* | Ders Geliştiricisi | İngilizce | `library/eng/` | `ders/eng` | *(eklenecek)* | ⏳ Boş |
 
 ---

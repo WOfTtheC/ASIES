@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sosyal Bilgiler — ASIES 6. Sınıf Çalışma Kitabı</title>
+  <meta name="description" content="ASIES 6. Sınıf Sosyal Bilgiler etkileşimli ders anlatımları, tarih şeridi, testler ve kavram sözlüğü.">
+  <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
+  <link rel="stylesheet" href="sosyal.css">
+  <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/asies-db.js" defer></script>
+  <script src="sosyal-data.js" defer></script>
+  <script src="sosyal-quiz-data.js" defer></script>
+  <script src="sosyal.js" defer></script>
+</head>
+<body>
+  <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+
+  <div class="book-shell">
+    <header class="book-header">
+      <a class="book-brand" href="../../web_sitesi/index.html" aria-label="ASIES Ana Sayfa">
+        <div class="book-emblem" aria-hidden="true">IV</div>
+        <div class="book-title-group">
+          <h1>Sosyal Bilgiler</h1>
+          <p class="book-subtitle">ASIES &bull; 6. Sınıf Etkileşimli Çalışma Kitabı (1. Kitap)</p>
+        </div>
+      </a>
+
+      <nav class="book-nav" aria-label="Ders menüsü">
+        <a class="bookmark-pill" href="../../web_sitesi/index.html">
+          &larr; Ana Sayfa
+        </a>
+        <a class="bookmark-pill bookmark-pill--accent" href="sosyalnotes.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span id="sosyal-notes-count">Notlarım</span>
+        </a>
+      </nav>
+    </header>
+
+    <section class="book-intro" aria-label="Ders karşılama ve ilerleme">
+      <p class="book-intro__text" id="sosyal-greeting">
+        <strong>IV. Bölüm: Sosyal Bilgiler</strong> — Birlikte Yaşamak, Evimiz Dünya ve Ortak Mirasımız öğrenme alanlarını etkileşimli olarak keşfet.
+      </p>
+      <div class="book-intro__meta">
+        <span id="progress-label">0 / 10 konu tamamlandı (%0)</span>
+        <div class="sosyal-progress-bar" aria-hidden="true">
+          <div class="sosyal-progress-bar__fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mod Sekmeleri -->
+    <div class="mode-tabs" role="tablist" aria-label="Çalışma modları">
+      <button type="button" class="mode-tab" role="tab" aria-selected="true" data-panel="panel-konular">
+        Konu Anlatımı
+      </button>
+      <button type="button" class="mode-tab mode-tab--red" role="tab" aria-selected="false" data-panel="panel-kirmizi-alan">
+        Kırmızı Alan
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-panel="panel-etkinlikler">
+        Etkinlikler &amp; Oyunlar
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-panel="panel-tarih">
+        Tarih Şeridi
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-panel="panel-quiz">
+        Konu Testleri
+      </button>
+      <button type="button" class="mode-tab mode-tab--green" role="tab" aria-selected="false" data-panel="panel-ana-test">
+        Yeşil Test
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-panel="panel-sozluk">
+        Kavram Kartları &amp; Sözlük
+      </button>
+    </div>
+
+    <main>
+      <!-- 1. KONU ANLATIMI -->
+      <section id="panel-konular" class="mode-panel" aria-label="Konu anlatımları">
+        <div class="unit-selector" id="unit-selector"></div>
+        <div class="lesson-spread">
+          <aside class="topic-sidebar" aria-label="Konu listesi">
+            <h2 class="topic-sidebar__heading" id="sidebar-unit-title">Konular</h2>
+            <ul class="topic-list" id="topic-list"></ul>
+          </aside>
+          <article class="lesson-article" id="lesson-article"></article>
+        </div>
+      </section>
+
+      <!-- 2. KIRMIZI ALAN (SADECE EN ÖNEMLİ ÖZET BİLGİLER) -->
+      <section id="panel-kirmizi-alan" class="mode-panel" hidden aria-label="Kırmızı Alan hızlı özet">
+        <div class="red-zone-banner">
+          <div>
+            <h2>Kırmızı Alan — En Önemli Hap Bilgiler</h2>
+            <p>Sınav ve hızlı tekrar öncesi bilmen gereken en kritik tarihler, kavramlar ve özet noktalar.</p>
+          </div>
+          <span class="red-unit-card__tag">Hızlı Özet</span>
+        </div>
+        <div class="filter-row" id="kirmizi-filters"></div>
+        <div class="red-zone-units" id="kirmizi-units"></div>
+      </section>
+
+      <!-- 3. ETKİNLİKLER & OYUNLAR -->
+      <section id="panel-etkinlikler" class="mode-panel" hidden aria-label="Etkileşimli etkinlikler ve oyunlar">
+        <div class="activity-stack">
+          <!-- Etkinlik A: Türkiye Mutlak Konum & Koordinat Hesaplayıcı -->
+          <div class="activity-card">
+            <div class="activity-card__head">
+              <div>
+                <h2>Türkiye Mutlak Konum &amp; Koordinat Hesaplayıcı</h2>
+                <p>36°–42° Kuzey paralelleri ve 26°–45° Doğu meridyenleri arasında iki nokta seç; kuş uçuşu mesafeyi ve yerel saat farkını anında hesapla.</p>
+              </div>
+              <span class="lesson-badge">2. Öğrenme Alanı</span>
+            </div>
+
+            <div class="coord-layout">
+              <div>
+                <div class="coord-point-box">
+                  <h3>A Noktası (Başlangıç)</h3>
+                  <div class="form-field" style="margin-bottom:0;">
+                    <label for="coord-preset-a">Hazır Nokta Seç</label>
+                    <select id="coord-preset-a"></select>
+                  </div>
+                  <div class="coord-sliders">
+                    <div>
+                      <label for="lat-a">Paralel: <strong id="lat-a-val">36°K</strong></label>
+                      <input type="range" id="lat-a" min="36" max="42" value="36">
+                    </div>
+                    <div>
+                      <label for="lon-a">Meridyen: <strong id="lon-a-val">26°D</strong></label>
+                      <input type="range" id="lon-a" min="26" max="45" value="26">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="coord-point-box">
+                  <h3>B Noktası (Hedef)</h3>
+                  <div class="form-field" style="margin-bottom:0;">
+                    <label for="coord-preset-b">Hazır Nokta Seç</label>
+                    <select id="coord-preset-b"></select>
+                  </div>
+                  <div class="coord-sliders">
+                    <div>
+                      <label for="lat-b">Paralel: <strong id="lat-b-val">42°K</strong></label>
+                      <input type="range" id="lat-b" min="36" max="42" value="42">
+                    </div>
+                    <div>
+                      <label for="lon-b">Meridyen: <strong id="lon-b-val">45°D</strong></label>
+                      <input type="range" id="lon-b" min="26" max="45" value="45">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="coord-svg-wrap">
+                  <svg id="coord-svg" class="coord-svg" viewBox="0 0 420 230" role="img" aria-label="Türkiye koordinat ızgarası"></svg>
+                </div>
+                <div class="coord-results" id="coord-results"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Etkinlik B: Kavram Eşleştirme Oyunu -->
+          <div class="activity-card">
+            <div class="activity-card__head">
+              <div>
+                <h2>Kavram Eşleştirme Oyunu</h2>
+                <p>Soldan bir kavram seç, ardından sağdan ona ait doğru açıklamaya tıkla.</p>
+              </div>
+              <button type="button" class="bookmark-pill" id="match-reset-btn">Karıştır / Yeniden Başla</button>
+            </div>
+
+            <div class="filter-row" id="match-unit-filters"></div>
+            <div class="match-stats" id="match-stats"></div>
+            <div class="match-board" id="match-board"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TARİH ŞERİDİ -->
+      <section id="panel-tarih" class="mode-panel" hidden aria-label="Etkileşimli tarih şeridi">
+        <div class="filter-row" id="timeline-filters"></div>
+        <div class="timeline-list" id="timeline-list"></div>
+      </section>
+
+      <!-- 4. KONU TESTLERİ -->
+      <section id="panel-quiz" class="mode-panel" hidden aria-label="Konu testleri">
+        <div class="filter-row" id="quiz-filters"></div>
+        <div class="quiz-box" id="quiz-box"></div>
+      </section>
+
+      <!-- 6. YEŞİL TEST (HATA ANALİZ TABLOLU) -->
+      <section id="panel-ana-test" class="mode-panel" hidden aria-label="Yeşil Test">
+        <div class="filter-row" id="maintest-unit-filters"></div>
+        <div class="quiz-box" id="maintest-box"></div>
+      </section>
+
+      <!-- 6. KAVRAM KARTLARI & SÖZLÜK -->
+      <section id="panel-sozluk" class="mode-panel" hidden aria-label="Kavram kartları ve sözlük">
+        <div class="flashcard-stage">
+          <button type="button" class="flashcard" id="flashcard-btn" aria-live="polite"></button>
+          <div class="flashcard-controls">
+            <button type="button" class="bookmark-pill" id="fc-prev">&larr; Önceki</button>
+            <span id="flashcard-counter" class="book-footer__page-num">1 / 24</span>
+            <button type="button" class="bookmark-pill" id="fc-next">Sonraki &rarr;</button>
+          </div>
+        </div>
+
+        <input
+          type="search"
+          id="glossary-search"
+          class="glossary-search"
+          placeholder="Sözlükte kavram veya açıklama ara (örn. kurultay, mutlak konum, vakıf)..."
+          aria-label="Sözlükte kavram ara"
+        >
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </section>
+    </main>
+
+    <footer class="book-footer">
+      <span>ASIES — Sosyal Bilgiler Bölümü (MEB 6. Sınıf 1. Kitap Müfredatı)</span>
+      <span class="book-footer__page-num">— IV. Bölüm —</span>
+    </footer>
+  </div>
+
+  <div class="asies-toast" id="asies-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
