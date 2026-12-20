@@ -84,6 +84,7 @@
           timers.push(
             setTimeout(function () {
               root.classList.add('book-intro-opening');
+              if (window.AsiesAudio) window.AsiesAudio.playBookOpen();
             }, 240)
           );
           timers.push(
@@ -115,7 +116,25 @@
     }
   }
 
+  function initSoundToggle() {
+    const btn = document.getElementById('sound-toggle-btn');
+    const label = document.getElementById('sound-toggle-label');
+    if (!btn || !window.AsiesAudio) return;
+
+    function syncLabel() {
+      const on = window.AsiesAudio.isEnabled();
+      if (label) label.textContent = on ? 'Ses: Açık' : 'Ses: Kapalı';
+    }
+
+    syncLabel();
+    btn.addEventListener('click', function () {
+      window.AsiesAudio.toggle();
+      syncLabel();
+    });
+  }
+
   function initHome() {
+    initSoundToggle();
     initBookIntro();
     const db = window.AsiesDB;
     if (!db) return;
@@ -147,11 +166,12 @@
       statsEl.textContent = 'Son Çalışılan: ' + lastVisited.name;
     }
 
-    // 2. Ders kartlarına tıklanınca son ziyareti kaydet
+    // 2. Ders kartlarına tıklanınca son ziyareti kaydet ve sayfa sesi çal
     document.querySelectorAll('.chapter-window[data-subject]').forEach(function (card) {
       card.addEventListener('click', function () {
         const key = card.getAttribute('data-subject');
         if (key) db.progress.recordVisit(key);
+        if (window.AsiesAudio) window.AsiesAudio.playPageFlip();
       });
     });
 
@@ -195,6 +215,7 @@
 
     function openNotesDialog() {
       renderSubjectNotesList();
+      if (window.AsiesAudio) window.AsiesAudio.playPageFlip();
       if (!dialog.open) {
         dialog.showModal();
       }

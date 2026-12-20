@@ -14,8 +14,9 @@
   - GitHub uzak deposu (`https://github.com/WOfTtheC/ASIES.git`) bağlandı, ilk PR merge edildi ve `main` dalı koruması aktif edildi.
   - Yeni başlayan ekip üyeleri için otomatik ajan rehber mesajı (`readme/agentcore.md` ve kök `AGENTS.md`) eklendi.
   - `web_sitesi/js/paper-canvas.js` gerçekçi fraktal kırışıklık yükseklik haritası ve 3B yüzey ışıklandırmalı eski kitap kağıdı dokusuna yükseltildi.
-  - Ana sayfaya devasa 3B kitap açılma sinematiği (`index.html`, `theme.css`, `main.js`) ve alt bilgiye tekrar oynatma butonu eklendi.
-- **Sıradaki Adım:** Yeni doku ve kitap açılış sinematiğini tarayıcıda inceleyip ince ayar yapmak ve ekip arkadaşlarının kayıtlarını almak.
+  - Ana sayfaya tüm ekranı kaplayan, ortadan ikiye açılan 3B kitap sinematiği (`index.html`, `theme.css`, `main.js`) eklendi.
+  - Web Audio API tabanlı kitap açılma ve sayfa çevirme ses efektleri (`web_sitesi/js/book-audio.js`) ile üst menüde ses aç/kapat ayracı eklendi.
+- **Sıradaki Adım:** Tüm güncellemeleri `main` ile birleştirmek ve ekip arkadaşlarının kayıtlarını almak.
 
 ---
 
