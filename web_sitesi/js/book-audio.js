@@ -16,7 +16,12 @@
   let masterOut = null;
   let musicGain = null;
   let musicWarmFilter = null;
-  let noiseBuffer = null;
+
+  // book-audio.js konumuna göre gerçek kitap ses dosyasının yolunu otomatik bul
+  const SCRIPT_SRC = document.currentScript && document.currentScript.src ? document.currentScript.src : '';
+  const PAGE_TURN_URL = SCRIPT_SRC
+    ? new URL('../assets/sounds/page-turn.ogg', SCRIPT_SRC).href
+    : 'assets/sounds/page-turn.ogg';
 
   let musicTimer = null;
   let musicPlaying = false;
@@ -198,28 +203,47 @@
     return audioCtx;
   }
 
-  // Temiz, cızırtısız sıcak ahşap / arp efekt notası
-  function playCozyTone(ctx, startTime, freq, duration, peakGain, type) {
-    const osc = ctx.createOscillator();
-    const lp = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
+  // Gerçek kaydedilmiş kitap sayfası ses dosyasını (CC0 page-turn.ogg) çalar
+  function playRealBookClip(options) {
+    if (!isEnabled()) return;
+    try {
+      const clip = new Audio(PAGE_TURN_URL);
+      clip.volume = Math.min(1, Math.max(0, options.volume || 0.85));
+      clip.playbackRate = options.rate || 1.0;
 
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freq, startTime);
+      const startAt = options.startAt || 0;
+      const maxDurationMs = options.durationMs || 1500;
 
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(1400, startTime);
+      const beginPlay = function () {
+        if (startAt > 0) {
+          try {
+            clip.currentTime = startAt;
+          } catch (e) {
+            // yoksay
+          }
+        }
+        const p = clip.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {});
+        }
+        setTimeout(function () {
+          try {
+            clip.pause();
+          } catch (e) {
+            // yoksay
+          }
+        }, maxDurationMs);
+      };
 
-    gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    osc.connect(lp);
-    lp.connect(gain);
-    gain.connect(masterOut);
-
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.03);
+      if (clip.readyState >= 1) {
+        beginPlay();
+      } else {
+        clip.addEventListener('loadedmetadata', beginPlay, { once: true });
+        clip.load();
+      }
+    } catch (e) {
+      // yoksay
+    }
   }
 
   // Çok yumuşak, kısa ve uğultusuz bas dokunuşu
@@ -542,24 +566,17 @@
       stopMusicInternal();
     },
 
-    /** Yumuşak, cızırtısız sayfa / panel açılış dokunuşu */
+    /** Gerçek kaydedilmiş tek sayfa çevirme sesi */
     playPageFlip() {
-      withUnlockedContext(function (ctx) {
-        const t = ctx.currentTime;
-        playCozyTone(ctx, t, 392.0, 0.14, 0.14, 'triangle');        // G4 sıcak dokunuş
-        playCozyTone(ctx, t + 0.055, 523.25, 0.18, 0.12, 'sine');   // C5 yumuşak tını
-      });
+      playRealBookClip({ startAt: 0.12, rate: 1.32, volume: 0.85, durationMs: 1150 });
     },
 
-    /** Sıcak masal kitabı açılış arp akoru */
+    /** Gerçek kaydedilmiş kitap açılma + ardışık sayfa çevrilme sesi */
     playBookOpen() {
-      withUnlockedContext(function (ctx) {
-        const t = ctx.currentTime;
-        playCozyTone(ctx, t + 0.02, 261.63, 0.42, 0.14, 'sine');    // C4
-        playCozyTone(ctx, t + 0.12, 329.63, 0.44, 0.13, 'triangle');// E4
-        playCozyTone(ctx, t + 0.22, 392.0, 0.48, 0.14, 'sine');     // G4
-        playCozyTone(ctx, t + 0.34, 523.25, 0.58, 0.11, 'sine');    // C5
-      });
+      playRealBookClip({ startAt: 0.0, rate: 0.92, volume: 0.95, durationMs: 1900 });
+      setTimeout(function () {
+        playRealBookClip({ startAt: 0.18, rate: 1.15, volume: 0.65, durationMs: 1200 });
+      }, 420);
     }
   };
 
