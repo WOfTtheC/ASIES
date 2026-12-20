@@ -135,8 +135,8 @@
   }
 
   function getMusicVolume() {
-    const raw = parseFloat(readStorage(VOLUME_KEY, '0.45'));
-    if (Number.isNaN(raw)) return 0.45;
+    const raw = parseFloat(readStorage(VOLUME_KEY, '0.10'));
+    if (Number.isNaN(raw)) return 0.1;
     return Math.min(1, Math.max(0, raw));
   }
 
