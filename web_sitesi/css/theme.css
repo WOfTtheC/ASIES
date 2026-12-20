@@ -1,0 +1,739 @@
+/* ==========================================================================
+   ASIES — Ortak Kitap & Doğa Teması (Shared Design System)
+   Tüm ders sayfaları (library/<ders>/) ve ana web sitesi (web_sitesi/)
+   birebir aynı renk paletini ve eski roman sayfası atmosferini kullanır.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Eskimiş Roman Sayfası Tonları */
+  --paper-base: #F4EEDB;
+  --paper-aged: #EAE0C4;
+  --paper-card: #F9F5E7;
+  --paper-card-hover: #FCF9EE;
+  --paper-crease: #D8CAA6;
+  --paper-border: #CBBBA0;
+
+  /* Huzurlu Açık Yeşilimsi Sarı Doğa Renkleri */
+  --nature-sage: #8FA668;
+  --nature-olive: #6F854C;
+  --nature-moss: #566A3A;
+  --nature-meadow: #C7D39B;
+  --nature-meadow-soft: rgba(199, 211, 155, 0.35);
+  --nature-sun: #DFC97B;
+  --nature-sun-soft: rgba(223, 201, 123, 0.32);
+
+  /* Mürekkep Metin Tonları */
+  --ink-primary: #3A3428;
+  --ink-secondary: #625A48;
+  --ink-muted: #8C826D;
+
+  /* Gölgeler ve Kitap Derinliği */
+  --shadow-page: 0 18px 45px rgba(74, 62, 41, 0.14), 0 4px 12px rgba(74, 62, 41, 0.08);
+  --shadow-card: 0 4px 14px rgba(84, 71, 47, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-card-hover: 0 12px 28px rgba(86, 106, 58, 0.16), 0 4px 10px rgba(74, 62, 41, 0.1);
+
+  /* Tipografi */
+  --font-book: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Ölçüler */
+  --radius-book: 18px;
+  --radius-window: 16px;
+  --radius-pill: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  background-color: var(--paper-aged);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  color: var(--ink-primary);
+  background-color: var(--paper-base);
+  line-height: 1.6;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Arka Plan Eskimiş Kağıt & Kırışıklık Canvas Katmanı */
+#asies-paper-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Ana Kitap Sayfası Taşıyıcısı */
+.book-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 24px auto 40px;
+  padding: 28px clamp(18px, 4vw, 44px) 36px;
+  background: linear-gradient(
+    90deg,
+    rgba(249, 245, 231, 0.88) 0%,
+    rgba(244, 238, 219, 0.72) 48%,
+    rgba(216, 202, 166, 0.35) 50%,
+    rgba(244, 238, 219, 0.72) 52%,
+    rgba(249, 245, 231, 0.88) 100%
+  );
+  border: 1px solid rgba(181, 164, 129, 0.55);
+  border-radius: var(--radius-book);
+  box-shadow:
+    var(--shadow-page),
+    inset 0 0 60px rgba(186, 166, 121, 0.22),
+    -6px 6px 0 -1px rgba(234, 224, 196, 0.85),
+    -6px 6px 0 0 rgba(181, 164, 129, 0.45),
+    6px 6px 0 -1px rgba(234, 224, 196, 0.85),
+    6px 6px 0 0 rgba(181, 164, 129, 0.45);
+}
+
+/* Kitap Üst Şeridi (Başlık + Öğrenci Ayracı) */
+.book-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 26px;
+  border-bottom: 1.5px dashed rgba(143, 166, 104, 0.5);
+  position: relative;
+}
+
+.book-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.book-emblem {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--nature-meadow) 0%, var(--nature-sage) 100%);
+  color: #FCF9EE;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-book);
+  font-size: 1.5rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(111, 133, 76, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.book-title-group h1 {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-primary);
+  line-height: 1.2;
+}
+
+.book-subtitle {
+  margin: 3px 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+/* Kitap Ayracı Tarzı Üst Aksiyonlar */
+.book-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bookmark-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(143, 166, 104, 0.55);
+  background: rgba(249, 245, 231, 0.9);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bookmark-pill:hover,
+.bookmark-pill:focus-visible {
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-olive);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(111, 133, 76, 0.16);
+  outline: none;
+}
+
+.bookmark-pill:focus-visible {
+  outline: 2.5px solid var(--nature-olive);
+  outline-offset: 2px;
+}
+
+.bookmark-pill--accent {
+  background: linear-gradient(135deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
+  color: #FCF9EE;
+  border-color: transparent;
+}
+
+.bookmark-pill--accent:hover,
+.bookmark-pill--accent:focus-visible {
+  background: linear-gradient(135deg, var(--nature-olive) 0%, var(--nature-moss) 100%);
+  color: #FFFFFF;
+}
+
+/* Kitap Giriş Şeridi (Epigraf / Selamlama) */
+.book-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 22px;
+  margin-bottom: 26px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(199, 211, 155, 0.28) 0%, rgba(223, 201, 123, 0.22) 100%);
+  border: 1px solid rgba(143, 166, 104, 0.35);
+}
+
+.book-intro__text {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.04rem;
+  color: var(--ink-primary);
+}
+
+.book-intro__text strong {
+  color: var(--nature-moss);
+}
+
+.book-intro__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--nature-moss);
+  background: rgba(249, 245, 231, 0.78);
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(143, 166, 104, 0.35);
+}
+
+/* 6 Büyük Pencere Izgarası (5 Ders + Notlarım) */
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.chapter-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 230px;
+  padding: 24px 22px 20px;
+  border-radius: var(--radius-window);
+  background:
+    linear-gradient(160deg, rgba(252, 249, 238, 0.96) 0%, rgba(244, 238, 219, 0.9) 100%);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  color: var(--ink-primary);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  overflow: hidden;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+}
+
+/* Üst kitap şeridi çizgisi */
+.chapter-window::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--nature-meadow) 0%, var(--nature-sage) 60%, var(--nature-sun) 100%);
+  opacity: 0.85;
+  transition: height 0.22s ease, opacity 0.22s ease;
+}
+
+/* Sağ alt köşe hafif sayfa kıvrımı efekti */
+.chapter-window::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(135deg, transparent 50%, rgba(203, 187, 160, 0.42) 50%);
+  border-top-left-radius: 6px;
+  pointer-events: none;
+}
+
+.chapter-window:hover,
+.chapter-window:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--nature-sage);
+  background: linear-gradient(160deg, #FDFBF2 0%, rgba(241, 244, 224, 0.92) 100%);
+  box-shadow: var(--shadow-card-hover);
+  outline: none;
+}
+
+.chapter-window:focus-visible {
+  outline: 3px solid var(--nature-olive);
+  outline-offset: 3px;
+}
+
+.chapter-window:hover::before {
+  height: 7px;
+  opacity: 1;
+}
+
+/* Notlarım Penceresi Özel Vurgusu (Sıcak Saman Sarısı & Yeşil Ayraç) */
+.chapter-window--notes {
+  background: linear-gradient(155deg, rgba(251, 246, 226, 0.97) 0%, rgba(236, 239, 207, 0.9) 100%);
+  border-color: rgba(143, 166, 104, 0.72);
+}
+
+.chapter-window--notes::before {
+  background: linear-gradient(90deg, var(--nature-sun) 0%, var(--nature-sage) 55%, var(--nature-olive) 100%);
+}
+
+.chapter-window__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.chapter-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--nature-meadow-soft);
+  border: 1px solid rgba(143, 166, 104, 0.4);
+  color: var(--nature-moss);
+  flex-shrink: 0;
+}
+
+.chapter-window--notes .chapter-icon {
+  background: var(--nature-sun-soft);
+  border-color: rgba(196, 169, 77, 0.45);
+  color: #6B5A23;
+}
+
+.chapter-number {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(234, 224, 196, 0.65);
+  border: 1px solid rgba(181, 164, 129, 0.35);
+}
+
+.chapter-window__body h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-book);
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.chapter-window__body p {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.chapter-window__footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(181, 164, 129, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--nature-olive);
+}
+
+.chapter-window__arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.2s ease;
+}
+
+.chapter-window:hover .chapter-window__arrow {
+  transform: translateX(4px);
+}
+
+/* Alt Bilgi (Kitap Sayfa Numarası) */
+.book-footer {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(181, 164, 129, 0.45);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.book-footer__page-num {
+  font-family: var(--font-book);
+  font-style: italic;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   Notlarım Ders Seçim Paneli (<dialog> — Modern Top-Layer + Erişilebilirlik)
+   ========================================================================== */
+
+dialog.notes-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(86vh, 680px);
+  margin: auto;
+  padding: 0;
+  border: 1.5px solid rgba(143, 166, 104, 0.65);
+  border-radius: 18px;
+  background: linear-gradient(170deg, #FCF9EE 0%, #F4EEDB 100%);
+  color: var(--ink-primary);
+  box-shadow: 0 24px 60px rgba(58, 52, 40, 0.28);
+  overflow: auto;
+
+  /* Çıkış / kapalı durum ve top-layer geçişleri */
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.25s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.notes-dialog {
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+/* Sayfa arkasının modal açıkken kaymasını engelle (modern-web-guidance) */
+dialog.notes-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.notes-dialog::backdrop {
+  background-color: rgba(58, 52, 40, 0);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.25s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+/* Açık durum (data-closing fallback desteğiyle) */
+dialog.notes-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(10px) scale(0.96);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgba(58, 52, 40, 0.42);
+
+    @starting-style {
+      background-color: rgba(58, 52, 40, 0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.notes-dialog,
+  dialog.notes-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+.notes-dialog__inner {
+  padding: 24px 24px 22px;
+}
+
+.notes-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1.5px dashed rgba(143, 166, 104, 0.45);
+}
+
+.notes-dialog__title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.notes-dialog__desc {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+.notes-dialog__close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(181, 164, 129, 0.6);
+  background: rgba(244, 238, 219, 0.85);
+  color: var(--ink-primary);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.notes-dialog__close:hover,
+.notes-dialog__close:focus-visible {
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-olive);
+  outline: none;
+}
+
+.notes-dialog__close:focus-visible {
+  outline: 2.5px solid var(--nature-olive);
+  outline-offset: 2px;
+}
+
+.notes-subject-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.notes-subject-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: rgba(252, 249, 238, 0.92);
+  border: 1.5px solid rgba(181, 164, 129, 0.5);
+  text-decoration: none;
+  color: var(--ink-primary);
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.notes-subject-link:hover,
+.notes-subject-link:focus-visible {
+  transform: translateX(4px);
+  border-color: var(--nature-sage);
+  background: rgba(235, 242, 213, 0.65);
+  box-shadow: 0 4px 12px rgba(111, 133, 76, 0.14);
+  outline: none;
+}
+
+.notes-subject-link:focus-visible {
+  outline: 2.5px solid var(--nature-olive);
+  outline-offset: 2px;
+}
+
+.notes-subject-link__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.notes-subject-link__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--nature-meadow-soft);
+  color: var(--nature-moss);
+  flex-shrink: 0;
+}
+
+.notes-subject-link__name {
+  display: block;
+  font-family: var(--font-book);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.notes-subject-link__sub {
+  display: block;
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+}
+
+.notes-subject-link__badge {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--nature-moss);
+  background: var(--nature-sun-soft);
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Form & Profil Sayfası Stilleri (register.html ve ortak formlar)
+   ========================================================================== */
+
+.book-form-card {
+  max-width: 540px;
+  margin: 10px auto 14px;
+  padding: 28px 26px;
+  border-radius: var(--radius-window);
+  background: rgba(252, 249, 238, 0.92);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+}
+
+.book-form-card h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-book);
+  font-size: 1.55rem;
+}
+
+.book-form-card p {
+  margin: 0 0 20px;
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+}
+
+.form-field {
+  margin-bottom: 16px;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1.5px solid var(--paper-border);
+  background: #FFFDF7;
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.98rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--nature-olive);
+  box-shadow: 0 0 0 3px rgba(143, 166, 104, 0.25);
+  outline: none;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.status-banner {
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: rgba(199, 211, 155, 0.35);
+  border: 1px solid var(--nature-sage);
+  color: var(--nature-moss);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+/* ==========================================================================
+   Duyarlılık (Responsive)
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .chapter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .book-shell {
+    margin: 14px 12px 28px;
+    background: rgba(249, 245, 231, 0.88);
+  }
+}
+
+@media (max-width: 620px) {
+  .chapter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chapter-window {
+    min-height: 190px;
+  }
+
+  .book-header {
+    align-items: flex-start;
+  }
+}

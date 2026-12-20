@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Öğrenci Profili — ASIES</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <script src="js/paper-canvas.js" defer></script>
+  <script src="js/asies-db.js" defer></script>
+</head>
+<body>
+  <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+
+  <div class="book-shell">
+    <header class="book-header">
+      <a class="book-brand" href="index.html" aria-label="ASIES Ana Sayfa">
+        <div class="book-emblem" aria-hidden="true">A</div>
+        <div class="book-title-group">
+          <h1>ASIES</h1>
+          <p class="book-subtitle">6. Sınıf Etkileşimli Çalışma Kitabı</p>
+        </div>
+      </a>
+
+      <nav class="book-nav" aria-label="Üst menü">
+        <a class="bookmark-pill" href="index.html">&larr; Ana Kitaba Dön</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="book-form-card" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">Öğrenci Kitap Kartı</h2>
+        <p>Adını kaydettiğinde çalışma kitabın seni tanır ve aldığın ders notları cihazında düzenli biçimde saklanır.</p>
+
+        <form id="student-form">
+          <div class="form-field">
+            <label for="student-name">Adın ve Soyadın</label>
+            <input type="text" id="student-name" name="name" placeholder="Örn: Zeynep Kaya" required autocomplete="name">
+          </div>
+
+          <div class="form-field">
+            <label for="student-grade">Sınıfın</label>
+            <select id="student-grade" name="grade">
+              <option value="6. Sınıf" selected>6. Sınıf</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="student-school">Okulun (İsteğe Bağlı)</label>
+            <input type="text" id="student-school" name="school" placeholder="Örn: Atatürk Ortaokulu">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="bookmark-pill bookmark-pill--accent">Profili Kaydet</button>
+            <button type="button" class="bookmark-pill" id="clear-profile-btn">Bilgileri Temizle</button>
+          </div>
+
+          <div id="profile-status" class="status-banner" hidden role="status"></div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="book-footer">
+      <span>ASIES — Altıncı Sınıflar İçin Etkileşimli Sistem</span>
+      <span class="book-footer__page-num">— Kitap Kartı —</span>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const db = window.AsiesDB;
+      if (!db) return;
+
+      const form = document.getElementById('student-form');
+      const nameInput = document.getElementById('student-name');
+      const schoolInput = document.getElementById('student-school');
+      const statusEl = document.getElementById('profile-status');
+      const clearBtn = document.getElementById('clear-profile-btn');
+
+      const existing = db.student.get();
+      if (existing) {
+        nameInput.value = existing.name || '';
+        schoolInput.value = existing.school || '';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const saved = db.student.save({
+          name: nameInput.value,
+          grade: '6. Sınıf',
+          school: schoolInput.value
+        });
+        statusEl.textContent = 'Harika ' + saved.name + '! Profilin kaydedildi, ana kitaba dönebilirsin.';
+        statusEl.hidden = false;
+      });
+
+      clearBtn.addEventListener('click', function () {
+        db.student.clear();
+        nameInput.value = '';
+        schoolInput.value = '';
+        statusEl.textContent = 'Profil bilgileri temizlendi.';
+        statusEl.hidden = false;
+      });
+    });
+  </script>
+</body>
+</html>

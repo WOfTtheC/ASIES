@@ -1,0 +1,20 @@
+# ASIES Klasör Sahipleri (CODEOWNERS)
+# Ekip üyeleri GitHub kullanıcı adlarını belirttikçe ilgili satırlar güncellenecektir.
+# Not: GitHub'da Settings -> Branches -> Branch protection rules (main) aktif edildiğinde
+# bu dosya otomatik olarak ilgili klasör sahibinin onayını zorunlu kılar.
+
+# Varsayılan proje sahibi (Ekip Başkanı: Egemen Gülaçar)
+* @WOfTtheC
+
+# Ana Web Sitesi ve Altyapı (Egemen Gülaçar)
+/web_sitesi/ @WOfTtheC
+/scripts/    @WOfTtheC
+/.github/    @WOfTtheC
+/.githooks/  @WOfTtheC
+
+# 5 Ders Klasörü (Her dersin kendi sorumlusu eklenecek)
+# /library/tr/     @TURKCE_SORUMLUSU
+# /library/math/   @MATEMATIK_SORUMLUSU
+# /library/fen/    @FEN_SORUMLUSU
+# /library/sosyal/ @SOSYAL_SORUMLUSU
+# /library/eng/    @INGILIZCE_SORUMLUSU

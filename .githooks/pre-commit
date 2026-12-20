@@ -1,0 +1,89 @@
+#!/bin/sh
+# ASIES Koruma Sistemi — pre-commit kancası
+# 1) main dalına doğrudan commit'i engeller
+# 2) Her ekip üyesinin sadece kendi yetkili klasöründe değişiklik yapmasını sağlar
+
+BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+if [ "$BRANCH" = "main" ] && [ "$ASIES_ALLOW_MAIN" != "1" ]; then
+  echo ""
+  echo "❌ [ASIES KORUMA] 'main' dalına doğrudan commit atılamaz!"
+  echo "   Lütfen kendi çalışma dalına geç: .\\scripts\\setup-protection.ps1"
+  echo "   (Ekip başkanı ilk kurulum/merge için ASIES_ALLOW_MAIN=1 kullanabilir.)"
+  echo ""
+  exit 1
+fi
+
+# İlk depo kurulum commit'inde (HEAD henüz yokken) iskelet klasörlerin kaydedilmesine izin ver
+if [ "$ASIES_ALLOW_MAIN" = "1" ] && ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+  exit 0
+fi
+
+# Rolü .asies-role dosyasından veya dal adından belirle
+ROLE=""
+if [ -f ".asies-role" ]; then
+  ROLE=$(tr -d '\r\n ' < .asies-role)
+else
+  case "$BRANCH" in
+    feature/ana-site) ROLE="ana-site" ;;
+    ders/tr)          ROLE="tr" ;;
+    ders/math)        ROLE="math" ;;
+    ders/fen)         ROLE="fen" ;;
+    ders/sosyal)      ROLE="sosyal" ;;
+    ders/eng)         ROLE="eng" ;;
+  esac
+fi
+
+if [ -z "$ROLE" ]; then
+  echo ""
+  echo "⚠️  [ASIES KORUMA] Aktif ekip rolün tanımlı değil!"
+  echo "   Lütfen önce şu komutu çalıştır: .\\scripts\\setup-protection.ps1"
+  echo ""
+  exit 1
+fi
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMRD)
+VIOLATIONS=""
+
+for FILE in $STAGED_FILES; do
+  ALLOWED=0
+
+  # Herkes readme/ekip.md ve readme/checkpoint.md dosyalarını güncelleyebilir
+  if [ "$FILE" = "readme/ekip.md" ] || [ "$FILE" = "readme/checkpoint.md" ]; then
+    ALLOWED=1
+  fi
+
+  case "$ROLE" in
+    ana-site)
+      # Ekip başkanı library/ dışındaki tüm ana proje dosyalarını düzenleyebilir,
+      # ancak hiçbir dersin library/<ders>/ klasörüne dokunamaz!
+      case "$FILE" in
+        library/*) ALLOWED=0 ;;
+        *)         ALLOWED=1 ;;
+      esac
+      ;;
+    tr|math|fen|sosyal|eng)
+      case "$FILE" in
+        library/"$ROLE"/*) ALLOWED=1 ;;
+      esac
+      ;;
+  esac
+
+  if [ "$ALLOWED" -eq 0 ]; then
+    VIOLATIONS="$VIOLATIONS\n   - $FILE"
+  fi
+done
+
+if [ -n "$VIOLATIONS" ]; then
+  echo ""
+  echo "❌ [ASIES KORUMA] Yetkin dışındaki dosyalarda değişiklik tespit edildi!"
+  echo "   Aktif rolün: $ROLE"
+  echo "   Engellenen dosyalar:$VIOLATIONS"
+  echo ""
+  echo "   Her ekip üyesi yalnızca kendi klasörünü düzenleyebilir."
+  echo "   Bu değişiklikleri geri almak için: git restore --staged <dosya>"
+  echo ""
+  exit 1
+fi
+
+exit 0

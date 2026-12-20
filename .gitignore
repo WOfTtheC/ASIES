@@ -1,0 +1,16 @@
+# ASIES Yerel Ayarlar (Her geliştiriciye özel, Git'e gönderilmez)
+.asies-role
+
+# İşletim Sistemi ve Editör Dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Geçici ve Log Dosyaları
+*.log
+*.tmp
+node_modules/

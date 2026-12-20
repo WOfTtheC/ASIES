@@ -1,0 +1,43 @@
+#!/bin/sh
+# ASIES Koruma Sistemi — pre-push kancası
+# 1) main dalına doğrudan push'u engeller
+# 2) Force push / geçmiş üzerine yazma (non-fast-forward) işlemini engeller
+# 3) Uzak dalda yeni commit varsa önce pull --rebase yapılmasını zorunlu kılar
+
+REMOTE="$1"
+ZERO="0000000000000000000000000000000000000000"
+
+while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
+  # main dalına doğrudan push engeli
+  if [ "$REMOTE_REF" = "refs/heads/main" ] && [ "$ASIES_ALLOW_MAIN" != "1" ]; then
+    echo ""
+    echo "❌ [ASIES KORUMA] 'main' dalına doğrudan push yapılamaz!"
+    echo "   Değişikliklerini kendi dalına gönderip GitHub üzerinden Pull Request aç."
+    echo ""
+    exit 1
+  fi
+
+  # Dal silme engeli
+  if [ "$LOCAL_SHA" = "$ZERO" ]; then
+    echo ""
+    echo "❌ [ASIES KORUMA] Uzak dal silme işlemi güvenlik nedeniyle engellendi."
+    echo ""
+    exit 1
+  fi
+
+  # Uzak dal zaten varsa, uzak commit'in yerelde mevcut olduğundan emin ol (üzerine yazma koruması!)
+  if [ "$REMOTE_SHA" != "$ZERO" ]; then
+    if ! git merge-base --is-ancestor "$REMOTE_SHA" "$LOCAL_SHA" 2>/dev/null; then
+      echo ""
+      echo "❌ [ASIES KORUMA] VERİ KAYBI ENGELLENDİ!"
+      echo "   Uzak depoda senin bilgisayarında olmayan yeni commit'ler var (veya force push denendi)."
+      echo "   Başkasının çalışmasının üzerine yazmamak için önce şu komutu çalıştır:"
+      echo ""
+      echo "       .\\scripts\\asies-git.ps1 sync"
+      echo ""
+      exit 1
+    fi
+  fi
+done
+
+exit 0
