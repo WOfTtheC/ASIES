@@ -31,11 +31,16 @@
 ---
 
 ## 3. Matematik Dersi Sorumlusu (`ders/math`)
-- **Üye:** *(Henüz kayıtlı değil)*
-- **Son Güncelleme:** —
-- **Durum:** Başlanmadı
-- **Yapılanlar:** —
-- **Sıradaki Adım:** İlk kimlik kaydı ve `library/math/mathagentcore.md` planlaması.
+- **Üye:** İsmail Hakkı Çamlıbel (`@77hakkibaba77-maker`)
+- **Son Güncelleme:** 2026-12-21
+- **Durum:** İlk Sürüm Tamamlandı
+- **Yapılanlar:**
+  - `readme/ekip.md` tablosuna İsmail Hakkı Çamlıbel (`@77hakkibaba77-maker`) kaydı işlendi.
+  - `setup-protection.ps1 -Role math` ile Git koruma kancaları (`.githooks`), güvenli rebase ayarları ve `ders/math` çalışma dalı aktif edildi.
+  - `library/math/mathagentcore.md` ders mimarisi ve 6 ünitelik MEB 6. Sınıf Matematik müfredat haritası oluşturuldu.
+  - Ortak `theme.css`, `theme-mode.js`, `paper-canvas.js`, `forest-canvas.js` ve `AsiesDB` ile tam uyumlu 6. Sınıf Matematik etkileşimli ders sitesi (`library/math/index.html`, `math.css`, `math-data.js`, `math.js`) geliştirildi: 6 ünite / 15 konu anlatımı, ilerleme takibi, tek tıkla notlara ekleme, 3 canlı araçlı Matematik Laboratuvarı (Kesir Atölyesi, Bölünebilme & Asal Çarpan Makinesi, SVG çizimli Açı & Alan Hesaplayıcı), 24 çözümlü soruluk Konu Testleri ve 18 çevrilebilir Kavram Kartı.
+  - `AsiesDB.notes` (`'math'`) ile entegre, ünite/etiket filtreli ve arama destekli `library/math/mathnotes.html` not defteri oluşturuldu.
+- **Sıradaki Adım:** Tarayıcıda önizleme yapıp birlikte eklenecek güncellemeleri planlamak ve `ders/math` dalına kaydetmek.
 
 ---
 

@@ -1,0 +1,880 @@
+/* ==========================================================================
+   ASIES — 6. Sınıf Matematik Etkileşimli Çalışma Kitabı Stilleri
+   Ortak web_sitesi/css/theme.css üzerine kuruludur (Aydınlık & Karanlık Mod).
+   ========================================================================== */
+
+/* Sekme Çubuğu */
+.math-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed rgba(143, 166, 104, 0.45);
+}
+
+.math-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(143, 166, 104, 0.45);
+  background: rgba(249, 245, 231, 0.85);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.math-tab-btn:hover,
+.math-tab-btn:focus-visible {
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-olive);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.math-tab-btn.is-active {
+  background: linear-gradient(135deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
+  color: #FCF9EE;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(111, 133, 76, 0.24);
+}
+
+.math-panel {
+  display: none;
+}
+
+.math-panel.is-active {
+  display: block;
+  animation: mathFadeIn 0.25s ease;
+}
+
+@keyframes mathFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* İlerleme Çubuğu */
+.math-progress-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+}
+
+.math-progress-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.math-progress-title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.05rem;
+  color: var(--ink-primary);
+}
+
+.math-progress-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+.math-progress-bar-wrap {
+  flex: 1;
+  min-width: 200px;
+  max-width: 360px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(143, 166, 104, 0.2);
+  overflow: hidden;
+  border: 1px solid rgba(143, 166, 104, 0.35);
+}
+
+.math-progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
+  transition: width 0.35s ease;
+}
+
+/* Konu Anlatımları 2 Sütunlu Düzen */
+.math-study-layout {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.math-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.math-unit-box {
+  border-radius: 14px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.math-unit-toggle {
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink-primary);
+  font-family: var(--font-book);
+}
+
+.math-unit-toggle:hover {
+  background: var(--nature-meadow-soft);
+}
+
+.math-unit-badge {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--nature-moss);
+  background: var(--nature-meadow-soft);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 4px;
+}
+
+.math-unit-name {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.math-topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.math-topic-btn {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.math-topic-btn:hover {
+  background: rgba(199, 211, 155, 0.22);
+  color: var(--ink-primary);
+}
+
+.math-topic-btn.is-active {
+  background: rgba(143, 166, 104, 0.22);
+  border-color: var(--nature-sage);
+  color: var(--ink-primary);
+}
+
+.math-topic-check {
+  font-size: 0.82rem;
+  color: var(--nature-olive);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Konu Okuma Kartı */
+.math-reader {
+  border-radius: 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+  padding: clamp(20px, 3vw, 30px);
+}
+
+.math-reader__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.math-reader__title {
+  margin: 0 0 8px;
+  font-family: var(--font-book);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  color: var(--ink-primary);
+}
+
+.math-reader__summary {
+  margin: 0 0 18px;
+  color: var(--ink-secondary);
+  font-size: 0.96rem;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed rgba(143, 166, 104, 0.45);
+}
+
+.math-reader__body p {
+  margin: 0 0 13px;
+  font-size: 0.98rem;
+  color: var(--ink-primary);
+}
+
+.math-formula-box {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(199, 211, 155, 0.28) 0%, rgba(223, 201, 123, 0.22) 100%);
+  border-left: 4px solid var(--nature-olive);
+}
+
+.math-formula-box h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-book);
+  font-size: 1rem;
+  color: var(--nature-moss);
+}
+
+.math-formula-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.math-example-card {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(244, 238, 219, 0.65);
+  border: 1px solid var(--paper-crease);
+}
+
+.math-example-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-book);
+  font-size: 1rem;
+  color: var(--ink-primary);
+}
+
+.math-example-question {
+  margin: 0 0 10px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.math-example-steps {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  color: var(--ink-secondary);
+}
+
+.math-example-answer {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--nature-meadow-soft);
+  color: var(--nature-moss);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.math-tip-box {
+  margin: 18px 0 22px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--nature-sun-soft);
+  border: 1px solid rgba(203, 175, 86, 0.45);
+  color: var(--ink-primary);
+  font-size: 0.93rem;
+}
+
+.math-reader__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(143, 166, 104, 0.45);
+}
+
+.math-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.math-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 50;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--nature-moss);
+  color: #FCF9EE;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.math-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Matematik Laboratuvarı */
+.math-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.math-lab-card {
+  border-radius: 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.math-lab-card--wide {
+  grid-column: 1 / -1;
+}
+
+.math-lab-card h2 {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.2rem;
+  color: var(--ink-primary);
+}
+
+.math-lab-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.math-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.math-frac-input {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(244, 238, 219, 0.7);
+  border: 1px solid var(--paper-border);
+}
+
+.math-frac-line {
+  width: 56px;
+  height: 2px;
+  background: var(--ink-primary);
+}
+
+.math-num-input,
+.math-select {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--paper-border);
+  background: #FFFDF7;
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.math-num-input--sm {
+  width: 66px;
+  text-align: center;
+}
+
+.math-lab-output {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(199, 211, 155, 0.22);
+  border: 1px solid rgba(143, 166, 104, 0.4);
+  color: var(--ink-primary);
+  font-size: 0.93rem;
+}
+
+.math-div-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.math-div-badge {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.math-div-badge--yes {
+  background: rgba(143, 166, 104, 0.28);
+  border-color: var(--nature-olive);
+  color: var(--nature-moss);
+}
+
+.math-div-badge--no {
+  background: rgba(140, 130, 109, 0.14);
+  border-color: rgba(140, 130, 109, 0.28);
+  color: var(--ink-muted);
+}
+
+.math-frac-visual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.math-frac-cell {
+  width: 24px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--nature-olive);
+  background: rgba(249, 245, 231, 0.8);
+}
+
+.math-frac-cell.is-filled {
+  background: var(--nature-sage);
+}
+
+.math-svg-box {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(244, 238, 219, 0.65);
+  border: 1px dashed rgba(143, 166, 104, 0.45);
+}
+
+/* Konu Testleri */
+.math-quiz-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.math-quiz-card {
+  border-radius: 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+  padding: clamp(20px, 3vw, 28px);
+}
+
+.math-quiz-question {
+  margin: 0 0 18px;
+  font-family: var(--font-book);
+  font-size: 1.18rem;
+  color: var(--ink-primary);
+}
+
+.math-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.math-quiz-opt {
+  text-align: left;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--paper-border);
+  background: rgba(244, 238, 219, 0.65);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.math-quiz-opt:hover:not(:disabled) {
+  border-color: var(--nature-olive);
+  background: var(--nature-meadow-soft);
+  transform: translateY(-1px);
+}
+
+.math-quiz-opt.is-correct {
+  background: rgba(143, 166, 104, 0.34);
+  border-color: var(--nature-moss);
+  color: var(--ink-primary);
+}
+
+.math-quiz-opt.is-wrong {
+  background: rgba(196, 102, 82, 0.22);
+  border-color: #B4533E;
+  color: var(--ink-primary);
+}
+
+.math-quiz-feedback {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(199, 211, 155, 0.25);
+  border-left: 4px solid var(--nature-olive);
+  font-size: 0.94rem;
+}
+
+/* Kavram Kartları */
+.math-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.math-flashcard {
+  perspective: 900px;
+  min-height: 170px;
+  cursor: pointer;
+}
+
+.math-flashcard__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  transition: transform 0.45s ease;
+  transform-style: preserve-3d;
+}
+
+.math-flashcard.is-flipped .math-flashcard__inner {
+  transform: rotateY(180deg);
+}
+
+.math-flashcard__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+}
+
+.math-flashcard__front {
+  background: var(--paper-card);
+  color: var(--ink-primary);
+}
+
+.math-flashcard__front h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-book);
+  font-size: 1.08rem;
+}
+
+.math-flashcard__hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.math-flashcard__back {
+  background: linear-gradient(155deg, rgba(199, 211, 155, 0.45) 0%, rgba(249, 245, 231, 0.95) 100%);
+  color: var(--ink-primary);
+  transform: rotateY(180deg);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+/* Not Defteri Stilleri (mathnotes.html) */
+.notes-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.notes-panel-card {
+  border-radius: 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+}
+
+.notes-panel-card h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-book);
+  font-size: 1.25rem;
+}
+
+.notes-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notes-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.notes-form input,
+.notes-form select,
+.notes-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--paper-border);
+  background: #FFFDF7;
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+}
+
+.notes-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.note-item {
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: rgba(244, 238, 219, 0.65);
+  border: 1px solid var(--paper-border);
+}
+
+.note-item__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.note-item__title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.08rem;
+  color: var(--ink-primary);
+}
+
+.note-item__content {
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+  font-size: 0.94rem;
+  color: var(--ink-primary);
+}
+
+.note-item__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Karanlık Orman Modu (.theme-dark-forest) Uyumluluğu
+   ========================================================================== */
+
+body.theme-dark-forest .math-tab-btn {
+  background: rgba(18, 38, 29, 0.88);
+  border-color: rgba(183, 212, 122, 0.32);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .math-tab-btn:hover {
+  background: rgba(28, 58, 44, 0.92);
+  border-color: var(--forest-glow);
+}
+
+body.theme-dark-forest .math-tab-btn.is-active {
+  background: linear-gradient(135deg, #6E8F4B 0%, #486332 100%);
+  color: #FAF9EE;
+  border-color: rgba(233, 217, 126, 0.5);
+}
+
+body.theme-dark-forest .math-progress-card,
+body.theme-dark-forest .math-unit-box,
+body.theme-dark-forest .math-reader,
+body.theme-dark-forest .math-lab-card,
+body.theme-dark-forest .math-quiz-card,
+body.theme-dark-forest .math-flashcard__front,
+body.theme-dark-forest .notes-panel-card {
+  background: rgba(16, 35, 27, 0.88);
+  border-color: rgba(183, 212, 122, 0.3);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .math-unit-toggle,
+body.theme-dark-forest .math-reader__title,
+body.theme-dark-forest .math-reader__body p,
+body.theme-dark-forest .math-lab-card h2,
+body.theme-dark-forest .math-quiz-question,
+body.theme-dark-forest .math-example-card h3,
+body.theme-dark-forest .math-example-question,
+body.theme-dark-forest .math-formula-list,
+body.theme-dark-forest .math-progress-title,
+body.theme-dark-forest .note-item__title,
+body.theme-dark-forest .note-item__content {
+  color: #F4F2E1;
+}
+
+body.theme-dark-forest .math-progress-sub,
+body.theme-dark-forest .math-reader__summary,
+body.theme-dark-forest .math-topic-btn,
+body.theme-dark-forest .math-lab-card p,
+body.theme-dark-forest .math-example-steps,
+body.theme-dark-forest .notes-form label {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .math-topic-btn.is-active,
+body.theme-dark-forest .math-topic-btn:hover {
+  background: rgba(110, 143, 75, 0.25);
+  color: #F4F2E1;
+}
+
+body.theme-dark-forest .math-unit-badge,
+body.theme-dark-forest .math-example-answer {
+  background: rgba(233, 217, 126, 0.16);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .math-formula-box {
+  background: rgba(24, 51, 38, 0.72);
+  border-left-color: var(--forest-glow);
+}
+
+body.theme-dark-forest .math-formula-box h3 {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .math-example-card,
+body.theme-dark-forest .math-frac-input,
+body.theme-dark-forest .math-svg-box,
+body.theme-dark-forest .math-quiz-opt,
+body.theme-dark-forest .note-item {
+  background: rgba(10, 23, 18, 0.78);
+  border-color: rgba(183, 212, 122, 0.26);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .math-tip-box {
+  background: rgba(233, 217, 126, 0.14);
+  border-color: rgba(233, 217, 126, 0.38);
+  color: #F4F2E1;
+}
+
+body.theme-dark-forest .math-num-input,
+body.theme-dark-forest .math-select,
+body.theme-dark-forest .notes-form input,
+body.theme-dark-forest .notes-form select,
+body.theme-dark-forest .notes-form textarea {
+  background: rgba(9, 20, 15, 0.9);
+  border-color: rgba(183, 212, 122, 0.34);
+  color: #F4F5EA;
+}
+
+body.theme-dark-forest .math-frac-line {
+  background: var(--forest-glow);
+}
+
+body.theme-dark-forest .math-flashcard__back {
+  background: linear-gradient(155deg, rgba(35, 68, 49, 0.95) 0%, rgba(16, 35, 27, 0.95) 100%);
+  color: #F4F2E1;
+  border-color: var(--forest-glow);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .math-study-layout,
+  .notes-layout,
+  .math-lab-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .math-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .math-quiz-options,
+  .math-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
