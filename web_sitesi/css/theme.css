@@ -689,6 +689,124 @@ body {
   html.book-intro-opening .book-intro-hint {
     opacity: 0;
   }
+
+  /* ========================================================================
+     GECE MODU ÖZEL AÇILIŞ SİNEMATİĞİ: Ay Işığı & Karanlık Orman Geçidi
+     ======================================================================== */
+
+  html.theme-dark-forest .book-wing--cover-left {
+    background:
+      radial-gradient(circle at 88% 50%, rgba(233, 217, 126, 0.16) 0%, transparent 52%),
+      radial-gradient(circle at 30% 25%, rgba(120, 178, 128, 0.14) 0%, transparent 60%),
+      linear-gradient(115deg, #040B08 0%, #0A1A14 55%, #12291F 100%);
+    box-shadow:
+      inset -20px 0 42px rgba(2, 6, 4, 0.8),
+      inset -2px 0 14px rgba(233, 217, 126, 0.55);
+  }
+
+  html.theme-dark-forest .book-wing--cover-right {
+    background:
+      radial-gradient(circle at 12% 50%, rgba(233, 217, 126, 0.16) 0%, transparent 52%),
+      radial-gradient(circle at 70% 25%, rgba(120, 178, 128, 0.14) 0%, transparent 60%),
+      linear-gradient(245deg, #040B08 0%, #0A1A14 55%, #12291F 100%);
+    box-shadow:
+      inset 20px 0 42px rgba(2, 6, 4, 0.8),
+      inset 2px 0 14px rgba(233, 217, 126, 0.55);
+  }
+
+  html.theme-dark-forest .book-wing--page-left {
+    background:
+      radial-gradient(circle at 80% 50%, rgba(233, 217, 126, 0.18) 0%, transparent 60%),
+      linear-gradient(90deg, #07130E 0%, #10251C 60%, #19382B 100%);
+    box-shadow: inset -30px 0 50px rgba(0, 0, 0, 0.65);
+  }
+
+  html.theme-dark-forest .book-wing--page-right {
+    background:
+      radial-gradient(circle at 20% 50%, rgba(233, 217, 126, 0.18) 0%, transparent 60%),
+      linear-gradient(270deg, #07130E 0%, #10251C 60%, #19382B 100%);
+    box-shadow: inset 30px 0 50px rgba(0, 0, 0, 0.65);
+  }
+
+  html.theme-dark-forest .book-wing__frame {
+    border-color: rgba(233, 217, 126, 0.42);
+  }
+
+  /* Gece modunda ortadan yukarı-aşağı parlayan ay ışığı yarığı */
+  .book-intro-moonbeam {
+    display: none;
+  }
+
+  html.theme-dark-forest .book-intro-moonbeam {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    z-index: 5;
+    width: 6px;
+    transform: translateX(-50%) scaleY(0.15);
+    background: linear-gradient(
+      180deg,
+      rgba(233, 217, 126, 0) 0%,
+      rgba(247, 236, 168, 0.95) 50%,
+      rgba(233, 217, 126, 0) 100%
+    );
+    box-shadow:
+      0 0 28px 8px rgba(233, 217, 126, 0.55),
+      0 0 70px 18px rgba(173, 224, 152, 0.35);
+    opacity: 0.85;
+    pointer-events: none;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease-out 0.4s;
+  }
+
+  html.theme-dark-forest.book-intro-opening .book-intro-moonbeam {
+    transform: translateX(-50%) scaleY(1.1) scaleX(14);
+    opacity: 0;
+  }
+
+  html.theme-dark-forest .book-intro-seal {
+    background: radial-gradient(circle, rgba(16, 38, 28, 0.96) 0%, rgba(7, 18, 13, 0.98) 100%);
+    border-color: rgba(233, 217, 126, 0.82);
+    box-shadow:
+      0 0 60px rgba(233, 217, 126, 0.28),
+      0 22px 54px rgba(0, 0, 0, 0.72),
+      inset 0 0 0 6px rgba(10, 24, 18, 0.85),
+      inset 0 0 0 7px rgba(183, 212, 122, 0.35);
+  }
+
+  html.theme-dark-forest .book-intro-seal__crest {
+    background: radial-gradient(circle, rgba(233, 217, 126, 0.22) 0%, rgba(16, 38, 28, 0.4) 100%);
+    border-color: #E9D97E;
+    color: #FFF7CE;
+    box-shadow: 0 0 26px rgba(233, 217, 126, 0.42);
+  }
+
+  html.theme-dark-forest .book-intro-seal__title {
+    color: #FFF7D2;
+    text-shadow: 0 0 22px rgba(233, 217, 126, 0.55);
+  }
+
+  html.theme-dark-forest .book-intro-seal__subtitle {
+    color: #C7DBB6;
+  }
+
+  html.theme-dark-forest .book-intro-hint {
+    background: rgba(8, 18, 14, 0.82);
+    border: 1px solid rgba(233, 217, 126, 0.35);
+    color: #F2ECC2;
+  }
+}
+
+/* Atmosferik AFK Olayları Canvas Katmanı (Kayan Yıldız & Mürekkepli Kalem) */
+#asies-ambient-fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 25;
+  pointer-events: none;
+  display: block;
 }
 
 /* ==========================================================================

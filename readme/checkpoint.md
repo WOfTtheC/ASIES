@@ -17,6 +17,7 @@
   - Ana sayfaya tüm ekranı kaplayan, ortadan ikiye açılan 3B kitap sinematiği (`index.html`, `theme.css`, `main.js`) eklendi.
   - Web Audio API tabanlı kitap sesleri uğultusuz hale getirildi; 5 farklı melodi ("Orman Şenliği" dans melodisi ve bongo/conga ritimli "Tropik Ada Macerası (Jungle)" dahil) ve ses yüksekliği kontrol menüsü eklendi.
   - Eski Roman Sayfası (Aydınlık Mod) ile Ateş Böcekli Karanlık Orman (Karanlık Mod) tüm sitede çalışan ortak tema geçişine (`web_sitesi/js/theme-mode.js`) dönüştürüldü.
+  - Ana sayfaya gece/gündüz atmosferik AFK olayları (`web_sitesi/js/ambient-events.js`: gecede kayan yıldızdan oluşan bilgece söz, gündüzde mürekkepli kalemle yazılıp dağılan özlü söz) ve Gece Modu'na özel Ay Işığı Geçidi açılış sinematiği eklendi.
 - **Sıradaki Adım:** Tüm güncellemeleri `main` ile birleştirmek ve ekip arkadaşlarının kayıtlarını almak.
 
 ---
