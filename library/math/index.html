@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASIES — 6. Sınıf Matematik Çalışma Kitabı</title>
+  <meta name="description" content="6. sınıf Matematik müfredatı: etkileşimli konu anlatımları, Matematik Laboratuvarı, çözümlü testler ve kavram kartları.">
+  <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
+  <link rel="stylesheet" href="math.css">
+  <script>
+    if (localStorage.getItem('asies_v1_theme') === 'dark') {
+      document.documentElement.classList.add('theme-dark-forest');
+    }
+  </script>
+  <script src="../../web_sitesi/js/theme-mode.js" defer></script>
+  <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/forest-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/asies-db.js" defer></script>
+  <script src="math-data.js" defer></script>
+  <script src="math.js" defer></script>
+</head>
+<body>
+  <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+  <canvas id="asies-forest-canvas" aria-hidden="true"></canvas>
+
+  <div class="book-shell">
+    <header class="book-header">
+      <a class="book-brand" href="../../web_sitesi/index.html" aria-label="ASIES Ana Sayfa">
+        <div class="book-emblem" aria-hidden="true">π</div>
+        <div class="book-title-group">
+          <h1>6. Sınıf Matematik</h1>
+          <p class="book-subtitle">ASIES • II. Bölüm • Etkileşimli Çalışma Kitabı</p>
+        </div>
+      </a>
+
+      <nav class="book-nav" aria-label="Matematik üst menü">
+        <a class="bookmark-pill" href="../../web_sitesi/index.html">← Ana Kitap</a>
+        <button type="button" class="bookmark-pill" data-theme-toggle aria-label="Aydınlık ve Karanlık Orman modu arasında geçiş yap">
+          <span data-theme-label>Karanlık Mod</span>
+        </button>
+        <a class="bookmark-pill bookmark-pill--accent" href="mathnotes.html">
+          Matematik Notlarım<span id="math-notes-count"></span>
+        </a>
+      </nav>
+    </header>
+
+    <section class="book-intro" aria-label="Matematik karşılama">
+      <p class="book-intro__text" id="math-welcome">
+        Hoş geldin! <strong>6. Sınıf Matematik</strong> konularını adım adım çalışabilir, laboratuvarda canlı hesaplamalar yapabilir ve testlerle kendini deneyebilirsin.
+      </p>
+      <div class="book-intro__meta">
+        <span>6 Ünite • 15 Konu • 24 Soru</span>
+      </div>
+    </section>
+
+    <nav class="math-tabs" aria-label="Matematik bölümleri">
+      <button type="button" class="math-tab-btn is-active" data-math-tab="topics">Konu Anlatımları</button>
+      <button type="button" class="math-tab-btn" data-math-tab="lab">Matematik Laboratuvarı</button>
+      <button type="button" class="math-tab-btn" data-math-tab="quiz">Konu Testleri</button>
+      <button type="button" class="math-tab-btn" data-math-tab="cards">Kavram Kartları</button>
+    </nav>
+
+    <main>
+      <!-- 1. SEKME: KONU ANLATIMLARI -->
+      <section class="math-panel is-active" data-math-panel="topics" aria-label="Konu anlatımları">
+        <div class="math-progress-card">
+          <div class="math-progress-info">
+            <h2 class="math-progress-title">Çalışma İlerlemen</h2>
+            <p class="math-progress-sub" id="math-progress-text">0 / 15 konu tamamlandı (%0)</p>
+          </div>
+          <div class="math-progress-bar-wrap" aria-hidden="true">
+            <div class="math-progress-bar-fill" id="math-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="math-study-layout">
+          <aside class="math-sidebar" id="math-sidebar" aria-label="Ünite ve konu listesi"></aside>
+          <article class="math-reader" id="math-reader" aria-live="polite"></article>
+        </div>
+      </section>
+
+      <!-- 2. SEKME: MATEMATİK LABORATUVARI -->
+      <section class="math-panel" data-math-panel="lab" aria-label="Matematik laboratuvarı">
+        <div class="math-lab-grid">
+          <!-- Araç 1: Kesir Atölyesi -->
+          <div class="math-lab-card">
+            <h2>1. Kesir İşlem Atölyesi</h2>
+            <p>İki kesri topla, çıkar, çarp veya böl; adım adım sadeleştirme sonucunu anında gör.</p>
+            <div class="math-input-row">
+              <div class="math-frac-input">
+                <input type="number" id="frac-a-num" class="math-num-input math-num-input--sm" value="2" aria-label="Birinci kesir pay">
+                <span class="math-frac-line"></span>
+                <input type="number" id="frac-a-den" class="math-num-input math-num-input--sm" value="3" aria-label="Birinci kesir payda">
+              </div>
+
+              <select id="frac-op" class="math-select" aria-label="İşlem seçimi">
+                <option value="add">+</option>
+                <option value="sub">−</option>
+                <option value="mul">×</option>
+                <option value="div">÷</option>
+              </select>
+
+              <div class="math-frac-input">
+                <input type="number" id="frac-b-num" class="math-num-input math-num-input--sm" value="1" aria-label="İkinci kesir pay">
+                <span class="math-frac-line"></span>
+                <input type="number" id="frac-b-den" class="math-num-input math-num-input--sm" value="4" aria-label="İkinci kesir payda">
+              </div>
+            </div>
+            <div class="math-lab-output" id="frac-output"></div>
+          </div>
+
+          <!-- Araç 2: Bölünebilme & Asal Çarpan Makinesi -->
+          <div class="math-lab-card">
+            <h2>2. Bölünebilme &amp; Asal Çarpan Makinesi</h2>
+            <p>Bir doğal sayı gir; 2, 3, 4, 5, 6, 9, 10 kurallarını ve asal çarpanlarını anında incele.</p>
+            <div class="math-input-row">
+              <label for="div-number-input"><strong>Sayı:</strong></label>
+              <input type="number" id="div-number-input" class="math-num-input" value="72" min="2" max="1000000">
+            </div>
+            <div class="math-lab-output" id="div-output"></div>
+          </div>
+
+          <!-- Araç 3: Açı ve Alan Hesaplayıcı -->
+          <div class="math-lab-card math-lab-card--wide">
+            <h2>3. Açı &amp; Alan Hesaplayıcı</h2>
+            <p>Tümler/bütünler açı hesabı yap veya üçgen/paralelkenar alanını canlı çizimle keşfet.</p>
+
+            <div class="math-input-row">
+              <label for="geo-angle-input"><strong>Açı (°):</strong></label>
+              <input type="number" id="geo-angle-input" class="math-num-input math-num-input--sm" value="55" min="1" max="179">
+              <div class="math-lab-output" id="geo-angle-output" style="flex:1;"></div>
+            </div>
+
+            <div class="math-input-row">
+              <label for="geo-shape-select"><strong>Şekil:</strong></label>
+              <select id="geo-shape-select" class="math-select">
+                <option value="triangle">Üçgen</option>
+                <option value="parallelogram">Paralelkenar</option>
+              </select>
+              <label for="geo-base-input"><strong>Taban (cm):</strong></label>
+              <input type="number" id="geo-base-input" class="math-num-input math-num-input--sm" value="12" min="1">
+              <label for="geo-height-input"><strong>Yükseklik (cm):</strong></label>
+              <input type="number" id="geo-height-input" class="math-num-input math-num-input--sm" value="7" min="1">
+            </div>
+
+            <div class="math-lab-output" id="geo-area-output"></div>
+            <div class="math-svg-box" id="geo-svg-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SEKME: KONU TESTLERİ -->
+      <section class="math-panel" data-math-panel="quiz" aria-label="Konu testleri">
+        <div class="math-quiz-toolbar">
+          <div class="math-input-row">
+            <label for="math-quiz-filter"><strong>Ünite Seç:</strong></label>
+            <select id="math-quiz-filter" class="math-select">
+              <option value="all">Tüm Üniteler (Karma 24 Soru)</option>
+            </select>
+          </div>
+          <div class="book-intro__meta" id="math-quiz-score">Doğru: 0 / 24</div>
+        </div>
+        <div id="math-quiz-box"></div>
+      </section>
+
+      <!-- 4. SEKME: KAVRAM KARTLARI -->
+      <section class="math-panel" data-math-panel="cards" aria-label="Kavram kartları">
+        <div class="math-quiz-toolbar">
+          <div class="math-input-row">
+            <label for="math-cards-filter"><strong>Ünite Filtresi:</strong></label>
+            <select id="math-cards-filter" class="math-select">
+              <option value="all">Tüm Kavram Kartları (18 Kart)</option>
+            </select>
+          </div>
+          <span class="book-intro__meta">Kartların üzerine tıklayarak cevabı gör</span>
+        </div>
+        <div class="math-cards-grid" id="math-cards-grid"></div>
+      </section>
+    </main>
+
+    <footer class="book-footer">
+      <span>ASIES • 6. Sınıf Matematik (II. Bölüm)</span>
+      <span class="book-footer__page-num">Sorumlu: İsmail Hakkı Çamlıbel</span>
+    </footer>
+  </div>
+
+  <div class="math-toast" id="math-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
