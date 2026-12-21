@@ -17,6 +17,7 @@
   <script src="js/theme-mode.js" defer></script>
   <script src="js/paper-canvas.js" defer></script>
   <script src="js/forest-canvas.js" defer></script>
+  <script src="js/ambient-events.js" defer></script>
   <script src="js/asies-db.js" defer></script>
   <script src="js/book-audio.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -24,6 +25,7 @@
 <body>
   <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
   <canvas id="asies-forest-canvas" aria-hidden="true"></canvas>
+  <canvas id="asies-ambient-fx" aria-hidden="true"></canvas>
 
   <!-- Tüm Ekranı Kaplayan, Ortadan İkiye Açılan Devasa 3B Kitap Sinematiği -->
   <div class="book-intro-stage" id="book-intro-stage" aria-hidden="true">
@@ -38,6 +40,9 @@
     <div class="book-wing book-wing--cover-right">
       <div class="book-wing__frame book-wing__frame--right"></div>
     </div>
+
+    <!-- Gece modunda ortadan parlayan ay ışığı yarığı -->
+    <div class="book-intro-moonbeam"></div>
 
     <!-- Kapakların tam ortasındaki altın varak ASIES mührü -->
     <div class="book-intro-seal">
