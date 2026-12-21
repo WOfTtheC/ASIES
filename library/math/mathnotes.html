@@ -60,14 +60,15 @@
           </label>
 
           <label>
-            Ünite
+            Tema
             <select id="note-unit">
-              <option value="1. Ünite">1. Ünite — Doğal Sayılarla İşlemler</option>
-              <option value="2. Ünite">2. Ünite — Tam Sayılar ve Kesirler</option>
-              <option value="3. Ünite">3. Ünite — Ondalık Gösterim ve Oran</option>
-              <option value="4. Ünite">4. Ünite — Cebirsel İfadeler ve Veri</option>
-              <option value="5. Ünite">5. Ünite — Açılar ve Alan Ölçme</option>
-              <option value="6. Ünite">6. Ünite — Çember, Hacim ve Sıvı Ölçme</option>
+              <option value="1. Tema">1. Tema — Sayılar ve Nicelikler (1)</option>
+              <option value="2. Tema">2. Tema — Veriden Olasılığa</option>
+              <option value="3. Tema">3. Tema — Sayılar ve Nicelikler (2)</option>
+              <option value="4. Tema">4. Tema — İstatistiksel Araştırma Süreci</option>
+              <option value="5. Tema">5. Tema — Cebirsel Düşünme ve Değişkenler</option>
+              <option value="6. Tema">6. Tema — Açılar ve Alan Ölçme</option>
+              <option value="7. Tema">7. Tema — Çember, Hacim ve Sıvı Ölçme</option>
               <option value="Genel">Genel</option>
             </select>
           </label>
@@ -100,14 +101,15 @@
           <h2 style="margin:0;">Kayıtlı Notlarım</h2>
           <div class="math-input-row">
             <input type="search" id="notes-search" class="math-num-input" placeholder="Notlarda ara...">
-            <select id="notes-filter-unit" class="math-select" aria-label="Üniteye göre filtrele">
-              <option value="all">Tüm Üniteler</option>
-              <option value="1. Ünite">1. Ünite</option>
-              <option value="2. Ünite">2. Ünite</option>
-              <option value="3. Ünite">3. Ünite</option>
-              <option value="4. Ünite">4. Ünite</option>
-              <option value="5. Ünite">5. Ünite</option>
-              <option value="6. Ünite">6. Ünite</option>
+            <select id="notes-filter-unit" class="math-select" aria-label="Temaya göre filtrele">
+              <option value="all">Tüm Temalar</option>
+              <option value="1. Tema">1. Tema</option>
+              <option value="2. Tema">2. Tema</option>
+              <option value="3. Tema">3. Tema</option>
+              <option value="4. Tema">4. Tema</option>
+              <option value="5. Tema">5. Tema</option>
+              <option value="6. Tema">6. Tema</option>
+              <option value="7. Tema">7. Tema</option>
               <option value="Genel">Genel</option>
             </select>
           </div>
@@ -170,7 +172,7 @@
       function resetForm() {
         idInput.value = '';
         titleInput.value = '';
-        unitInput.value = '1. Ünite';
+        unitInput.value = '1. Tema';
         tagInput.value = 'Formül';
         contentInput.value = '';
         heading.textContent = 'Yeni Matematik Notu';

@@ -1,65 +1,51 @@
-# ASIES — Matematik Dersi Ajan Çekirdek Beyni (`mathagentcore.md`)
+# ASIES — 6. Sınıf Matematik Ajan Çekirdek Beyni (`mathagentcore.md`)
 
 > **Ders:** 6. Sınıf Matematik (II. Bölüm)  
 > **Sorumlu Geliştirici:** İsmail Hakkı Çamlıbel (`@77hakkibaba77-maker`)  
 > **Yetkili Klasör:** `library/math/`  
 > **Çalışma Dalı (Branch):** `ders/math`  
-> **Veri Anahtarı (`AsiesDB`):** `'math'`
+> **Veri Anahtarı (`AsiesDB`):** `'math'`  
+> **Müfredat Kaynağı:** MEB 2025 Türkiye Yüzyılı Maarif Modeli (TYMM) — 6. Sınıf Matematik 1. Kitap (ISBN `978-975-11-8773-4`, 224 s.) + 2. Dönem 36 Haftalık Takvim
 
 ---
 
-## 1. Amaç ve Kapsam
+## 1. Pedagojik ve Oyunlaştırma Standartları (BMG Final Yönergesi Uyumlu)
 
-Bu klasör, ASIES (Altıncı Sınıflar İçin Etkileşimli Sistem) platformunun **6. Sınıf Matematik** etkileşimli çalışma kitabını ve öğrenci not defterini barındırır.
+`library/math/` modülü, 6. sınıf öğrencisinin dikkat süresine uygun, sade, görsel destekli ve alışkanlık kazandıran şu bileşenleri içerir:
 
-Tüm sayfalar:
-- `web_sitesi/css/theme.css` ortak kitap & doğa temasını (Aydınlık Eski Roman Sayfası + Karanlık Orman modu) kullanır.
-- `web_sitesi/js/paper-canvas.js`, `web_sitesi/js/forest-canvas.js` ve `web_sitesi/js/theme-mode.js` ile tam uyumludur.
-- Öğrenci profili ve notları için `web_sitesi/js/asies-db.js` (`AsiesDB`) katmanını kullanır.
+1. **36 Haftalık Görsel İlerleme Haritası (Learning Path):**
+   - Hafta 1–18: 2025 MEB 1. Kitap'ın 4 Teması (birebir sayfa ve konu eşleşmeli).
+   - Hafta 19–36: 2. Dönem temaları (Cebirsel Düşünme, Açılar, Alan Ölçme, Çember, Geometrik Cisimler & Hacim, Sıvı Ölçme ve Yıl Sonu Tekrarı).
+   - Kilitli / Aktif / Tamamlandı düğüm durumları + istenirse öğretmen/demo incelemesi için "Serbest Gezinme" anahtarı.
+2. **Mikro-Öğrenme (5–8 Dk) & Görsel Destek:**
+   - Kısa konu kartları, MEB Bilgi Kutusu özetleri, adım adım çözümlü örnekler, canlı SVG görselleri ve tek tıkla `AsiesDB.notes` (`'math'`) defterine kaydetme.
+3. **Çoklu Soru Tipleri & Kademeli İpucu (Scaffolding):**
+   - Çoktan seçmeli (`mcq`), Doğru/Yanlış (`tf`), Boşluk Doldurma (`fill`) ve Eşleştirme (`match`) soruları.
+   - Hemen cevabı vermek yerine düşündüren kademeli ipucu sistemi (`1. İpucu` → `2. İpucu`) ve yapıcı geri bildirimler.
+4. **Akıllı Hata Kutusu & Aralıklı Tekrar (Spaced Repetition):**
+   - Yanlış cevaplanan sorular otomatik olarak `Hatalarım & Tekrar` kutusuna düşer; Leitner kutu mantığıyla (Bugün → +1 Gün → +3 Gün → +7 Gün) tekrar ettirilir.
+5. **Oyunlaştırma (Gamification):**
+   - Günlük Seri (Streak) + Günlük 100 XP Hedefi + Seri Dondurma hakkı.
+   - XP, Seviye (Level), 8 Başarı Rozeti, 5 Can (Kalp) ve tekrar çözerek kalp yenileme.
+   - Haftalık Liderlik Tablosu (6. Sınıf Ligi) ve Tema Bazlı Güçlü/Güçsüz Konu Analiz Raporu.
+6. **4 Canlı Matematik Laboratuvarı Aracı:**
+   - Bölünebilme, Asal Çarpan & Aralarında Asal Makinesi (1. Tema)
+   - Deneysel Olasılık & Göreli Sıklık Simülatörü (2. Tema)
+   - Kesir, Devirli Ondalık & Uzunluk Merdiveni (3. Tema)
+   - Kök-Yaprak & Merkezî Eğilim (Ortalama, Ortanca, Tepe Değer) Laboratuvarı (4. Tema)
 
 ---
 
-## 2. Klasör Yapısı (`library/math/`)
+## 2. Dosya Mimarisi (`library/math/`)
 
 ```text
 library/math/
-├── mathagentcore.md   # Matematik dersi mimarisi, müfredat haritası ve geliştirme rehberi (bu dosya)
-├── index.html         # 6. Sınıf Matematik etkileşimli ana ders sayfası
-├── mathnotes.html     # Matematik öğrenci not defteri (AsiesDB.notes 'math' entegreli)
-├── math.css           # Ortak theme.css üzerine kurulu Matematik bileşen stilleri (aydınlık & karanlık uyumlu)
-├── math-data.js       # 6 ünite konu anlatımları, formüller, çözümlü örnekler, test soruları ve kavram kartları
-└── math.js            # Sekme yönetimi, ilerleme takibi, Matematik Laboratuvarı araçları, test ve kart motoru
+├── mathagentcore.md     # Mimari, 36 haftalık plan ve pedagojik standartlar
+├── index.html           # 36 haftalık oyunlaştırılmış ana Matematik platformu
+├── mathnotes.html       # 4 Tema + 2. Dönem filtreli Matematik Not Defteri
+├── math.css             # ASIES theme.css (Aydınlık + Karanlık Orman) uyumlu stiller
+├── math-weeks-data.js   # 36 haftalık MEB müfredatı, mikro-dersler ve çoklu tipli quizler
+└── math.js              # Oyunlaştırma, yol haritası, quiz, aralıklı tekrar ve laboratuvar motoru
 ```
 
----
-
-## 3. MEB 6. Sınıf Matematik Müfredat Haritası
-
-| Ünite | Başlık | Alt Konular |
-| :---: | :--- | :--- |
-| **1** | Doğal Sayılarla İşlemler | Üslü İfadeler & İşlem Önceliği, Bölünebilme Kuralları, Çarpanlar-Katlar & Asal Sayılar |
-| **2** | Tam Sayılar ve Kesirlerle İşlemler | Tam Sayılar & Mutlak Değer, Kesirlerle Toplama-Çıkarma, Kesirlerle Çarpma-Bölme |
-| **3** | Ondalık Gösterim ve Oran | Ondalık Gösterim Çözümleme & Yuvarlama, Ondalık Gösterimlerle İşlemler, Oran |
-| **4** | Cebirsel İfadeler ve Veri Analizi | Cebirsel İfadeler & Değer Bulma, Aritmetik Ortalama & Açıklık |
-| **5** | Açılar ve Alan Ölçme | Tümler-Bütünler-Ters Açılar, Üçgen ve Paralelkenarın Alanı |
-| **6** | Çember, Hacim ve Sıvı Ölçme | Çemberin Çevresi ve Pi Sayısı, Dikdörtgenler Prizması Hacmi & Sıvı Ölçme |
-
----
-
-## 4. Etkileşimli Modüller
-
-1. **Konu Anlatımları & İlerleme Takibi:** Ünite ve alt konu seçimi, formül kutuları, adım adım çözümlü örnekler, sınav ipuçları, "Tamamlandı" işaretleme (`localStorage: asies_v1_math_progress`) ve tek tıkla **Notlara Ekle** (`AsiesDB.notes.save('math', ...)`).
-2. **Matematik Laboratuvarı (Canlı Araçlar):**
-   - **Kesir İşlem Atölyesi:** Toplama, çıkarma, çarpma, bölme; adım adım sadeleştirme ve görsel kesir çubuğu.
-   - **Bölünebilme & Asal Çarpan Makinesi:** 2, 3, 4, 5, 6, 9, 10 bölünebilme testi, tam bölenler ve asal çarpan ağacı/çarpımı.
-   - **Açı & Alan Hesaplayıcı:** Tümler/bütünler açı hesabı ve canlı SVG çizimli üçgen/paralelkenar alan hesaplayıcı.
-3. **Konu Testleri:** Ünite bazlı veya tüm ünitelerden karma çoktan seçmeli testler, anlık geri bildirim ve açıklamalı çözümler.
-4. **Kavram Kartları:** Çevrilebilir (flip) matematik kavram ve formül kartları.
-5. **Matematik Notlarım (`mathnotes.html`):** Ünite ve etiket (Formül, Özet, Soru/Çözüm, Hatırlatma) destekli tam CRUD not defteri.
-
----
-
-## 5. Gelecek Güncellemeler İçin Genişletme Rehberi
-
-- Yeni konu veya soru eklemek için yalnızca `library/math/math-data.js` dosyasındaki `MATH_UNITS`, `MATH_QUIZ` veya `MATH_FLASHCARDS` dizilerine yeni kayıt eklemek yeterlidir; arayüz bunları otomatik olarak listeler.
-- Her güncelleme sonrası `readme/checkpoint.md` içindeki **3. Matematik Dersi Sorumlusu** bölümü güncellenmeli ve `.\scripts\asies-git.ps1 save "açıklama"` ile `ders/math` dalına gönderilmelidir.
+> **Not (Backend / Docker / PostgreSQL / Redis):** ASIES yetki matrisi gereği kök dizindeki Docker/PostgreSQL/Redis altyapısı Ekip Başkanı (**Egemen Gülaçar**) sorumluluğundadır. `library/math/math.js` içindeki tüm durum verileri (`asies_v1_math_state`) tek bir temiz depolama adaptörü üzerinden yönetilerek ileride PostgreSQL/Redis API uç noktalarına kolayca bağlanacak şekilde tasarlanmıştır.
