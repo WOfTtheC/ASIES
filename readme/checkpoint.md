@@ -31,11 +31,13 @@
 ---
 
 ## 3. Matematik Dersi Sorumlusu (`ders/math`)
-- **Üye:** *(Henüz kayıtlı değil)*
-- **Son Güncelleme:** —
-- **Durum:** Başlanmadı
-- **Yapılanlar:** —
-- **Sıradaki Adım:** İlk kimlik kaydı ve `library/math/mathagentcore.md` planlaması.
+- **Üye:** İsmail Hakkı Çamlıbel (`@77hakkibaba77-maker`)
+- **Son Güncelleme:** 2026-12-21
+- **Durum:** Kurulum Tamamlandı
+- **Yapılanlar:**
+  - `readme/ekip.md` tablosuna İsmail Hakkı Çamlıbel (`@77hakkibaba77-maker`) kaydı işlendi.
+  - `setup-protection.ps1 -Role math` ile Git koruma kancaları (`.githooks`), güvenli rebase ayarları ve `ders/math` çalışma dalı aktif edildi.
+- **Sıradaki Adım:** `library/math/mathagentcore.md` planlaması ve Matematik ders sitesi (`library/math/`) geliştirme.
 
 ---
 
