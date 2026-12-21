@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ASIES — 6. Sınıf Matematik Çalışma Kitabı</title>
-  <meta name="description" content="6. sınıf Matematik müfredatı: etkileşimli konu anlatımları, Matematik Laboratuvarı, çözümlü testler ve kavram kartları.">
+  <title>ASIES — 6. Sınıf Matematik (36 Haftalık Etkileşimli Yol Haritası)</title>
+  <meta name="description" content="MEB 2025 TYMM 6. Sınıf Matematik müfredatına uyumlu, 36 haftalık oyunlaştırılmış, görsel destekli etkileşimli çalışma platformu.">
   <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
   <link rel="stylesheet" href="math.css">
   <script>
@@ -16,7 +16,7 @@
   <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
   <script src="../../web_sitesi/js/forest-canvas.js" defer></script>
   <script src="../../web_sitesi/js/asies-db.js" defer></script>
-  <script src="math-data.js" defer></script>
+  <script src="math-weeks-data.js" defer></script>
   <script src="math.js" defer></script>
 </head>
 <body>
@@ -29,7 +29,7 @@
         <div class="book-emblem" aria-hidden="true">π</div>
         <div class="book-title-group">
           <h1>6. Sınıf Matematik</h1>
-          <p class="book-subtitle">ASIES • II. Bölüm • Etkileşimli Çalışma Kitabı</p>
+          <p class="book-subtitle">ASIES • MEB 2025 TYMM • 36 Haftalık Oyunlaştırılmış Platform</p>
         </div>
       </a>
 
@@ -44,142 +44,193 @@
       </nav>
     </header>
 
-    <section class="book-intro" aria-label="Matematik karşılama">
+    <section class="book-intro" aria-label="Karşılama">
       <p class="book-intro__text" id="math-welcome">
-        Hoş geldin! <strong>6. Sınıf Matematik</strong> konularını adım adım çalışabilir, laboratuvarda canlı hesaplamalar yapabilir ve testlerle kendini deneyebilirsin.
+        Hoş geldin! <strong>36 Haftalık Matematik Yol Haritası</strong> boyunca kısa mikro-derslerle öğren, oyunlaştırılmış quizlerle XP ve rozet topla!
       </p>
       <div class="book-intro__meta">
-        <span>6 Ünite • 15 Konu • 24 Soru</span>
+        <span>MEB 1. Kitap (Hafta 1–18) + 2. Dönem (Hafta 19–36)</span>
       </div>
     </section>
 
+    <!-- Üst Oyunlaştırma HUD Şeridi -->
+    <section class="math-hud" aria-label="Öğrenci oyunlaştırma özeti">
+      <div class="hud-card">
+        <div class="hud-icon" aria-hidden="true">🔥</div>
+        <div class="hud-body">
+          <span class="hud-label">Günlük Seri</span>
+          <span class="hud-value" id="hud-streak">1 Günlük Seri</span>
+          <span class="hud-sub" id="hud-streak-sub">❄️ 1 Seri Dondurma Hakkı</span>
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <div class="hud-icon" aria-hidden="true">⚡</div>
+        <div class="hud-body">
+          <span class="hud-label">XP &amp; Günlük Hedef</span>
+          <span class="hud-value" id="hud-xp">0 XP • Sv. 1</span>
+          <div class="hud-bar"><div class="hud-bar__fill" id="hud-xp-bar"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <div class="hud-icon" aria-hidden="true">❤️</div>
+        <div class="hud-body">
+          <span class="hud-label">Canlar (Kalp)</span>
+          <span class="hud-value" id="hud-hearts">❤️❤️❤️❤️❤️</span>
+          <span class="hud-sub">Hata çözerek kalp yenile</span>
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <div class="hud-icon" aria-hidden="true">🗺️</div>
+        <div class="hud-body">
+          <span class="hud-label">36 Haftalık İlerleme</span>
+          <span class="hud-value" id="hud-path">0 / 36 Hafta (%0)</span>
+          <div class="hud-bar"><div class="hud-bar__fill" id="hud-path-bar"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sade ve Anlaşılır Ana Sekmeler -->
     <nav class="math-tabs" aria-label="Matematik bölümleri">
-      <button type="button" class="math-tab-btn is-active" data-math-tab="topics">Konu Anlatımları</button>
-      <button type="button" class="math-tab-btn" data-math-tab="lab">Matematik Laboratuvarı</button>
-      <button type="button" class="math-tab-btn" data-math-tab="quiz">Konu Testleri</button>
-      <button type="button" class="math-tab-btn" data-math-tab="cards">Kavram Kartları</button>
+      <button type="button" class="math-tab-btn is-active" data-math-tab="path">🗺️ Yol Haritam (36 Hafta)</button>
+      <button type="button" class="math-tab-btn" data-math-tab="mistakes">
+        🔁 Hatalarım &amp; Tekrar <span class="tab-count-pill" id="mistakes-count-pill" style="display:none;">0</span>
+      </button>
+      <button type="button" class="math-tab-btn" data-math-tab="lab">🧪 Matematik Laboratuvarı</button>
+      <button type="button" class="math-tab-btn" data-math-tab="gamify">🏆 Başarım &amp; Lig</button>
     </nav>
 
     <main>
-      <!-- 1. SEKME: KONU ANLATIMLARI -->
-      <section class="math-panel is-active" data-math-panel="topics" aria-label="Konu anlatımları">
-        <div class="math-progress-card">
-          <div class="math-progress-info">
-            <h2 class="math-progress-title">Çalışma İlerlemen</h2>
-            <p class="math-progress-sub" id="math-progress-text">0 / 15 konu tamamlandı (%0)</p>
-          </div>
-          <div class="math-progress-bar-wrap" aria-hidden="true">
-            <div class="math-progress-bar-fill" id="math-progress-fill"></div>
-          </div>
+      <!-- 1. SEKME: 36 HAFTALIK GÖRSEL YOL HARİTASI & MİKRO-DERS -->
+      <section class="math-panel is-active" data-math-panel="path" aria-label="36 haftalık yol haritası">
+        <div class="path-toolbar">
+          <span class="book-intro__meta">Her haftayı 5–8 dakikada tamamla, yeni haftanın kilidini aç!</span>
+          <label class="path-switch">
+            <input type="checkbox" id="toggle-free-browse">
+            <span>Serbest Gezinme (Tüm 36 haftayı aç)</span>
+          </label>
         </div>
 
-        <div class="math-study-layout">
-          <aside class="math-sidebar" id="math-sidebar" aria-label="Ünite ve konu listesi"></aside>
-          <article class="math-reader" id="math-reader" aria-live="polite"></article>
+        <div class="path-layout">
+          <aside class="path-rail" id="path-rail" aria-label="36 haftalık düğüm haritası"></aside>
+          <article class="lesson-stage" id="lesson-stage" aria-live="polite"></article>
         </div>
       </section>
 
-      <!-- 2. SEKME: MATEMATİK LABORATUVARI -->
+      <!-- 2. SEKME: AKILLI HATA KUTUSU & ARALIKLI TEKRAR -->
+      <section class="math-panel" data-math-panel="mistakes" aria-label="Hatalarımı tekrar çöz">
+        <div class="path-toolbar">
+          <span class="book-intro__meta">Yanlış cevapladığın sorular burada toplanır; doğru çözerek +20 XP ve +1 Kalp ❤️ kazan!</span>
+        </div>
+        <div id="mistakes-container"></div>
+      </section>
+
+      <!-- 3. SEKME: 4 CANLI MEB MATEMATİK LABORATUVARI -->
       <section class="math-panel" data-math-panel="lab" aria-label="Matematik laboratuvarı">
         <div class="math-lab-grid">
-          <!-- Araç 1: Kesir Atölyesi -->
+          <!-- Araç 1 (1. Tema) -->
           <div class="math-lab-card">
-            <h2>1. Kesir İşlem Atölyesi</h2>
-            <p>İki kesri topla, çıkar, çarp veya böl; adım adım sadeleştirme sonucunu anında gör.</p>
+            <h2>1. Bölünebilme, Asal &amp; Aralarında Asal Makinesi</h2>
+            <p>1. Tema: İki doğal sayı gir; bölünebilme kurallarını, asal çarpanları ve aralarında asal olup olmadıklarını anında gör.</p>
             <div class="math-input-row">
-              <div class="math-frac-input">
-                <input type="number" id="frac-a-num" class="math-num-input math-num-input--sm" value="2" aria-label="Birinci kesir pay">
-                <span class="math-frac-line"></span>
-                <input type="number" id="frac-a-den" class="math-num-input math-num-input--sm" value="3" aria-label="Birinci kesir payda">
-              </div>
-
-              <select id="frac-op" class="math-select" aria-label="İşlem seçimi">
-                <option value="add">+</option>
-                <option value="sub">−</option>
-                <option value="mul">×</option>
-                <option value="div">÷</option>
-              </select>
-
-              <div class="math-frac-input">
-                <input type="number" id="frac-b-num" class="math-num-input math-num-input--sm" value="1" aria-label="İkinci kesir pay">
-                <span class="math-frac-line"></span>
-                <input type="number" id="frac-b-den" class="math-num-input math-num-input--sm" value="4" aria-label="İkinci kesir payda">
-              </div>
+              <label for="lab-div-a"><strong>1. Sayı:</strong></label>
+              <input type="number" id="lab-div-a" class="math-num-input math-num-input--sm" value="24" min="2" max="100000">
+              <label for="lab-div-b"><strong>2. Sayı:</strong></label>
+              <input type="number" id="lab-div-b" class="math-num-input math-num-input--sm" value="35" min="1" max="100000">
             </div>
-            <div class="math-lab-output" id="frac-output"></div>
+            <div class="math-lab-output" id="lab-div-out"></div>
           </div>
 
-          <!-- Araç 2: Bölünebilme & Asal Çarpan Makinesi -->
+          <!-- Araç 2 (2. Tema) -->
           <div class="math-lab-card">
-            <h2>2. Bölünebilme &amp; Asal Çarpan Makinesi</h2>
-            <p>Bir doğal sayı gir; 2, 3, 4, 5, 6, 9, 10 kurallarını ve asal çarpanlarını anında incele.</p>
-            <div class="math-input-row">
-              <label for="div-number-input"><strong>Sayı:</strong></label>
-              <input type="number" id="div-number-input" class="math-num-input" value="72" min="2" max="1000000">
+            <h2>2. Deneysel Olasılık &amp; Göreli Sıklık Simülatörü</h2>
+            <p>2. Tema: Madenî para atış deneyini tekrarla; deney sayısı arttıkça göreli sıklığın 0,50’ye yaklaşmasını izle.</p>
+            <div class="math-action-group">
+              <button type="button" class="bookmark-pill" data-prob-run="1">+1 Atış</button>
+              <button type="button" class="bookmark-pill" data-prob-run="10">+10 Atış</button>
+              <button type="button" class="bookmark-pill bookmark-pill--accent" data-prob-run="50">+50 Atış</button>
+              <button type="button" class="bookmark-pill" id="lab-prob-reset">Sıfırla</button>
             </div>
-            <div class="math-lab-output" id="div-output"></div>
+            <div class="prob-spectrum" aria-label="Olasılık spektrumu">
+              <div class="prob-marker" id="lab-prob-marker" style="left:50%;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;">
+              <span>0 (İmkânsız)</span><span>0,5 (Eş Olası)</span><span>1 (Kesin)</span>
+            </div>
+            <div class="math-lab-output" id="lab-prob-out"></div>
           </div>
 
-          <!-- Araç 3: Açı ve Alan Hesaplayıcı -->
-          <div class="math-lab-card math-lab-card--wide">
-            <h2>3. Açı &amp; Alan Hesaplayıcı</h2>
-            <p>Tümler/bütünler açı hesabı yap veya üçgen/paralelkenar alanını canlı çizimle keşfet.</p>
-
+          <!-- Araç 3 (3. Tema) -->
+          <div class="math-lab-card">
+            <h2>3. Devirli Ondalık &amp; Uzunluk Merdiveni</h2>
+            <p>3. Tema: Bir kesrin sonlu mu devirli mi olduğunu bul ve uzunluk birimlerini (km–mm) dönüştür.</p>
             <div class="math-input-row">
-              <label for="geo-angle-input"><strong>Açı (°):</strong></label>
-              <input type="number" id="geo-angle-input" class="math-num-input math-num-input--sm" value="55" min="1" max="179">
-              <div class="math-lab-output" id="geo-angle-output" style="flex:1;"></div>
+              <label for="lab-dec-n"><strong>Pay:</strong></label>
+              <input type="number" id="lab-dec-n" class="math-num-input math-num-input--sm" value="5" min="0">
+              <span>/</span>
+              <label for="lab-dec-d"><strong>Payda:</strong></label>
+              <input type="number" id="lab-dec-d" class="math-num-input math-num-input--sm" value="6" min="1">
             </div>
+            <div class="math-lab-output" id="lab-dec-out"></div>
 
-            <div class="math-input-row">
-              <label for="geo-shape-select"><strong>Şekil:</strong></label>
-              <select id="geo-shape-select" class="math-select">
-                <option value="triangle">Üçgen</option>
-                <option value="parallelogram">Paralelkenar</option>
+            <div class="math-input-row" style="margin-top:4px;">
+              <input type="number" id="lab-len-val" class="math-num-input math-num-input--sm" value="2.5" step="any">
+              <select id="lab-len-from" class="math-select">
+                <option value="km">km</option><option value="hm">hm</option><option value="dam">dam</option>
+                <option value="m" selected>m</option><option value="dm">dm</option><option value="cm">cm</option><option value="mm">mm</option>
               </select>
-              <label for="geo-base-input"><strong>Taban (cm):</strong></label>
-              <input type="number" id="geo-base-input" class="math-num-input math-num-input--sm" value="12" min="1">
-              <label for="geo-height-input"><strong>Yükseklik (cm):</strong></label>
-              <input type="number" id="geo-height-input" class="math-num-input math-num-input--sm" value="7" min="1">
+              <span>→</span>
+              <select id="lab-len-to" class="math-select">
+                <option value="km">km</option><option value="hm">hm</option><option value="dam">dam</option>
+                <option value="m">m</option><option value="dm">dm</option><option value="cm" selected>cm</option><option value="mm">mm</option>
+              </select>
             </div>
+            <div class="math-lab-output" id="lab-len-out"></div>
+          </div>
 
-            <div class="math-lab-output" id="geo-area-output"></div>
-            <div class="math-svg-box" id="geo-svg-box"></div>
+          <!-- Araç 4 (4. Tema) -->
+          <div class="math-lab-card">
+            <h2>4. Kök-Yaprak &amp; Merkezî Eğilim Laboratuvarı</h2>
+            <p>4. Tema: Sayıları virgülle yaz; canlı Kök-Yaprak tablosunu, Ortalama, Ortanca ve Tepe Değeri anında hesapla.</p>
+            <input type="text" id="lab-stat-input" class="math-num-input" value="12, 15, 18, 20, 20, 22, 26, 34" aria-label="Veri seti">
+            <div class="math-lab-output" id="lab-stat-out"></div>
           </div>
         </div>
       </section>
 
-      <!-- 3. SEKME: KONU TESTLERİ -->
-      <section class="math-panel" data-math-panel="quiz" aria-label="Konu testleri">
-        <div class="math-quiz-toolbar">
-          <div class="math-input-row">
-            <label for="math-quiz-filter"><strong>Ünite Seç:</strong></label>
-            <select id="math-quiz-filter" class="math-select">
-              <option value="all">Tüm Üniteler (Karma 24 Soru)</option>
-            </select>
+      <!-- 4. SEKME: BAŞARIM, ROZETLER, HAFTALIK LİG VE KONU RAPORU -->
+      <section class="math-panel" data-math-panel="gamify" aria-label="Başarım ve haftalık lig">
+        <div class="gamify-grid">
+          <div class="math-lab-card">
+            <h2>🏅 Başarı Rozetlerim (8 Rozet)</h2>
+            <p>Düzenli çalışarak, hata avlayarak ve laboratuvarı keşfederek tüm rozetleri aç!</p>
+            <div class="badges-grid" id="badges-grid"></div>
           </div>
-          <div class="book-intro__meta" id="math-quiz-score">Doğru: 0 / 24</div>
-        </div>
-        <div id="math-quiz-box"></div>
-      </section>
 
-      <!-- 4. SEKME: KAVRAM KARTLARI -->
-      <section class="math-panel" data-math-panel="cards" aria-label="Kavram kartları">
-        <div class="math-quiz-toolbar">
-          <div class="math-input-row">
-            <label for="math-cards-filter"><strong>Ünite Filtresi:</strong></label>
-            <select id="math-cards-filter" class="math-select">
-              <option value="all">Tüm Kavram Kartları (18 Kart)</option>
-            </select>
+          <div class="math-lab-card">
+            <h2>🏆 6. Sınıf Haftalık Liderlik Tablosu</h2>
+            <p>XP kazandıkça ligde yükselirsin (Redis Sorted Set uyumlu yapı).</p>
+            <table class="league-table">
+              <thead>
+                <tr><th>Sıra</th><th>Öğrenci</th><th>XP</th><th>Seri</th></tr>
+              </thead>
+              <tbody id="league-tbody"></tbody>
+            </table>
           </div>
-          <span class="book-intro__meta">Kartların üzerine tıklayarak cevabı gör</span>
+
+          <div class="math-lab-card" style="grid-column: 1 / -1;">
+            <h2>📊 Tema Bazlı Güçlü &amp; Güçsüz Konu Raporum</h2>
+            <p>Çözdüğün quizlere göre hangi temalarda güçlü olduğunu ve hangilerini tekrar etmen gerektiğini gör.</p>
+            <div id="theme-report"></div>
+          </div>
         </div>
-        <div class="math-cards-grid" id="math-cards-grid"></div>
       </section>
     </main>
 
     <footer class="book-footer">
-      <span>ASIES • 6. Sınıf Matematik (II. Bölüm)</span>
+      <span>ASIES • 6. Sınıf Matematik (MEB 2025 TYMM • 36 Hafta)</span>
       <span class="book-footer__page-num">Sorumlu: İsmail Hakkı Çamlıbel</span>
     </footer>
   </div>

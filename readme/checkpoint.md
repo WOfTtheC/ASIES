@@ -33,14 +33,17 @@
 ## 3. Matematik Dersi Sorumlusu (`ders/math`)
 - **Üye:** İsmail Hakkı Çamlıbel (`@77hakkibaba77-maker`)
 - **Son Güncelleme:** 2026-12-21
-- **Durum:** İlk Sürüm Tamamlandı
+- **Durum:** 36 Haftalık Oyunlaştırılmış MEB 2025 TYMM Sürümü Tamamlandı
 - **Yapılanlar:**
-  - `readme/ekip.md` tablosuna İsmail Hakkı Çamlıbel (`@77hakkibaba77-maker`) kaydı işlendi.
-  - `setup-protection.ps1 -Role math` ile Git koruma kancaları (`.githooks`), güvenli rebase ayarları ve `ders/math` çalışma dalı aktif edildi.
-  - `library/math/mathagentcore.md` ders mimarisi ve 6 ünitelik MEB 6. Sınıf Matematik müfredat haritası oluşturuldu.
-  - Ortak `theme.css`, `theme-mode.js`, `paper-canvas.js`, `forest-canvas.js` ve `AsiesDB` ile tam uyumlu 6. Sınıf Matematik etkileşimli ders sitesi (`library/math/index.html`, `math.css`, `math-data.js`, `math.js`) geliştirildi: 6 ünite / 15 konu anlatımı, ilerleme takibi, tek tıkla notlara ekleme, 3 canlı araçlı Matematik Laboratuvarı (Kesir Atölyesi, Bölünebilme & Asal Çarpan Makinesi, SVG çizimli Açı & Alan Hesaplayıcı), 24 çözümlü soruluk Konu Testleri ve 18 çevrilebilir Kavram Kartı.
-  - `AsiesDB.notes` (`'math'`) ile entegre, ünite/etiket filtreli ve arama destekli `library/math/mathnotes.html` not defteri oluşturuldu.
-- **Sıradaki Adım:** Tarayıcıda önizleme yapıp birlikte eklenecek güncellemeleri planlamak ve `ders/math` dalına kaydetmek.
+  - `readme/ekip.md` kaydı ve `setup-protection.ps1 -Role math` kurulumu tamamlandı.
+  - MEB 2025 TYMM 6. Sınıf Matematik 1. Kitap (224 sayfa, 4 Tema) baştan sona taranarak `library/math/` modülü BMG Final yönergelerine uygun **36 haftalık oyunlaştırılmış öğrenme platformuna** yükseltildi (`index.html`, `math.css`, `math-weeks-data.js`, `math.js`, `mathnotes.html`, `mathagentcore.md`):
+    - **36 Haftalık Görsel Yol Haritası** (kilitli/aktif/tamamlandı düğüm ağı + Serbest Gezinme anahtarı; Hafta 1–18 birebir MEB 1. Kitap, Hafta 19–36 2. Dönem).
+    - **Mikro-Öğrenme & SVG Görseller** (5–8 dakikalık özetler, Bilgi Kutusu, çözümlü örnek, tek tıkla `AsiesDB.notes` kaydı).
+    - **4 Soru Tipli & Kademeli İpuçlu (Scaffolding) Mini Quizler** (Çoktan Seçmeli, Doğru/Yanlış, Boşluk Doldurma, Eşleştirme + yapıcı geri bildirim).
+    - **Akıllı Hata Kutusu & Aralıklı Tekrar** (yanlış sorular otomatik kaydedilir, doğru çözerek +1 Kalp ve +20 XP kazanılır).
+    - **Oyunlaştırma HUD & Başarım:** Günlük Seri + Seri Dondurma, XP & Günlük 100 XP Hedefi, Seviye, 5 Can (Kalp), 8 Rozet, Haftalık 6. Sınıf Ligi ve Tema Bazlı Güçlü/Güçsüz Konu Raporu.
+    - **4 Canlı Matematik Laboratuvarı:** Bölünebilme/Asal/Aralarında Asal Makinesi, Deneysel Olasılık Simülatörü (0–1 Spektrumu), Devirli Ondalık & Uzunluk Merdiveni, Kök-Yaprak & Merkezî Eğilim Hesaplayıcı.
+- **Sıradaki Adım:** Tarayıcıda test etmek ve `ders/math` dalına commit/push yapmak.
 
 ---
 

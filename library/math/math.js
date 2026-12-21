@@ -1,58 +1,90 @@
 /**
- * ASIES — 6. Sınıf Matematik Etkileşimli Uygulama Motoru
+ * ASIES — 6. Sınıf Matematik 36 Haftalık Oyunlaştırılmış Öğrenme Motoru
+ * Özellikler:
+ *  - 36 Haftalık Görsel Yol Haritası (kilitli/aktif/tamamlandı + serbest gezinme)
+ *  - Mikro-öğrenme kartları + canlı SVG görselleri
+ *  - 4 soru tipi (MCQ, Doğru/Yanlış, Boşluk Doldurma, Eşleştirme) + Kademeli İpucu (Scaffolding)
+ *  - Akıllı Hata Kutusu & Aralıklı Tekrar (Leitner kutuları)
+ *  - Oyunlaştırma: XP, Seviye, Günlük Seri + Seri Dondurma, 5 Kalp + Yenileme, 8 Rozet, Haftalık Lig
+ *  - 4 Canlı MEB 1. Kitap Matematik Laboratuvarı Aracı
  */
 (function () {
   'use strict';
 
-  const PROGRESS_KEY = 'asies_v1_math_progress';
-  const DATA = window.ASIES_MATH_DATA;
+  const DATA = window.ASIES_MATH_36;
   if (!DATA) return;
 
-  const state = {
-    activeTab: 'topics',
-    activeUnitId: DATA.units[0].id,
-    activeTopicId: DATA.units[0].topics[0].id,
-    completedTopics: loadCompleted(),
-    quizFilter: 'all',
-    quizQuestions: [],
-    quizIndex: 0,
-    quizScore: 0,
-    quizAnswered: false,
-    cardFilter: 'all'
-  };
+  const STATE_KEY = 'asies_v1_math_36_state';
+  const DAILY_XP_GOAL = 100;
+  const MAX_HEARTS = 5;
 
-  function loadCompleted() {
+  function todayKey() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function defaultState() {
+    return {
+      xp: 0,
+      dailyXp: 0,
+      lastActiveDate: todayKey(),
+      streak: 1,
+      freezeTokens: 1,
+      hearts: MAX_HEARTS,
+      freeBrowse: false,
+      selectedWeek: 1,
+      completedWeeks: [],
+      unlockedBadges: [],
+      labUsed: false,
+      themeStats: {}, // { t1: { correct: 0, total: 0 }, ... }
+      mistakes: {}    // { qId: { week, qId, box: 1, nextReviewTs, wrongCount } }
+    };
+  }
+
+  function loadState() {
     try {
-      const raw = localStorage.getItem(PROGRESS_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      const raw = localStorage.getItem(STATE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      const st = Object.assign(defaultState(), parsed);
+      const today = todayKey();
+      if (st.lastActiveDate !== today) {
+        const last = new Date(st.lastActiveDate);
+        const now = new Date(today);
+        const diffDays = Math.round((now - last) / 86400000);
+        if (diffDays === 1) {
+          st.streak = (st.streak || 1) + 1;
+        } else if (diffDays > 1) {
+          if (st.freezeTokens > 0) {
+            st.freezeTokens -= 1;
+          } else {
+            st.streak = 1;
+          }
+        }
+        st.dailyXp = 0;
+        st.lastActiveDate = today;
+      }
+      return st;
     } catch (e) {
-      return [];
+      return defaultState();
     }
   }
 
-  function saveCompleted() {
+  let state = loadState();
+  let quizSession = { week: 1, index: 0, hintLevel: 0, answered: false, hadError: false };
+
+  function saveState() {
     try {
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(state.completedTopics));
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
     } catch (e) {
       // yoksay
     }
   }
 
-  function getAllTopics() {
-    const list = [];
-    DATA.units.forEach(function (u) {
-      u.topics.forEach(function (t) {
-        list.push({ unit: u, topic: t });
-      });
-    });
-    return list;
-  }
-
-  function findTopic(topicId) {
-    return getAllTopics().find(function (item) {
-      return item.topic.id === topicId;
-    }) || getAllTopics()[0];
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function showToast(msg) {
@@ -60,19 +92,77 @@
     if (!el) return;
     el.textContent = msg;
     el.classList.add('is-visible');
-    clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(function () {
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () {
       el.classList.remove('is-visible');
-    }, 2600);
+    }, 2700);
   }
 
+  function getLevel(xp) {
+    return Math.floor(xp / 120) + 1;
+  }
+
+  function addXp(amount, reason) {
+    state.xp += amount;
+    state.dailyXp += amount;
+    checkBadges();
+    saveState();
+    renderHud();
+    if (reason) showToast('+' + amount + ' XP • ' + reason);
+  }
+
+  function unlockBadge(id) {
+    if (!state.unlockedBadges.includes(id)) {
+      state.unlockedBadges.push(id);
+      const b = DATA.badges.find(function (x) { return x.id === id; });
+      if (b) showToast('Yeni Rozet Kazandın: ' + b.icon + ' ' + b.title + '!');
+    }
+  }
+
+  function checkBadges() {
+    if (state.completedWeeks.length >= 1) unlockBadge('first-step');
+    if (state.streak >= 3) unlockBadge('streak-3');
+    if (state.xp >= 300) unlockBadge('xp-300');
+    if (state.labUsed) unlockBadge('lab-explorer');
+    const term1Done = state.completedWeeks.filter(function (w) { return w <= 18; }).length;
+    if (term1Done >= 5) unlockBadge('term1-master');
+    if (state.completedWeeks.includes(36)) unlockBadge('math-master');
+  }
+
+  function isWeekUnlocked(weekNum) {
+    if (state.freeBrowse || weekNum === 1) return true;
+    const maxDone = state.completedWeeks.length ? Math.max.apply(null, state.completedWeeks) : 0;
+    return weekNum <= maxDone + 1;
+  }
+
+  function getWeekObj(weekNum) {
+    return DATA.weeks.find(function (w) { return w.week === weekNum; }) || DATA.weeks[0];
+  }
+
+  function getThemeObj(themeId) {
+    return DATA.themes.find(function (t) { return t.id === themeId; }) || DATA.themes[0];
+  }
+
+  function findQuestionById(qId) {
+    for (let i = 0; i < DATA.weeks.length; i++) {
+      const w = DATA.weeks[i];
+      for (let j = 0; j < w.quiz.length; j++) {
+        if (w.quiz[j].id === qId) return { week: w, q: w.quiz[j] };
+      }
+    }
+    return null;
+  }
+
+  /* ========================================================================
+     1. HUD & ÖĞRENCİ BİLGİSİ
+     ======================================================================== */
   function initStudentBanner() {
     if (window.AsiesDB) {
       window.AsiesDB.progress.recordVisit('math');
-      const student = window.AsiesDB.student.get();
+      const st = window.AsiesDB.student.get();
       const greet = document.getElementById('math-welcome');
-      if (greet && student && student.name) {
-        greet.innerHTML = 'Hoş geldin <strong>' + escapeHtml(student.name) + '</strong>! 6. Sınıf Matematik çalışma kitabında kaldığın yerden devam edebilirsin.';
+      if (greet && st && st.name) {
+        greet.innerHTML = 'Hoş geldin <strong>' + escapeHtml(st.name) + '</strong>! 36 haftalık 6. Sınıf Matematik yolculuğunda bugün de harika işler çıkaralım.';
       }
       updateNoteCountBadge();
     }
@@ -81,578 +171,832 @@
   function updateNoteCountBadge() {
     const badge = document.getElementById('math-notes-count');
     if (badge && window.AsiesDB) {
-      const count = window.AsiesDB.notes.count('math');
-      badge.textContent = count > 0 ? ' (' + count + ')' : '';
+      const c = window.AsiesDB.notes.count('math');
+      badge.textContent = c > 0 ? ' (' + c + ')' : '';
     }
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  function renderHud() {
+    const streakEl = document.getElementById('hud-streak');
+    const streakSub = document.getElementById('hud-streak-sub');
+    const xpEl = document.getElementById('hud-xp');
+    const xpBar = document.getElementById('hud-xp-bar');
+    const heartsEl = document.getElementById('hud-hearts');
+    const pathEl = document.getElementById('hud-path');
+    const pathBar = document.getElementById('hud-path-bar');
+    const mistakeCountPill = document.getElementById('mistakes-count-pill');
+
+    if (streakEl) streakEl.textContent = state.streak + ' Günlük Seri';
+    if (streakSub) streakSub.textContent = '❄️ ' + state.freezeTokens + ' Seri Dondurma Hakkı';
+
+    const lvl = getLevel(state.xp);
+    const dailyPct = Math.min(100, Math.round((state.dailyXp / DAILY_XP_GOAL) * 100));
+    if (xpEl) xpEl.textContent = state.xp + ' XP • Sv. ' + lvl;
+    if (xpBar) xpBar.style.width = dailyPct + '%';
+
+    if (heartsEl) {
+      let h = '';
+      for (let i = 0; i < MAX_HEARTS; i++) {
+        h += i < state.hearts ? '❤️' : '🤍';
+      }
+      heartsEl.textContent = h;
+    }
+
+    const doneCount = state.completedWeeks.length;
+    const totalPct = Math.round((doneCount / DATA.weeks.length) * 100);
+    if (pathEl) pathEl.textContent = doneCount + ' / 36 Hafta (%' + totalPct + ')';
+    if (pathBar) pathBar.style.width = totalPct + '%';
+
+    const mCount = Object.keys(state.mistakes).length;
+    if (mistakeCountPill) {
+      mistakeCountPill.textContent = mCount;
+      mistakeCountPill.style.display = mCount > 0 ? 'inline-block' : 'none';
+    }
   }
 
   /* ========================================================================
-     1. SEKMELER
+     2. SEKMELER
      ======================================================================== */
   function initTabs() {
     document.querySelectorAll('[data-math-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const target = btn.getAttribute('data-math-tab');
-        state.activeTab = target;
         document.querySelectorAll('[data-math-tab]').forEach(function (b) {
           b.classList.toggle('is-active', b === btn);
         });
         document.querySelectorAll('[data-math-panel]').forEach(function (p) {
           p.classList.toggle('is-active', p.getAttribute('data-math-panel') === target);
         });
+        if (target === 'mistakes') renderMistakes();
+        if (target === 'gamify') renderGamifyPanel();
+        if (target === 'lab' && !state.labUsed) {
+          state.labUsed = true;
+          checkBadges();
+          saveState();
+        }
       });
     });
   }
 
   /* ========================================================================
-     2. KONU ANLATIMLARI & İLERLEME
+     3. 36 HAFTALIK GÖRSEL YOL HARİTASI
      ======================================================================== */
-  function renderProgress() {
-    const all = getAllTopics();
-    const total = all.length;
-    const done = state.completedTopics.filter(function (id) {
-      return all.some(function (x) { return x.topic.id === id; });
-    }).length;
-    const pct = total ? Math.round((done / total) * 100) : 0;
+  function renderPath() {
+    const rail = document.getElementById('path-rail');
+    if (!rail) return;
 
-    const text = document.getElementById('math-progress-text');
-    const bar = document.getElementById('math-progress-fill');
-    if (text) text.textContent = done + ' / ' + total + ' konu tamamlandı (%' + pct + ')';
-    if (bar) bar.style.width = pct + '%';
-  }
+    const maxDone = state.completedWeeks.length ? Math.max.apply(null, state.completedWeeks) : 0;
+    const currentWeek = Math.min(36, maxDone + 1);
 
-  function renderSidebar() {
-    const container = document.getElementById('math-sidebar');
-    if (!container) return;
-
-    container.innerHTML = DATA.units.map(function (unit) {
-      const itemsHtml = unit.topics.map(function (topic) {
-        const isActive = topic.id === state.activeTopicId;
-        const isDone = state.completedTopics.includes(topic.id);
+    rail.innerHTML = DATA.themes.map(function (theme) {
+      const themeWeeks = DATA.weeks.filter(function (w) { return w.themeId === theme.id; });
+      const nodesHtml = themeWeeks.map(function (w) {
+        const isDone = state.completedWeeks.includes(w.week);
+        const unlocked = isWeekUnlocked(w.week);
+        const isCurrent = w.week === currentWeek && !isDone;
+        const isSelected = w.week === state.selectedWeek;
+        const cls = [
+          'week-node',
+          isDone ? 'is-done' : '',
+          isCurrent ? 'is-current' : '',
+          !unlocked ? 'is-locked' : '',
+          isSelected ? 'is-selected' : ''
+        ].join(' ');
+        const dotText = isDone ? '✓' : (!unlocked ? '🔒' : w.week);
         return (
-          '<li>' +
-            '<button type="button" class="math-topic-btn' + (isActive ? ' is-active' : '') + '" data-topic-id="' + topic.id + '">' +
-              '<span>' + escapeHtml(topic.title) + '</span>' +
-              (isDone ? '<span class="math-topic-check" title="Tamamlandı">✓</span>' : '') +
-            '</button>' +
-          '</li>'
+          '<button type="button" class="' + cls + '" data-week-node="' + w.week + '"' + (!unlocked ? ' disabled' : '') + '>' +
+            '<span class="week-node__dot">' + dotText + '</span>' +
+            '<span class="week-node__text">' +
+              '<span class="week-node__title">' + w.week + '. Hafta: ' + escapeHtml(w.title) + '</span>' +
+              '<span class="week-node__meta">' + escapeHtml(w.bookPages + ' • ' + w.duration) + '</span>' +
+            '</span>' +
+          '</button>'
         );
       }).join('');
 
       return (
-        '<div class="math-unit-box">' +
-          '<button type="button" class="math-unit-toggle" data-unit-toggle="' + unit.id + '">' +
+        '<div class="theme-path-card">' +
+          '<div class="theme-path-header">' +
             '<div>' +
-              '<span class="math-unit-badge">' + escapeHtml(unit.number) + '</span>' +
-              '<span class="math-unit-name">' + escapeHtml(unit.title) + '</span>' +
+              '<span class="theme-chip" style="background:' + theme.color + ';">' + escapeHtml(theme.badge + ' • ' + theme.term + '. Dönem') + '</span>' +
+              '<h3 class="theme-path-title">' + escapeHtml(theme.title) + '</h3>' +
             '</div>' +
-          '</button>' +
-          '<ul class="math-topic-list">' + itemsHtml + '</ul>' +
+          '</div>' +
+          '<div class="nodes-map">' + nodesHtml + '</div>' +
         '</div>'
       );
     }).join('');
 
-    container.querySelectorAll('[data-topic-id]').forEach(function (btn) {
+    rail.querySelectorAll('[data-week-node]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        state.activeTopicId = btn.getAttribute('data-topic-id');
-        renderSidebar();
-        renderReader();
+        const wNum = parseInt(btn.getAttribute('data-week-node'), 10);
+        selectWeek(wNum);
       });
     });
   }
 
-  function renderReader() {
-    const reader = document.getElementById('math-reader');
-    if (!reader) return;
+  function selectWeek(weekNum) {
+    state.selectedWeek = weekNum;
+    quizSession = { week: weekNum, index: 0, hintLevel: 0, answered: false, hadError: false };
+    saveState();
+    renderPath();
+    renderLessonStage();
+  }
 
-    const current = findTopic(state.activeTopicId);
-    const unit = current.unit;
-    const topic = current.topic;
-    const isDone = state.completedTopics.includes(topic.id);
-
-    const all = getAllTopics();
-    const idx = all.findIndex(function (x) { return x.topic.id === topic.id; });
-    const prevTopic = idx > 0 ? all[idx - 1].topic : null;
-    const nextTopic = idx < all.length - 1 ? all[idx + 1].topic : null;
-
-    const explanationHtml = topic.explanation.map(function (p) {
-      return '<p>' + escapeHtml(p) + '</p>';
-    }).join('');
-
-    const formulasHtml = topic.formulas.map(function (f) {
-      return '<li>' + escapeHtml(f) + '</li>';
-    }).join('');
-
-    const examplesHtml = topic.examples.map(function (ex, i) {
-      const steps = ex.steps.map(function (s) {
-        return '<li>' + escapeHtml(s) + '</li>';
-      }).join('');
+  /* ========================================================================
+     4. GÖRSEL SVG ŞEMALAR (HER KONUYA ÖZEL)
+     ======================================================================== */
+  function buildVisualSvg(type) {
+    if (type === 'factors' || type === 'primes' || type === 'common') {
       return (
-        '<div class="math-example-card">' +
-          '<h3>Çözümlü Örnek ' + (i + 1) + '</h3>' +
-          '<p class="math-example-question">' + escapeHtml(ex.question) + '</p>' +
-          '<ol class="math-example-steps">' + steps + '</ol>' +
-          '<span class="math-example-answer">Sonuç: ' + escapeHtml(ex.answer) + '</span>' +
-        '</div>'
+        '<svg width="320" height="90" viewBox="0 0 320 90" aria-label="Çarpan ağacı görseli">' +
+          '<circle cx="160" cy="20" r="16" fill="rgba(143,166,104,0.35)" stroke="#6F854C" stroke-width="2"/>' +
+          '<text x="160" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">24</text>' +
+          '<line x1="148" y1="32" x2="105" y2="58" stroke="#6F854C" stroke-width="2"/>' +
+          '<line x1="172" y1="32" x2="215" y2="58" stroke="#6F854C" stroke-width="2"/>' +
+          '<circle cx="100" cy="66" r="15" fill="rgba(223,201,123,0.4)" stroke="#B9922F" stroke-width="2"/>' +
+          '<text x="100" y="71" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">4</text>' +
+          '<circle cx="220" cy="66" r="15" fill="rgba(223,201,123,0.4)" stroke="#B9922F" stroke-width="2"/>' +
+          '<text x="220" y="71" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">6</text>' +
+          '<text x="160" y="71" text-anchor="middle" font-size="12" fill="currentColor">4 × 6 = 24</text>' +
+        '</svg>'
       );
+    }
+    if (type === 'probability') {
+      return (
+        '<svg width="340" height="72" viewBox="0 0 340 72" aria-label="Olasılık spektrumu">' +
+          '<defs><linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#C97461"/><stop offset="50%" stop-color="#DFC97B"/><stop offset="100%" stop-color="#6F854C"/></linearGradient></defs>' +
+          '<rect x="20" y="22" width="300" height="14" rx="7" fill="url(#pg)"/>' +
+          '<text x="20" y="54" font-size="11" font-weight="700" fill="currentColor">0 (İmkânsız)</text>' +
+          '<text x="170" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">1/2 (Eş Olası)</text>' +
+          '<text x="320" y="54" text-anchor="end" font-size="11" font-weight="700" fill="currentColor">1 (Kesin)</text>' +
+        '</svg>'
+      );
+    }
+    if (type === 'length') {
+      return (
+        '<svg width="340" height="76" viewBox="0 0 340 76" aria-label="Uzunluk ölçme merdiveni">' +
+          '<text x="170" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Aşağı ×10  |  Yukarı ÷10</text>' +
+          '<g font-size="11" font-weight="700" fill="currentColor">' +
+            '<rect x="8" y="28" width="40" height="28" rx="6" fill="rgba(143,166,104,0.28)" stroke="#6F854C"/><text x="28" y="46" text-anchor="middle">km</text>' +
+            '<rect x="55" y="28" width="40" height="28" rx="6" fill="rgba(143,166,104,0.28)" stroke="#6F854C"/><text x="75" y="46" text-anchor="middle">hm</text>' +
+            '<rect x="102" y="28" width="40" height="28" rx="6" fill="rgba(143,166,104,0.28)" stroke="#6F854C"/><text x="122" y="46" text-anchor="middle">dam</text>' +
+            '<rect x="149" y="28" width="42" height="28" rx="6" fill="rgba(223,201,123,0.45)" stroke="#B9922F"/><text x="170" y="46" text-anchor="middle">m</text>' +
+            '<rect x="198" y="28" width="40" height="28" rx="6" fill="rgba(143,166,104,0.28)" stroke="#6F854C"/><text x="218" y="46" text-anchor="middle">dm</text>' +
+            '<rect x="245" y="28" width="40" height="28" rx="6" fill="rgba(143,166,104,0.28)" stroke="#6F854C"/><text x="265" y="46" text-anchor="middle">cm</text>' +
+            '<rect x="292" y="28" width="40" height="28" rx="6" fill="rgba(143,166,104,0.28)" stroke="#6F854C"/><text x="312" y="46" text-anchor="middle">mm</text>' +
+          '</g>' +
+        '</svg>'
+      );
+    }
+    if (type === 'area' || type === 'angles') {
+      return (
+        '<svg width="260" height="90" viewBox="0 0 260 90" aria-label="Geometri görseli">' +
+          '<polygon points="35,76 215,76 135,14" fill="rgba(143,166,104,0.3)" stroke="#6F854C" stroke-width="2.2"/>' +
+          '<line x1="135" y1="14" x2="135" y2="76" stroke="#B4533E" stroke-width="2" stroke-dasharray="4 3"/>' +
+          '<text x="125" y="88" font-size="11" font-weight="700" fill="currentColor" text-anchor="middle">taban (a)</text>' +
+          '<text x="142" y="50" font-size="11" font-weight="700" fill="currentColor">h</text>' +
+        '</svg>'
+      );
+    }
+    return (
+      '<svg width="300" height="70" viewBox="0 0 300 70" aria-label="Matematik mikro ders görseli">' +
+        '<rect x="14" y="16" width="80" height="36" rx="10" fill="rgba(143,166,104,0.28)" stroke="#6F854C"/>' +
+        '<text x="54" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">1. Keşfet</text>' +
+        '<rect x="110" y="16" width="80" height="36" rx="10" fill="rgba(223,201,123,0.38)" stroke="#B9922F"/>' +
+        '<text x="150" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">2. Örnek</text>' +
+        '<rect x="206" y="16" width="80" height="36" rx="10" fill="rgba(143,166,104,0.28)" stroke="#6F854C"/>' +
+        '<text x="246" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">3. Quiz</text>' +
+      '</svg>'
+    );
+  }
+
+  /* ========================================================================
+     5. MİKRO-DERS & ÇOKLU TİPLİ MİNİ QUİZ (SCAFFOLDING İPUÇLU)
+     ======================================================================== */
+  function renderLessonStage() {
+    const stage = document.getElementById('lesson-stage');
+    if (!stage) return;
+
+    const w = getWeekObj(state.selectedWeek);
+    const theme = getThemeObj(w.themeId);
+    const isDone = state.completedWeeks.includes(w.week);
+
+    const bulletsHtml = w.microBullets.map(function (b) {
+      return '<li>' + escapeHtml(b) + '</li>';
     }).join('');
 
-    reader.innerHTML =
-      '<div class="math-reader__meta">' +
-        '<span class="math-unit-badge">' + escapeHtml(unit.number + ' • ' + unit.title) + '</span>' +
-        '<span class="math-topic-check">' + (isDone ? '✓ Tamamlandı' : 'Devam Ediyor') + '</span>' +
+    const stepsHtml = w.example.steps.map(function (s) {
+      return '<li>' + escapeHtml(s) + '</li>';
+    }).join('');
+
+    stage.innerHTML =
+      '<div class="lesson-header">' +
+        '<span class="math-unit-badge">' + escapeHtml(theme.badge + ' • ' + w.week + '. Hafta • ' + w.bookPages) + '</span>' +
+        '<span class="math-unit-badge">' + (isDone ? '✓ Tamamlandı' : '⏱ ' + w.duration + ' Mikro-Ders') + '</span>' +
       '</div>' +
-      '<h2 class="math-reader__title">' + escapeHtml(topic.title) + '</h2>' +
-      '<p class="math-reader__summary">' + escapeHtml(topic.summary) + '</p>' +
-      '<div class="math-reader__body">' + explanationHtml + '</div>' +
-      '<div class="math-formula-box">' +
-        '<h3>Önemli Kurallar &amp; Formüller</h3>' +
-        '<ul class="math-formula-list">' + formulasHtml + '</ul>' +
+      '<h2 class="lesson-title">' + escapeHtml(w.title) + '</h2>' +
+      '<p class="lesson-summary">' + escapeHtml(w.summary) + '</p>' +
+      '<div class="lesson-visual-box">' + buildVisualSvg(w.visualType) + '</div>' +
+      '<ul class="micro-bullets">' + bulletsHtml + '</ul>' +
+      '<div class="math-formula-box"><strong>Bilgi Kutusu:</strong> ' + escapeHtml(w.infoBox) + '</div>' +
+      '<div class="math-example-card">' +
+        '<h3>Adım Adım Çözümlü Örnek</h3>' +
+        '<p style="margin:0 0 8px;font-weight:700;">' + escapeHtml(w.example.q) + '</p>' +
+        '<ol style="margin:0 0 10px;padding-left:18px;">' + stepsHtml + '</ol>' +
+        '<span class="math-unit-badge">Sonuç: ' + escapeHtml(w.example.ans) + '</span>' +
       '</div>' +
-      examplesHtml +
-      '<div class="math-tip-box"><strong>Altın İpucu:</strong> ' + escapeHtml(topic.tip) + '</div>' +
-      '<div class="math-reader__actions">' +
-        '<div class="math-action-group">' +
-          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-toggle-complete">' +
-            (isDone ? '✓ Tamamlandı (Geri Al)' : 'Konuyu Tamamla') +
-          '</button>' +
-          '<button type="button" class="bookmark-pill" id="btn-save-quick-note">' +
-            'Notlarıma Ekle' +
-          '</button>' +
-        '</div>' +
-        '<div class="math-action-group">' +
-          (prevTopic ? '<button type="button" class="bookmark-pill" data-nav-topic="' + prevTopic.id + '">← Önceki</button>' : '') +
-          (nextTopic ? '<button type="button" class="bookmark-pill" data-nav-topic="' + nextTopic.id + '">Sonraki →</button>' : '') +
-        '</div>' +
+      '<div class="math-tip-box"><strong>Altın İpucu:</strong> ' + escapeHtml(w.tip) + '</div>' +
+      '<div class="math-action-group" style="margin-bottom:8px;">' +
+        '<button type="button" class="bookmark-pill" id="btn-week-save-note">Notlarıma Ekle</button>' +
+        (w.week < 36 && isWeekUnlocked(w.week + 1) ? '<button type="button" class="bookmark-pill" id="btn-week-next">Sonraki Hafta →</button>' : '') +
+      '</div>' +
+      '<div class="mini-quiz-section">' +
+        '<h3 style="margin:0 0 12px;font-family:var(--font-book);">Etkileşimli Mini Quiz (' + w.quiz.length + ' Soru)</h3>' +
+        '<div id="mini-quiz-container"></div>' +
       '</div>';
 
-    document.getElementById('btn-toggle-complete').addEventListener('click', function () {
-      if (state.completedTopics.includes(topic.id)) {
-        state.completedTopics = state.completedTopics.filter(function (id) { return id !== topic.id; });
-        showToast('Konu tamamlandı işareti kaldırıldı.');
-      } else {
-        state.completedTopics.push(topic.id);
-        showToast('Harika! "' + topic.title + '" tamamlandı.');
-      }
-      saveCompleted();
-      renderProgress();
-      renderSidebar();
-      renderReader();
-    });
-
-    document.getElementById('btn-save-quick-note').addEventListener('click', function () {
+    document.getElementById('btn-week-save-note').addEventListener('click', function () {
       if (!window.AsiesDB) return;
       window.AsiesDB.notes.save('math', {
-        title: topic.quickNote.title,
-        content: topic.quickNote.content,
-        meta: { unit: unit.number, tag: 'Özet' }
+        title: w.week + '. Hafta: ' + w.title,
+        content: w.microBullets.join('\n') + '\n\nBilgi Kutusu: ' + w.infoBox,
+        meta: { unit: theme.badge, tag: 'Özet' }
       });
       updateNoteCountBadge();
-      showToast('Konu özeti Matematik Notlarım defterine kaydedildi!');
+      showToast('Mikro-ders özeti Matematik Notlarım defterine eklendi!');
     });
 
-    reader.querySelectorAll('[data-nav-topic]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.activeTopicId = btn.getAttribute('data-nav-topic');
-        renderSidebar();
-        renderReader();
-      });
-    });
-  }
-
-  /* ========================================================================
-     3. MATEMATİK LABORATUVARI (3 CANLI ARAÇ)
-     ======================================================================== */
-  function gcd(a, b) {
-    a = Math.abs(a);
-    b = Math.abs(b);
-    while (b !== 0) {
-      const t = b;
-      b = a % b;
-      a = t;
+    const nextBtn = document.getElementById('btn-week-next');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () { selectWeek(w.week + 1); });
     }
-    return a || 1;
+
+    renderMiniQuiz();
   }
 
-  function initFractionLab() {
-    const ids = ['frac-a-num', 'frac-a-den', 'frac-b-num', 'frac-b-den', 'frac-op'];
-    const calc = function () {
-      const n1 = parseInt(document.getElementById('frac-a-num').value, 10) || 0;
-      const d1 = parseInt(document.getElementById('frac-a-den').value, 10) || 1;
-      const n2 = parseInt(document.getElementById('frac-b-num').value, 10) || 0;
-      const d2 = parseInt(document.getElementById('frac-b-den').value, 10) || 1;
-      const op = document.getElementById('frac-op').value;
-      const out = document.getElementById('frac-output');
+  function recordThemeStat(themeId, isCorrect) {
+    if (!state.themeStats[themeId]) state.themeStats[themeId] = { correct: 0, total: 0 };
+    state.themeStats[themeId].total += 1;
+    if (isCorrect) state.themeStats[themeId].correct += 1;
+  }
 
-      if (d1 === 0 || d2 === 0) {
-        out.innerHTML = '<strong>Uyarı:</strong> Payda 0 olamaz!';
-        return;
-      }
-      if (op === 'div' && n2 === 0) {
-        out.innerHTML = '<strong>Uyarı:</strong> 0’a bölme yapılamaz!';
-        return;
-      }
-
-      let rawN = 0;
-      let rawD = 1;
-      let stepText = '';
-
-      if (op === 'add') {
-        rawN = n1 * d2 + n2 * d1;
-        rawD = d1 * d2;
-        stepText = 'Paydaları eşitle: (' + (n1 * d2) + '/' + rawD + ') + (' + (n2 * d1) + '/' + rawD + ') = ' + rawN + '/' + rawD;
-      } else if (op === 'sub') {
-        rawN = n1 * d2 - n2 * d1;
-        rawD = d1 * d2;
-        stepText = 'Paydaları eşitle: (' + (n1 * d2) + '/' + rawD + ') − (' + (n2 * d1) + '/' + rawD + ') = ' + rawN + '/' + rawD;
-      } else if (op === 'mul') {
-        rawN = n1 * n2;
-        rawD = d1 * d2;
-        stepText = 'Pay×Pay / Payda×Payda: (' + n1 + '×' + n2 + ') / (' + d1 + '×' + d2 + ') = ' + rawN + '/' + rawD;
-      } else {
-        rawN = n1 * d2;
-        rawD = d1 * n2;
-        stepText = 'İkinciyi ters çevirip çarp: (' + n1 + '/' + d1 + ') × (' + d2 + '/' + n2 + ') = ' + rawN + '/' + rawD;
-      }
-
-      if (rawD < 0) {
-        rawN = -rawN;
-        rawD = -rawD;
-      }
-      const g = gcd(rawN, rawD);
-      const simpN = rawN / g;
-      const simpD = rawD / g;
-      const decimal = (simpN / simpD).toFixed(3).replace(/\.?0+$/, '').replace('.', ',');
-
-      let visualHtml = '';
-      if (simpN >= 0 && simpD > 0 && simpD <= 24 && simpN <= simpD) {
-        visualHtml = '<div class="math-frac-visual" aria-label="Kesir modeli">';
-        for (let i = 0; i < simpD; i++) {
-          visualHtml += '<span class="math-frac-cell' + (i < simpN ? ' is-filled' : '') + '"></span>';
-        }
-        visualHtml += '</div>';
-      }
-
-      out.innerHTML =
-        '<div><strong>Adım:</strong> ' + escapeHtml(stepText) + '</div>' +
-        '<div style="margin-top:6px;"><strong>En Sade Sonuç:</strong> ' + simpN + (simpD === 1 ? '' : '/' + simpD) + ' &nbsp;(Ondalık: ' + decimal + ')</div>' +
-        visualHtml;
+  function registerMistake(weekNum, qId) {
+    const existing = state.mistakes[qId];
+    state.mistakes[qId] = {
+      week: weekNum,
+      qId: qId,
+      box: 1,
+      nextReviewTs: Date.now(), // Bugün tekrar kutusu
+      wrongCount: existing ? existing.wrongCount + 1 : 1
     };
-
-    ids.forEach(function (id) {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener('input', calc);
-      if (el) el.addEventListener('change', calc);
-    });
-    calc();
   }
 
-  function initDivisibilityLab() {
-    const input = document.getElementById('div-number-input');
-    const out = document.getElementById('div-output');
-    if (!input || !out) return;
-
-    const analyze = function () {
-      const n = parseInt(input.value, 10);
-      if (!Number.isFinite(n) || n < 2 || n > 1000000) {
-        out.innerHTML = 'Lütfen 2 ile 1.000.000 arasında bir doğal sayı gir.';
-        return;
-      }
-
-      const rules = [2, 3, 4, 5, 6, 9, 10];
-      const badges = rules.map(function (r) {
-        const ok = n % r === 0;
-        return '<span class="math-div-badge ' + (ok ? 'math-div-badge--yes' : 'math-div-badge--no') + '">' + r + ': ' + (ok ? 'Evet' : 'Hayır') + '</span>';
-      }).join('');
-
-      // Asal çarpanlar
-      let temp = n;
-      const factors = [];
-      let d = 2;
-      while (d * d <= temp) {
-        while (temp % d === 0) {
-          factors.push(d);
-          temp = temp / d;
-        }
-        d++;
-      }
-      if (temp > 1) factors.push(temp);
-
-      const isPrime = factors.length === 1;
-      const counts = {};
-      factors.forEach(function (f) { counts[f] = (counts[f] || 0) + 1; });
-      const factorStr = Object.keys(counts).map(function (k) {
-        return counts[k] > 1 ? k + '^' + counts[k] : k;
-      }).join(' × ');
-
-      out.innerHTML =
-        '<div><strong>Durum:</strong> ' + n + (isPrime ? ' bir <strong>ASAL SAYIDIR</strong>!' : ' asal sayı değildir.') + '</div>' +
-        '<div style="margin-top:6px;"><strong>Asal Çarpanlarına Ayrılışı:</strong> ' + escapeHtml(factorStr) + '</div>' +
-        '<div class="math-div-badges">' + badges + '</div>';
-    };
-
-    input.addEventListener('input', analyze);
-    analyze();
-  }
-
-  function initGeometryLab() {
-    const angleInput = document.getElementById('geo-angle-input');
-    const angleOut = document.getElementById('geo-angle-output');
-    const shapeSel = document.getElementById('geo-shape-select');
-    const baseInput = document.getElementById('geo-base-input');
-    const heightInput = document.getElementById('geo-height-input');
-    const areaOut = document.getElementById('geo-area-output');
-    const svgBox = document.getElementById('geo-svg-box');
-
-    const updateAngle = function () {
-      const a = parseFloat(angleInput.value);
-      if (!Number.isFinite(a) || a <= 0 || a >= 180) {
-        angleOut.innerHTML = '0° ile 180° arasında bir açı gir.';
-        return;
-      }
-      const comp = a < 90 ? (90 - a) + '°' : 'Yok (90°’den büyük)';
-      const supp = (180 - a) + '°';
-      const type = a < 90 ? 'Dar Açı' : (a === 90 ? 'Dik Açı' : 'Geniş Açı');
-      angleOut.innerHTML =
-        '<strong>Tür:</strong> ' + type + ' &nbsp;|&nbsp; ' +
-        '<strong>Tümleri:</strong> ' + comp + ' &nbsp;|&nbsp; ' +
-        '<strong>Bütünleri:</strong> ' + supp;
-    };
-
-    const updateArea = function () {
-      const shape = shapeSel.value;
-      const b = parseFloat(baseInput.value) || 0;
-      const h = parseFloat(heightInput.value) || 0;
-      if (b <= 0 || h <= 0) {
-        areaOut.innerHTML = 'Taban ve yükseklik 0’dan büyük olmalıdır.';
-        return;
-      }
-      if (shape === 'triangle') {
-        const area = (b * h) / 2;
-        areaOut.innerHTML = '<strong>Üçgen Alanı:</strong> (' + b + ' × ' + h + ') ÷ 2 = <strong>' + area + ' cm²</strong>';
-        svgBox.innerHTML =
-          '<svg width="220" height="120" viewBox="0 0 220 120" aria-label="Üçgen çizimi">' +
-            '<polygon points="30,100 190,100 120,20" fill="rgba(143,166,104,0.32)" stroke="#6F854C" stroke-width="2.5"/>' +
-            '<line x1="120" y1="20" x2="120" y2="100" stroke="#B4533E" stroke-width="2" stroke-dasharray="4 3"/>' +
-            '<text x="110" y="115" font-size="12" fill="currentColor" text-anchor="middle">taban = ' + b + ' cm</text>' +
-            '<text x="128" y="64" font-size="12" fill="currentColor">h = ' + h + '</text>' +
-          '</svg>';
-      } else {
-        const area = b * h;
-        areaOut.innerHTML = '<strong>Paralelkenar Alanı:</strong> ' + b + ' × ' + h + ' = <strong>' + area + ' cm²</strong>';
-        svgBox.innerHTML =
-          '<svg width="220" height="120" viewBox="0 0 220 120" aria-label="Paralelkenar çizimi">' +
-            '<polygon points="50,24 195,24 165,98 20,98" fill="rgba(143,166,104,0.32)" stroke="#6F854C" stroke-width="2.5"/>' +
-            '<line x1="50" y1="24" x2="50" y2="98" stroke="#B4533E" stroke-width="2" stroke-dasharray="4 3"/>' +
-            '<text x="95" y="114" font-size="12" fill="currentColor" text-anchor="middle">taban = ' + b + ' cm</text>' +
-            '<text x="58" y="64" font-size="12" fill="currentColor">h = ' + h + '</text>' +
-          '</svg>';
-      }
-    };
-
-    if (angleInput) {
-      angleInput.addEventListener('input', updateAngle);
-      updateAngle();
-    }
-    if (shapeSel && baseInput && heightInput) {
-      shapeSel.addEventListener('change', updateArea);
-      baseInput.addEventListener('input', updateArea);
-      heightInput.addEventListener('input', updateArea);
-      updateArea();
-    }
-  }
-
-  /* ========================================================================
-     4. KONU TESTLERİ
-     ======================================================================== */
-  function startQuiz(unitFilter) {
-    state.quizFilter = unitFilter || 'all';
-    state.quizQuestions = DATA.quiz.filter(function (q) {
-      return state.quizFilter === 'all' || q.unitId === state.quizFilter;
-    });
-    state.quizIndex = 0;
-    state.quizScore = 0;
-    state.quizAnswered = false;
-    renderQuiz();
-  }
-
-  function renderQuiz() {
-    const box = document.getElementById('math-quiz-box');
-    const scoreEl = document.getElementById('math-quiz-score');
+  function renderMiniQuiz() {
+    const box = document.getElementById('mini-quiz-container');
     if (!box) return;
 
-    const total = state.quizQuestions.length;
-    if (scoreEl) {
-      scoreEl.textContent = 'Doğru: ' + state.quizScore + ' / ' + total;
-    }
+    const w = getWeekObj(quizSession.week);
+    if (quizSession.index >= w.quiz.length) {
+      const firstCompletion = !state.completedWeeks.includes(w.week);
+      if (firstCompletion) {
+        state.completedWeeks.push(w.week);
+        addXp(30, w.week + '. Hafta Tamamlandı!');
+      }
+      if (!quizSession.hadError) {
+        unlockBadge('flawless');
+        if (firstCompletion) addXp(20, 'Hatasız Hafta Bonusu!');
+      }
+      checkBadges();
+      saveState();
+      renderHud();
+      renderPath();
 
-    if (state.quizIndex >= total) {
-      const pct = total ? Math.round((state.quizScore / total) * 100) : 0;
       box.innerHTML =
-        '<div class="math-quiz-card">' +
-          '<h3 class="math-quiz-question">Test Tamamlandı! 🎉</h3>' +
-          '<p>Toplam <strong>' + total + '</strong> sorudan <strong>' + state.quizScore + '</strong> doğru yaptın (Başarı: <strong>%' + pct + '</strong>).</p>' +
-          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-quiz-restart">Testi Tekrar Çöz</button>' +
+        '<div class="mini-quiz-card">' +
+          '<h4 style="margin:0 0 8px;font-family:var(--font-book);">Tebrikler! ' + w.week + '. Hafta Mini Quizi Bitti 🎉</h4>' +
+          '<p style="margin:0 0 12px;">' + (quizSession.hadError ? 'Hatalı çözdüğün sorular <strong>Hatalarım &amp; Tekrar</strong> kutusuna eklendi; tekrar çözerek kalp ve XP kazanabilirsin!' : 'Hiç hata yapmadan tamamladın! Bu konuda çok iyisin!') + '</p>' +
+          '<div class="math-action-group">' +
+            '<button type="button" class="bookmark-pill" id="btn-retry-week-quiz">Tekrar Çöz</button>' +
+            (w.week < 36 ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-go-next-week">' + (w.week + 1) + '. Haftaya Geç →</button>' : '') +
+          '</div>' +
         '</div>';
-      document.getElementById('btn-quiz-restart').addEventListener('click', function () {
-        startQuiz(state.quizFilter);
+
+      document.getElementById('btn-retry-week-quiz').addEventListener('click', function () {
+        quizSession = { week: w.week, index: 0, hintLevel: 0, answered: false, hadError: false };
+        renderMiniQuiz();
       });
+      const goNext = document.getElementById('btn-go-next-week');
+      if (goNext) {
+        goNext.addEventListener('click', function () { selectWeek(w.week + 1); });
+      }
       return;
     }
 
-    const q = state.quizQuestions[state.quizIndex];
-    const unit = DATA.units.find(function (u) { return u.id === q.unitId; });
-    const letters = ['A', 'B', 'C', 'D'];
+    const q = w.quiz[quizSession.index];
+    const typeLabels = { mcq: 'Çoktan Seçmeli', tf: 'Doğru / Yanlış', fill: 'Boşluk Doldurma', match: 'Eşleştirme' };
 
-    const optsHtml = q.options.map(function (opt, i) {
-      return (
-        '<button type="button" class="math-quiz-opt" data-opt-index="' + i + '">' +
-          '<strong>' + letters[i] + ')</strong> ' + escapeHtml(opt) +
-        '</button>'
-      );
-    }).join('');
+    let bodyHtml = '';
+    if (q.type === 'mcq') {
+      const letters = ['A', 'B', 'C', 'D'];
+      bodyHtml = '<div class="quiz-options-grid">' +
+        q.options.map(function (opt, i) {
+          return '<button type="button" class="quiz-opt-btn" data-mcq="' + i + '"><strong>' + letters[i] + ')</strong> ' + escapeHtml(opt) + '</button>';
+        }).join('') + '</div>';
+    } else if (q.type === 'tf') {
+      bodyHtml =
+        '<div class="quiz-options-grid">' +
+          '<button type="button" class="quiz-opt-btn" data-tf="true">✓ Doğru</button>' +
+          '<button type="button" class="quiz-opt-btn" data-tf="false">✗ Yanlış</button>' +
+        '</div>';
+    } else if (q.type === 'fill') {
+      bodyHtml =
+        '<div class="math-input-row">' +
+          '<input type="text" id="quiz-fill-input" class="math-num-input" placeholder="Cevabını yaz...">' +
+          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-check-fill">Kontrol Et</button>' +
+        '</div>';
+    } else if (q.type === 'match') {
+      const rights = q.pairs.map(function (p) { return p.right; }).slice().sort();
+      bodyHtml = '<div class="match-grid">' +
+        q.pairs.map(function (p, idx) {
+          const opts = rights.map(function (r) {
+            return '<option value="' + escapeHtml(r) + '">' + escapeHtml(r) + '</option>';
+          }).join('');
+          return (
+            '<div class="match-row">' +
+              '<strong>' + escapeHtml(p.left) + '</strong>' +
+              '<select class="math-select" data-match-idx="' + idx + '">' +
+                '<option value="">Seçiniz...</option>' + opts +
+              '</select>' +
+            '</div>'
+          );
+        }).join('') +
+        '</div><div style="margin-top:10px;"><button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-check-match">Eşleştirmeyi Kontrol Et</button></div>';
+    }
+
+    const hintBtnHtml = (q.hints && q.hints.length)
+      ? '<button type="button" class="bookmark-pill" id="btn-show-hint">💡 İpucu Al</button>'
+      : '';
 
     box.innerHTML =
-      '<div class="math-quiz-card">' +
-        '<div class="math-reader__meta">' +
-          '<span class="math-unit-badge">' + escapeHtml(unit ? unit.number : 'Matematik') + '</span>' +
-          '<span>Soru ' + (state.quizIndex + 1) + ' / ' + total + '</span>' +
+      '<div class="mini-quiz-card">' +
+        '<div class="lesson-header">' +
+          '<span class="quiz-type-badge">' + typeLabels[q.type] + ' • Soru ' + (quizSession.index + 1) + '/' + w.quiz.length + '</span>' +
+          hintBtnHtml +
         '</div>' +
-        '<h3 class="math-quiz-question">' + escapeHtml(q.question) + '</h3>' +
-        '<div class="math-quiz-options">' + optsHtml + '</div>' +
-        '<div id="math-quiz-feedback"></div>' +
+        '<p class="quiz-prompt">' + escapeHtml(q.prompt) + '</p>' +
+        bodyHtml +
+        '<div id="quiz-hint-area"></div>' +
+        '<div id="quiz-feedback-area"></div>' +
       '</div>';
 
-    box.querySelectorAll('[data-opt-index]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        if (state.quizAnswered) return;
-        state.quizAnswered = true;
-        const chosen = parseInt(btn.getAttribute('data-opt-index'), 10);
-        const isCorrect = chosen === q.correctIndex;
-        if (isCorrect) state.quizScore++;
-
-        box.querySelectorAll('[data-opt-index]').forEach(function (b) {
-          b.disabled = true;
-          const idx = parseInt(b.getAttribute('data-opt-index'), 10);
-          if (idx === q.correctIndex) b.classList.add('is-correct');
-          else if (idx === chosen) b.classList.add('is-wrong');
-        });
-
-        const fb = document.getElementById('math-quiz-feedback');
-        fb.innerHTML =
-          '<div class="math-quiz-feedback">' +
-            '<strong>' + (isCorrect ? '✓ Doğru!' : '✗ Yanlış.') + '</strong> ' + escapeHtml(q.explanation) +
-            '<div style="margin-top:12px;">' +
-              '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-quiz-next">' +
-                (state.quizIndex + 1 < total ? 'Sonraki Soru →' : 'Sonucu Gör') +
-              '</button>' +
-            '</div>' +
-          '</div>';
-
-        if (scoreEl) scoreEl.textContent = 'Doğru: ' + state.quizScore + ' / ' + total;
-
-        document.getElementById('btn-quiz-next').addEventListener('click', function () {
-          state.quizIndex++;
-          state.quizAnswered = false;
-          renderQuiz();
-        });
-      });
-    });
-  }
-
-  function initQuiz() {
-    const sel = document.getElementById('math-quiz-filter');
-    if (sel) {
-      DATA.units.forEach(function (u) {
-        const opt = document.createElement('option');
-        opt.value = u.id;
-        opt.textContent = u.number + ' — ' + u.title;
-        sel.appendChild(opt);
-      });
-      sel.addEventListener('change', function () {
-        startQuiz(sel.value);
+    const hintBtn = document.getElementById('btn-show-hint');
+    if (hintBtn) {
+      hintBtn.addEventListener('click', function () {
+        if (quizSession.hintLevel < q.hints.length) {
+          const area = document.getElementById('quiz-hint-area');
+          const hText = q.hints[quizSession.hintLevel];
+          quizSession.hintLevel += 1;
+          area.innerHTML += '<div class="hint-box"><strong>İpucu ' + quizSession.hintLevel + ':</strong> ' + escapeHtml(hText) + '</div>';
+          if (quizSession.hintLevel >= q.hints.length) hintBtn.disabled = true;
+        }
       });
     }
-    startQuiz('all');
+
+    function finishQuestion(isCorrect) {
+      if (quizSession.answered) return;
+      quizSession.answered = true;
+      recordThemeStat(w.themeId, isCorrect);
+
+      if (isCorrect) {
+        addXp(15, 'Doğru Cevap!');
+      } else {
+        quizSession.hadError = true;
+        if (state.hearts > 0) state.hearts -= 1;
+        registerMistake(w.week, q.id);
+        saveState();
+        renderHud();
+      }
+
+      const fb = document.getElementById('quiz-feedback-area');
+      const praise = isCorrect
+        ? 'Harika gidiyorsun! ✓ '
+        : 'Yaklaştın, üzülme! Bu soruyu Hatalarım kutusuna ekledim. ✗ ';
+
+      fb.innerHTML =
+        '<div class="quiz-feedback-box ' + (isCorrect ? 'is-ok' : 'is-bad') + '">' +
+          '<strong>' + praise + '</strong>' + escapeHtml(q.explanation) +
+          '<div style="margin-top:10px;">' +
+            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-next-q">' +
+              (quizSession.index + 1 < w.quiz.length ? 'Sonraki Soru →' : 'Haftayı Tamamla 🎉') +
+            '</button>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('btn-next-q').addEventListener('click', function () {
+        quizSession.index += 1;
+        quizSession.hintLevel = 0;
+        quizSession.answered = false;
+        renderMiniQuiz();
+      });
+    }
+
+    if (q.type === 'mcq') {
+      box.querySelectorAll('[data-mcq]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (quizSession.answered) return;
+          const chosen = parseInt(btn.getAttribute('data-mcq'), 10);
+          box.querySelectorAll('[data-mcq]').forEach(function (b) {
+            b.disabled = true;
+            const i = parseInt(b.getAttribute('data-mcq'), 10);
+            if (i === q.correct) b.classList.add('is-correct');
+            else if (i === chosen) b.classList.add('is-wrong');
+          });
+          finishQuestion(chosen === q.correct);
+        });
+      });
+    } else if (q.type === 'tf') {
+      box.querySelectorAll('[data-tf]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (quizSession.answered) return;
+          const chosen = btn.getAttribute('data-tf') === 'true';
+          box.querySelectorAll('[data-tf]').forEach(function (b) {
+            b.disabled = true;
+            const v = b.getAttribute('data-tf') === 'true';
+            if (v === q.correct) b.classList.add('is-correct');
+            else if (v === chosen) b.classList.add('is-wrong');
+          });
+          finishQuestion(chosen === q.correct);
+        });
+      });
+    } else if (q.type === 'fill') {
+      document.getElementById('btn-check-fill').addEventListener('click', function () {
+        const val = (document.getElementById('quiz-fill-input').value || '').trim().replace('.', ',');
+        const expected = String(q.answer).trim().replace('.', ',');
+        finishQuestion(val.toLowerCase() === expected.toLowerCase());
+      });
+    } else if (q.type === 'match') {
+      document.getElementById('btn-check-match').addEventListener('click', function () {
+        let allOk = true;
+        box.querySelectorAll('[data-match-idx]').forEach(function (sel) {
+          const idx = parseInt(sel.getAttribute('data-match-idx'), 10);
+          if (sel.value !== q.pairs[idx].right) allOk = false;
+          sel.disabled = true;
+        });
+        finishQuestion(allOk);
+      });
+    }
   }
 
   /* ========================================================================
-     5. KAVRAM KARTLARI
+     6. AKILLI HATA KUTUSU & ARALIKLI TEKRAR (LEITNER + KALP YENİLEME)
      ======================================================================== */
-  function renderFlashcards() {
-    const grid = document.getElementById('math-cards-grid');
-    if (!grid) return;
+  function renderMistakes() {
+    const container = document.getElementById('mistakes-container');
+    if (!container) return;
 
-    const list = DATA.flashcards.filter(function (c) {
-      return state.cardFilter === 'all' || c.unitId === state.cardFilter;
+    const keys = Object.keys(state.mistakes);
+    if (!keys.length) {
+      container.innerHTML =
+        '<div class="math-lab-card">' +
+          '<h2>Hata Kutun Tertemiz! 🌟</h2>' +
+          '<p>Şu an yanlış yaptığın bekleyen soru yok. Yol Haritam sekmesinden yeni haftaları çözmeye devam edebilirsin.</p>' +
+          (state.hearts < MAX_HEARTS ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-refill-heart-free">❤️ Kalpleri Yenile</button>' : '') +
+        '</div>';
+      const freeBtn = document.getElementById('btn-refill-heart-free');
+      if (freeBtn) {
+        freeBtn.addEventListener('click', function () {
+          state.hearts = MAX_HEARTS;
+          saveState();
+          renderHud();
+          renderMistakes();
+          showToast('Tüm kalplerin yenilendi! ❤️');
+        });
+      }
+      return;
+    }
+
+    const boxLabels = { 1: 'Kutu 1 (Bugün)', 2: 'Kutu 2 (+1 Gün)', 3: 'Kutu 3 (+3 Gün)', 4: 'Kutu 4 (+1 Hafta)' };
+
+    container.innerHTML = '<div class="mistakes-grid">' +
+      keys.map(function (qId) {
+        const rec = state.mistakes[qId];
+        const found = findQuestionById(qId);
+        if (!found) return '';
+        const q = found.q;
+        let quickInput = '';
+        if (q.type === 'mcq') {
+          quickInput = '<div class="math-action-group">' + q.options.map(function (o, i) {
+            return '<button type="button" class="bookmark-pill" data-rev-q="' + qId + '" data-rev-val="' + i + '">' + escapeHtml(o) + '</button>';
+          }).join('') + '</div>';
+        } else if (q.type === 'tf') {
+          quickInput =
+            '<div class="math-action-group">' +
+              '<button type="button" class="bookmark-pill" data-rev-q="' + qId + '" data-rev-val="true">Doğru</button>' +
+              '<button type="button" class="bookmark-pill" data-rev-q="' + qId + '" data-rev-val="false">Yanlış</button>' +
+            '</div>';
+        } else if (q.type === 'fill') {
+          quickInput =
+            '<div class="math-input-row">' +
+              '<input type="text" class="math-num-input" id="rev-fill-' + qId + '" placeholder="Cevap">' +
+              '<button type="button" class="bookmark-pill bookmark-pill--accent" data-rev-fill="' + qId + '">Tekrar Çöz</button>' +
+            '</div>';
+        } else {
+          quickInput = '<button type="button" class="bookmark-pill bookmark-pill--accent" data-rev-goto="' + rec.week + '">Hafta ' + rec.week + '’de Tekrar Çöz</button>';
+        }
+
+        return (
+          '<article class="mistake-card">' +
+            '<div class="lesson-header">' +
+              '<span class="math-unit-badge">' + rec.week + '. Hafta</span>' +
+              '<span class="leitner-pill">🔁 ' + (boxLabels[rec.box] || 'Tekrar') + '</span>' +
+            '</div>' +
+            '<p style="margin:0;font-weight:700;">' + escapeHtml(q.prompt) + '</p>' +
+            quickInput +
+          '</article>'
+        );
+      }).join('') + '</div>';
+
+    function handleReviewResult(qId, ok) {
+      if (ok) {
+        delete state.mistakes[qId];
+        if (state.hearts < MAX_HEARTS) state.hearts += 1;
+        unlockBadge('bug-hunter');
+        addXp(20, 'Hata Avcısı! +1 Kalp ❤️');
+      } else {
+        showToast('Tekrar dene! İpucu: Konu özetine göz atabilirsin.');
+      }
+      saveState();
+      renderHud();
+      renderMistakes();
+    }
+
+    container.querySelectorAll('[data-rev-q]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const qId = btn.getAttribute('data-rev-q');
+        const val = btn.getAttribute('data-rev-val');
+        const found = findQuestionById(qId);
+        if (!found) return;
+        const ok = found.q.type === 'mcq'
+          ? parseInt(val, 10) === found.q.correct
+          : (val === 'true') === found.q.correct;
+        handleReviewResult(qId, ok);
+      });
     });
 
-    grid.innerHTML = list.map(function (c) {
-      const unit = DATA.units.find(function (u) { return u.id === c.unitId; });
-      return (
-        '<div class="math-flashcard" tabindex="0" role="button" aria-label="Kavram kartını çevir: ' + escapeHtml(c.term) + '">' +
-          '<div class="math-flashcard__inner">' +
-            '<div class="math-flashcard__face math-flashcard__front">' +
-              '<span class="math-unit-badge">' + escapeHtml(unit ? unit.number : '') + '</span>' +
-              '<h3>' + escapeHtml(c.term) + '</h3>' +
-              '<span class="math-flashcard__hint">Çevirmek için tıkla</span>' +
-            '</div>' +
-            '<div class="math-flashcard__face math-flashcard__back">' +
-              '<p style="margin:0;">' + escapeHtml(c.definition) + '</p>' +
-            '</div>' +
-          '</div>' +
-        '</div>'
-      );
-    }).join('');
+    container.querySelectorAll('[data-rev-fill]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const qId = btn.getAttribute('data-rev-fill');
+        const found = findQuestionById(qId);
+        const inp = document.getElementById('rev-fill-' + qId);
+        if (!found || !inp) return;
+        const ok = inp.value.trim().replace('.', ',').toLowerCase() === String(found.q.answer).trim().replace('.', ',').toLowerCase();
+        handleReviewResult(qId, ok);
+      });
+    });
 
-    grid.querySelectorAll('.math-flashcard').forEach(function (card) {
-      const toggle = function () { card.classList.toggle('is-flipped'); };
-      card.addEventListener('click', toggle);
-      card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggle();
-        }
+    container.querySelectorAll('[data-rev-goto]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const wNum = parseInt(btn.getAttribute('data-rev-goto'), 10);
+        document.querySelector('[data-math-tab="path"]').click();
+        selectWeek(wNum);
       });
     });
   }
 
-  function initFlashcards() {
-    const sel = document.getElementById('math-cards-filter');
-    if (sel) {
-      DATA.units.forEach(function (u) {
-        const opt = document.createElement('option');
-        opt.value = u.id;
-        opt.textContent = u.number + ' — ' + u.title;
-        sel.appendChild(opt);
-      });
-      sel.addEventListener('change', function () {
-        state.cardFilter = sel.value;
-        renderFlashcards();
-      });
+  /* ========================================================================
+     7. BAŞARIM, LİG & GÜÇLÜ/GÜÇSÜZ KONU ANALİZ RAPORU
+     ======================================================================== */
+  function renderGamifyPanel() {
+    const badgesEl = document.getElementById('badges-grid');
+    const leagueEl = document.getElementById('league-tbody');
+    const reportEl = document.getElementById('theme-report');
+
+    if (badgesEl) {
+      badgesEl.innerHTML = DATA.badges.map(function (b) {
+        const unlocked = state.unlockedBadges.includes(b.id);
+        return (
+          '<div class="badge-card' + (unlocked ? ' is-unlocked' : '') + '">' +
+            '<span class="badge-card__icon">' + b.icon + '</span>' +
+            '<div><strong>' + escapeHtml(b.title) + '</strong><div style="font-size:0.78rem;">' + escapeHtml(b.desc) + '</div></div>' +
+          '</div>'
+        );
+      }).join('');
     }
-    renderFlashcards();
+
+    if (leagueEl) {
+      const student = window.AsiesDB ? window.AsiesDB.student.get() : null;
+      const myName = (student && student.name) ? student.name + ' (Sen)' : 'Sen';
+      const rows = DATA.leaguePeers.concat([{ name: myName, xp: state.xp, streak: state.streak, isMe: true }]);
+      rows.sort(function (a, b) { return b.xp - a.xp; });
+
+      leagueEl.innerHTML = rows.map(function (r, idx) {
+        const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : (idx + 1) + '.'));
+        return (
+          '<tr class="' + (r.isMe ? 'league-row--me' : '') + '">' +
+            '<td>' + medal + '</td>' +
+            '<td>' + escapeHtml(r.name) + '</td>' +
+            '<td>' + r.xp + ' XP</td>' +
+            '<td>🔥 ' + r.streak + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    if (reportEl) {
+      reportEl.innerHTML = DATA.themes.map(function (t) {
+        const st = state.themeStats[t.id] || { correct: 0, total: 0 };
+        const pct = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+        const status = st.total === 0 ? 'Henüz çözülmedi' : (pct >= 75 ? 'Güçlü Konu ✓' : 'Tekrar Önerilir');
+        return (
+          '<div class="report-row">' +
+            '<div class="report-row__top"><span>' + escapeHtml(t.badge + ': ' + t.title) + '</span><span>' + (st.total ? '%' + pct + ' (' + status + ')' : status) + '</span></div>' +
+            '<div class="hud-bar"><div class="hud-bar__fill" style="width:' + pct + '%;background:' + t.color + ';"></div></div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+  }
+
+  /* ========================================================================
+     8. 4 CANLI MATEMATİK LABORATUVARI ARACI (MEB 1. KİTAP TEMALARI)
+     ======================================================================== */
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { const t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+
+  function initLabTools() {
+    // 1. Bölünebilme, Asal Çarpan & Aralarında Asal
+    const divA = document.getElementById('lab-div-a');
+    const divB = document.getElementById('lab-div-b');
+    const divOut = document.getElementById('lab-div-out');
+    if (divA && divB && divOut) {
+      const runDiv = function () {
+        const a = parseInt(divA.value, 10);
+        const b = parseInt(divB.value, 10);
+        if (!Number.isFinite(a) || a < 2) { divOut.textContent = '2 veya daha büyük bir sayı gir.'; return; }
+        const rules = [2, 3, 4, 5, 6, 9, 10].map(function (r) {
+          const ok = a % r === 0;
+          return '<span class="math-div-badge ' + (ok ? 'math-div-badge--yes' : 'math-div-badge--no') + '">' + r + ': ' + (ok ? '✓' : '✗') + '</span>';
+        }).join('');
+        let tmp = a, d = 2, f = [];
+        while (d * d <= tmp) { while (tmp % d === 0) { f.push(d); tmp /= d; } d++; }
+        if (tmp > 1) f.push(tmp);
+        const g = (Number.isFinite(b) && b > 0) ? gcd(a, b) : null;
+        divOut.innerHTML =
+          '<div><strong>' + a + ':</strong> ' + (f.length === 1 ? 'ASAL SAYI!' : 'Asal Çarpanlar → ' + f.join(' × ')) + '</div>' +
+          (g ? '<div style="margin-top:5px;"><strong>' + a + ' ve ' + b + ':</strong> En Büyük Ortak Bölen = ' + g + (g === 1 ? ' → <strong>ARALARINDA ASAL!</strong>' : '') + '</div>' : '') +
+          '<div class="math-div-badges">' + rules + '</div>';
+      };
+      divA.addEventListener('input', runDiv);
+      divB.addEventListener('input', runDiv);
+      runDiv();
+    }
+
+    // 2. Deneysel Olasılık Simülatörü (2. Tema)
+    let expTotal = 0, expTarget = 0;
+    const probOut = document.getElementById('lab-prob-out');
+    const probMarker = document.getElementById('lab-prob-marker');
+    const updateProbUi = function () {
+      const ratio = expTotal ? (expTarget / expTotal) : 0.5;
+      if (probMarker) probMarker.style.left = Math.round(ratio * 100) + '%';
+      if (probOut) {
+        probOut.innerHTML =
+          '<strong>Toplam Deney:</strong> ' + expTotal + ' &nbsp;|&nbsp; ' +
+          '<strong>Tura Sayısı:</strong> ' + expTarget + ' &nbsp;|&nbsp; ' +
+          '<strong>Göreli Sıklık (Deneysel Olasılık):</strong> ' + (expTotal ? (expTarget + '/' + expTotal + ' ≈ ' + ratio.toFixed(2).replace('.', ',')) : 'Henüz deney yapılmadı');
+      }
+    };
+    document.querySelectorAll('[data-prob-run]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const n = parseInt(btn.getAttribute('data-prob-run'), 10);
+        for (let i = 0; i < n; i++) {
+          expTotal++;
+          if (Math.random() < 0.5) expTarget++;
+        }
+        updateProbUi();
+      });
+    });
+    const probReset = document.getElementById('lab-prob-reset');
+    if (probReset) probReset.addEventListener('click', function () { expTotal = 0; expTarget = 0; updateProbUi(); });
+    updateProbUi();
+
+    // 3. Kesir -> Devirli Ondalık & Uzunluk Dönüştürücü (3. Tema)
+    const frN = document.getElementById('lab-dec-n');
+    const frD = document.getElementById('lab-dec-d');
+    const frOut = document.getElementById('lab-dec-out');
+    if (frN && frD && frOut) {
+      const runDec = function () {
+        const n = parseInt(frN.value, 10) || 0;
+        const d = parseInt(frD.value, 10) || 1;
+        if (d <= 0) { frOut.textContent = 'Payda 0’dan büyük olmalıdır.'; return; }
+        let rem = n % d;
+        const intPart = Math.floor(n / d);
+        const seen = {};
+        let dec = '';
+        let repeatAt = -1;
+        while (rem !== 0 && dec.length < 18) {
+          if (seen[rem] !== undefined) { repeatAt = seen[rem]; break; }
+          seen[rem] = dec.length;
+          rem *= 10;
+          dec += Math.floor(rem / d);
+          rem = rem % d;
+        }
+        let formatted = String(intPart);
+        let kind = 'Tam Sayı';
+        if (dec.length > 0) {
+          if (repeatAt >= 0) {
+            formatted = intPart + ',' + dec.slice(0, repeatAt) + '<span style="text-decoration:overline;">' + dec.slice(repeatAt) + '</span>';
+            kind = 'Devirli Ondalık Gösterim';
+          } else {
+            formatted = intPart + ',' + dec;
+            kind = 'Sonlu Ondalık Gösterim';
+          }
+        }
+        frOut.innerHTML = '<strong>' + n + '/' + d + ' = ' + formatted + '</strong> (' + kind + ')';
+      };
+      frN.addEventListener('input', runDec);
+      frD.addEventListener('input', runDec);
+      runDec();
+    }
+
+    const lenVal = document.getElementById('lab-len-val');
+    const lenFrom = document.getElementById('lab-len-from');
+    const lenTo = document.getElementById('lab-len-to');
+    const lenOut = document.getElementById('lab-len-out');
+    const unitMeters = { km: 1000, hm: 100, dam: 10, m: 1, dm: 0.1, cm: 0.01, mm: 0.001 };
+    if (lenVal && lenFrom && lenTo && lenOut) {
+      const runLen = function () {
+        const v = parseFloat(lenVal.value) || 0;
+        const res = (v * unitMeters[lenFrom.value]) / unitMeters[lenTo.value];
+        const str = Number(res.toFixed(6)).toString().replace('.', ',');
+        lenOut.innerHTML = '<strong>Sonuç:</strong> ' + v + ' ' + lenFrom.value + ' = <strong>' + str + ' ' + lenTo.value + '</strong>';
+      };
+      lenVal.addEventListener('input', runLen);
+      lenFrom.addEventListener('change', runLen);
+      lenTo.addEventListener('change', runLen);
+      runLen();
+    }
+
+    // 4. Kök-Yaprak & Merkezî Eğilim Laboratuvarı (4. Tema)
+    const statInput = document.getElementById('lab-stat-input');
+    const statOut = document.getElementById('lab-stat-out');
+    if (statInput && statOut) {
+      const runStat = function () {
+        const nums = statInput.value.split(/[\s,;]+/).map(Number).filter(function (x) { return Number.isFinite(x) && x >= 0; });
+        if (nums.length < 2) { statOut.textContent = 'En az 2 doğal sayı gir (virgülle ayır).'; return; }
+        nums.sort(function (a, b) { return a - b; });
+        const sum = nums.reduce(function (a, b) { return a + b; }, 0);
+        const mean = (sum / nums.length).toFixed(2).replace('.', ',');
+        const mid = Math.floor(nums.length / 2);
+        const median = nums.length % 2 === 1 ? nums[mid] : ((nums[mid - 1] + nums[mid]) / 2);
+        const freq = {};
+        let maxF = 0;
+        nums.forEach(function (x) { freq[x] = (freq[x] || 0) + 1; if (freq[x] > maxF) maxF = freq[x]; });
+        const modes = maxF > 1 ? Object.keys(freq).filter(function (k) { return freq[k] === maxF; }).join(', ') : 'Yok';
+
+        // Kök-yaprak
+        const stems = {};
+        nums.forEach(function (x) {
+          const s = Math.floor(x / 10);
+          const l = Math.floor(x % 10);
+          if (!stems[s]) stems[s] = [];
+          stems[s].push(l);
+        });
+        const rows = Object.keys(stems).sort(function (a, b) { return a - b; }).map(function (s) {
+          return '<tr><td>' + s + '</td><td>' + stems[s].join('  ') + '</td></tr>';
+        }).join('');
+
+        statOut.innerHTML =
+          '<div><strong>Aritmetik Ortalama:</strong> ' + mean + ' &nbsp;|&nbsp; <strong>Ortanca:</strong> ' + String(median).replace('.', ',') + ' &nbsp;|&nbsp; <strong>Tepe Değer:</strong> ' + modes + '</div>' +
+          '<table class="stem-leaf-table"><thead><tr><th>Kök</th><th>Yaprak</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      };
+      statInput.addEventListener('input', runStat);
+      runStat();
+    }
   }
 
   /* Başlat */
   document.addEventListener('DOMContentLoaded', function () {
     initStudentBanner();
     initTabs();
-    renderProgress();
-    renderSidebar();
-    renderReader();
-    initFractionLab();
-    initDivisibilityLab();
-    initGeometryLab();
-    initQuiz();
-    initFlashcards();
+
+    const freeToggle = document.getElementById('toggle-free-browse');
+    if (freeToggle) {
+      freeToggle.checked = !!state.freeBrowse;
+      freeToggle.addEventListener('change', function () {
+        state.freeBrowse = freeToggle.checked;
+        saveState();
+        renderPath();
+        renderLessonStage();
+      });
+    }
+
+    renderHud();
+    renderPath();
+    renderLessonStage();
+    initLabTools();
   });
 })();
