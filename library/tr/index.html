@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Türkçe (I. Bölüm) — ASIES 6. Sınıf Çalışma Kitabı</title>
+  <meta name="description" content="MEB 6. sınıf Türkçe 1. ve 2. ders kitaplarına uygun 36 haftalık Kelime Seyyahı yol haritası, dil atölyeleri, oyunlar, 90 soruluk test bankası ve sözlük.">
+  <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
+  <link rel="stylesheet" href="tr.css">
+  <script>
+    if (localStorage.getItem('asies_v1_theme') === 'dark') {
+      document.documentElement.classList.add('theme-dark-forest');
+    }
+  </script>
+  <script src="../../web_sitesi/js/theme-mode.js" defer></script>
+  <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/forest-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/asies-db.js" defer></script>
+  <script src="../../web_sitesi/js/book-audio.js" defer></script>
+  <script src="tr-data.js" defer></script>
+  <script src="tr-weeks-data.js" defer></script>
+  <script src="tr-quiz-data.js" defer></script>
+  <script src="tr.js" defer></script>
+</head>
+<body>
+  <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+  <canvas id="asies-forest-canvas" aria-hidden="true"></canvas>
+
+  <div class="book-shell tr-shell">
+    <!-- Üst Kitap Başlığı (Ana Site ile Birebir Uyumlu) -->
+    <header class="book-header">
+      <a class="book-brand" href="../../web_sitesi/index.html" aria-label="ASIES Ana Kitaba Dön">
+        <div class="book-emblem" aria-hidden="true">T</div>
+        <div class="book-title-group">
+          <h1>Türkçe <span class="tr-chapter-tag">I. Bölüm</span></h1>
+          <p class="book-subtitle">MEB 6. Sınıf 1. ve 2. Ders Kitabı • 36 Haftalık Kelime Seyyahı Kitabı</p>
+        </div>
+      </a>
+
+      <nav class="book-nav" aria-label="Türkçe dersi üst menü">
+        <button type="button" class="bookmark-pill" data-theme-toggle aria-label="Aydınlık ve Karanlık Orman modu arasında geçiş yap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span data-theme-label>Karanlık Mod</span>
+        </button>
+
+        <button type="button" class="bookmark-pill" id="audio-menu-btn" popovertarget="audio-menu" aria-label="Ses ve melodi ayarları">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span>Ses &amp; Melodi</span>
+        </button>
+
+        <a class="bookmark-pill" href="trnotes.html" id="tr-notes-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>Notlarım</span>
+          <span class="tr-pill-count" id="tr-notes-count">0</span>
+        </a>
+
+        <a class="bookmark-pill bookmark-pill--accent" href="../../web_sitesi/index.html">&larr; Ana Kitap</a>
+      </nav>
+    </header>
+
+    <!-- Tek Kompakt İlerleme & 6 Tema Mührü Şeridi -->
+    <section class="tr-compact-hud" aria-label="Kelime Seyyahı ilerleme özeti">
+      <div class="tr-compact-hud__progress">
+        <div class="tr-compact-hud__top">
+          <span class="tr-compact-hud__hello" id="tr-greeting">Hoş geldin <strong>Kelime Seyyahı</strong>!</span>
+          <span class="tr-rank-chip" id="tr-rank-badge">Sayfa I • Çırak Okur</span>
+          <span class="tr-compact-hud__xp" id="stat-xp">0 XP</span>
+        </div>
+        <div class="tr-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tr-progress-track">
+          <div class="tr-progress-fill" id="tr-progress-fill"></div>
+        </div>
+        <div class="tr-compact-hud__meta">
+          <span id="tr-progress-text">0 / 36 Hafta (%0)</span>
+          <span id="tr-terms-summary">1. Dönem: 0/18 • 2. Dönem: 0/18</span>
+        </div>
+      </div>
+
+      <div class="tr-compact-hud__seals">
+        <div class="tr-compact-seals-head">
+          <span>6 Tema Mührü (<strong id="stat-seals">0/6</strong>)</span>
+          <button type="button" class="tr-mini-btn" id="hud-mistakes-shortcut" title="Yanlış yaptığın test sorularını tekrar çöz">
+            Hata Defteri: <strong id="stat-mistakes">0</strong>
+          </button>
+        </div>
+        <div class="tr-compact-seals-row" id="tr-compact-seals" aria-label="Kazanılan Tema Mühürleri">
+          <!-- tr.js doldurur -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Ferah Ana Sekme -->
+    <nav class="tr-tabs" role="tablist" aria-label="Türkçe çalışma bölümleri">
+      <button type="button" class="tr-tab is-active" role="tab" aria-selected="true" data-tab="roadmap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+        <span>36 Haftalık Plan</span>
+      </button>
+      <button type="button" class="tr-tab" role="tab" aria-selected="false" data-tab="labs">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+        <span>Dil Atölyeleri</span>
+      </button>
+      <button type="button" class="tr-tab" role="tab" aria-selected="false" data-tab="games">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+        <span>Oyunlar</span>
+      </button>
+      <button type="button" class="tr-tab" role="tab" aria-selected="false" data-tab="quiz">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Testler</span>
+      </button>
+      <button type="button" class="tr-tab" role="tab" aria-selected="false" data-tab="reference">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Sözlük &amp; Hızlı Tekrar</span>
+      </button>
+    </nav>
+
+    <main id="tr-main-content">
+      <!-- ================================================================
+           1. SEKME: 36 HAFTALIK PLAN (KELİME SEYYAHI YOL HARİTASI)
+           ================================================================ -->
+      <section class="tr-panel" id="panel-roadmap" role="tabpanel">
+        <div id="roadmap-overview-view">
+          <div class="tr-section-bar tr-roadmap-toolbar">
+            <div class="tr-filter-group" role="group" aria-label="Dönem filtresi">
+              <button type="button" class="tr-chip is-active" data-term-filter="all">Tüm Yıl (36 Hafta)</button>
+              <button type="button" class="tr-chip" data-term-filter="1">1. Dönem (Hafta 1–18)</button>
+              <button type="button" class="tr-chip" data-term-filter="2">2. Dönem (Hafta 19–36)</button>
+            </div>
+            <div class="tr-filter-group">
+              <button type="button" class="bookmark-pill bookmark-pill--accent" id="roadmap-continue-btn">Aktif Haftaya Git (1. Hafta) &rarr;</button>
+              <button type="button" class="bookmark-pill" id="open-certificate-btn" hidden>★ Baş Bilge Belgeni Gör</button>
+            </div>
+          </div>
+
+          <!-- 6 Temalık Kıvrılan SVG Patika Yolları -->
+          <div class="tr-roadmap-themes" id="tr-roadmap-container">
+            <!-- tr.js doldurur -->
+          </div>
+        </div>
+
+        <!-- Seçilen Haftanın Mikro Konu + Tablo + Kısayollar + Kilit Açma Testi -->
+        <div id="week-detail-view" hidden>
+          <div class="tr-breadcrumb">
+            <button type="button" class="bookmark-pill" id="back-to-roadmap-btn">&larr; 36 Haftalık Yol Haritasına Dön</button>
+            <span class="tr-breadcrumb__crumb" id="week-detail-crumb"></span>
+          </div>
+          <article id="week-detail-content" class="tr-lesson-article"></article>
+        </div>
+
+        <!-- 36/36 Türkçe Baş Bilgesi Başarı Belgesi & Kutlama Ekranı -->
+        <div id="certificate-view" hidden>
+          <div class="tr-breadcrumb">
+            <button type="button" class="bookmark-pill" id="back-from-cert-btn">&larr; 36 Haftalık Yol Haritasına Dön</button>
+            <span class="tr-breadcrumb__crumb">36/36 Yolculuk Finali • Başarı Belgesi</span>
+          </div>
+          <div id="certificate-content"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           2. SEKME: DİL ATÖLYELERİ (4 Canlı Laboratuvar)
+           ================================================================ -->
+      <section class="tr-panel" id="panel-labs" role="tabpanel" hidden>
+        <div class="tr-section-bar">
+          <div>
+            <h2 class="tr-section-title">Canlı Dil Bilgisi &amp; Yazım Atölyeleri</h2>
+            <p class="tr-section-desc">Ses olayları, kök–ek, kısaltmalar ve söz sanatlarını deneyerek pekiştir.</p>
+          </div>
+        </div>
+
+        <div class="tr-subtabs" role="tablist" aria-label="Atölye seçimi">
+          <button type="button" class="tr-chip is-active" data-lab="sound">1. Ses Olayları Dedektörü</button>
+          <button type="button" class="tr-chip" data-lab="root">2. Kök &amp; Ek Çözümleyici</button>
+          <button type="button" class="tr-chip" data-lab="abbr">3. Kısaltma Ek Makinesi</button>
+          <button type="button" class="tr-chip" data-lab="rhetoric">4. Söz Sanatları &amp; Düşünce Analizörü</button>
+        </div>
+
+        <div id="tr-lab-stage" class="tr-lab-stage"></div>
+      </section>
+
+      <!-- ================================================================
+           3. SEKME: OYUNLAR (4 Etkileşimli Türkçe Oyunu)
+           ================================================================ -->
+      <section class="tr-panel" id="panel-games" role="tabpanel" hidden>
+        <div class="tr-section-bar">
+          <div>
+            <h2 class="tr-section-title">Türkçe Oyun Masası</h2>
+            <p class="tr-section-desc">Doğru cevaplarla seri oluştur ve Kelime Seyyahı XP puanını artır.</p>
+          </div>
+        </div>
+
+        <div class="tr-subtabs" role="tablist" aria-label="Oyun seçimi">
+          <button type="button" class="tr-chip is-active" data-game="equiv">1. Türkçe Karşılığını Bul</button>
+          <button type="button" class="tr-chip" data-game="bom">2. Hızlı Yazım &amp; BOM Avı</button>
+          <button type="button" class="tr-chip" data-game="sound">3. Ses Olayı Avcısı</button>
+          <button type="button" class="tr-chip" data-game="match">4. Deyim &amp; Kavram Eşleştirme</button>
+        </div>
+
+        <div id="tr-game-stage" class="tr-game-stage"></div>
+      </section>
+
+      <!-- ================================================================
+           4. SEKME: TESTLER (90 Soruluk Tema Testleri + Karma + Hata Defteri)
+           ================================================================ -->
+      <section class="tr-panel" id="panel-quiz" role="tabpanel" hidden>
+        <div id="quiz-hub-view">
+          <div class="tr-section-bar">
+            <div>
+              <h2 class="tr-section-title">Tema Testleri (90 Soru) &amp; Hata Defteri</h2>
+              <p class="tr-section-desc">Her tema için 15 soruluk ipuçlu-çözümlü testler, 18 soruluk karma deneme ve yanlış yaptığın soruları tekrar çözebileceğin akıllı Hata Defteri.</p>
+            </div>
+            <div class="tr-filter-group">
+              <button type="button" class="bookmark-pill bookmark-pill--accent" id="start-mixed-quiz-btn">Karma 18 Soruluk Deneme</button>
+              <button type="button" class="bookmark-pill" id="start-mistakes-quiz-btn">Hata Defterini Çöz (<span id="mistakes-btn-count">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="tr-quiz-grid" id="tr-quiz-grid"></div>
+        </div>
+
+        <div id="quiz-play-view" hidden></div>
+        <div id="quiz-result-view" hidden></div>
+      </section>
+
+      <!-- ================================================================
+           5. SEKME: SÖZLÜK & HIZLI TEKRAR (Hazine Sandığı + 12 Hap Kart)
+           ================================================================ -->
+      <section class="tr-panel" id="panel-reference" role="tabpanel" hidden>
+        <div class="tr-section-bar">
+          <div>
+            <h2 class="tr-section-title">Sözlük &amp; Sınav Öncesi Hızlı Tekrar</h2>
+            <p class="tr-section-desc">Kaşgarlı Mahmut’un 54 kartlık Hazine Sandığı veya 12 hap bilgi kartıyla tek bakışta tekrar yap.</p>
+          </div>
+          <div class="tr-filter-group" role="tablist" aria-label="Sözlük ve Hızlı Tekrar geçişi">
+            <button type="button" class="tr-chip is-active" data-ref-view="vocab">Hazine Sandığı (54 Kart)</button>
+            <button type="button" class="tr-chip" data-ref-view="quick">Hızlı Tekrar (12 Hap Kart)</button>
+          </div>
+        </div>
+
+        <!-- Alt Görünüm 1: Hazine Sandığı -->
+        <div id="ref-vocab-view">
+          <div class="tr-vocab-controls" style="margin-bottom:16px;">
+            <input type="search" id="vocab-search" class="tr-search-input" placeholder="Kelime, deyim veya anlam ara..." aria-label="Söz varlığı ara" style="flex:1;">
+            <select id="vocab-theme-filter" class="tr-select-input" aria-label="Tema filtresi">
+              <option value="all">Tüm Temalar (54 Kart)</option>
+              <option value="t1">1. Tema: Dilimizin Zenginliği</option>
+              <option value="t2">2. Tema: Bağımsızlık Yolu</option>
+              <option value="t3">3. Tema: Farklı Dünyalar</option>
+              <option value="t4">4. Tema: İletişim ve Sosyal İlişkiler</option>
+              <option value="t5">5. Tema: Bilim ve Teknoloji</option>
+              <option value="t6">6. Tema: Lider Ruhlar</option>
+            </select>
+            <select id="vocab-type-filter" class="tr-select-input" aria-label="Tür filtresi">
+              <option value="all">Tüm Türler</option>
+              <option value="Kelime">Kelime</option>
+              <option value="Deyim">Deyim</option>
+              <option value="Atasözü">Atasözü</option>
+              <option value="Terim">Terim</option>
+              <option value="Kalıp İfade">Kalıp İfade</option>
+            </select>
+          </div>
+          <div class="tr-vocab-grid" id="tr-vocab-grid"></div>
+        </div>
+
+        <!-- Alt Görünüm 2: Hızlı Tekrar -->
+        <div id="ref-quick-view" hidden>
+          <div class="tr-quick-grid" id="tr-quick-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="book-footer">
+      <span>ASIES — 6. Sınıf Türkçe (MEB TYMM 1. &amp; 2. Kitap)</span>
+      <button type="button" class="book-footer__replay" id="tr-reset-progress-btn">İlerlemeyi Sıfırla</button>
+      <span class="book-footer__page-num">— I. Bölüm: Türkçe —</span>
+    </footer>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div class="tr-toast" id="tr-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Ortak Ses & Melodi Kontrol Menüsü (Ana Site ile Birebir) -->
+  <div id="audio-menu" popover class="audio-popover" aria-label="Ses ve Melodi Kontrolü">
+    <div class="audio-popover__header">
+      <div>
+        <h2 class="audio-popover__title">Ses &amp; Melodi</h2>
+        <p class="audio-popover__now" id="current-track-label">Çalan: Ihlamur Kütüphanesi</p>
+      </div>
+      <button type="button" class="notes-dialog__close" popovertarget="audio-menu" popovertargetaction="hide" aria-label="Menüyü kapat">&times;</button>
+    </div>
+
+    <div class="audio-popover__group">
+      <div class="audio-popover__row">
+        <label for="music-volume-slider" class="audio-popover__label">Melodi Ses Yüksekliği</label>
+        <span class="audio-popover__value" id="music-volume-value">%10</span>
+      </div>
+      <input type="range" id="music-volume-slider" class="audio-slider" min="0" max="100" value="10">
+    </div>
+
+    <div class="audio-popover__group">
+      <span class="audio-popover__label">Melodi Seçimi</span>
+      <div class="audio-mode-list" role="group" aria-label="Melodi modu">
+        <button type="button" class="audio-mode-btn" data-music-mode="auto">Otomatik Sırayla</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="linden">1. Ihlamur Kütüphanesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="garden">2. Sabah Bahçesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="dance">3. Orman Şenliği (Dans)</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="forest">4. Karanlık Orman Gecesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="jungle">5. Tropik Ada Macerası (Jungle)</button>
+      </div>
+    </div>
+
+    <div class="audio-popover__toggles">
+      <button type="button" class="bookmark-pill" id="music-toggle-btn">
+        <span id="music-toggle-label">Müzik: Açık</span>
+      </button>
+      <button type="button" class="bookmark-pill" id="sound-toggle-btn">
+        <span id="sound-toggle-label">Sayfa Sesi: Açık</span>
+      </button>
+    </div>
+  </div>
+</body>
+</html>

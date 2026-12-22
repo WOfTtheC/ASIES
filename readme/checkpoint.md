@@ -22,11 +22,14 @@
 ---
 
 ## 2. Türkçe Dersi Sorumlusu (`ders/tr`)
-- **Üye:** *(Henüz kayıtlı değil)*
-- **Son Güncelleme:** —
-- **Durum:** Başlanmadı
-- **Yapılanlar:** —
-- **Sıradaki Adım:** İlk kimlik kaydı ve `library/tr/tragentcore.md` planlaması.
+- **Üye:** Ömer Can Akçay (`@omercanakcy`)
+- **Son Güncelleme:** 2026-12-22
+- **Durum:** Sadeleştirilmiş 5 Sekmeli, 36 Haftalık Kelime Seyyahı Yol Haritası & Zengin Hafta İçi Tablolar Tamamlandı
+- **Yapılanlar:**
+  - `readme/ekip.md` kaydı işlendi; MEB 6. Sınıf Türkçe 1. ve 2. Ders Kitabı taranarak `library/tr/tragentcore.md` mimarisi oluşturuldu.
+  - Ana sitenin eski roman sayfası, Karanlık Orman modu, ses motoru ve `AsiesDB` altyapısıyla uyumlu 5 sekmeli Türkçe modülü geliştirildi (`index.html`, `tr.css`, `tr-weeks-data.js`, `tr-data.js`, `tr-quiz-data.js`, `tr.js`): 36 haftalık kıvrılan SVG yol haritası (144 haftalık kilit açma sorusu, 36 özet tablo, hafta içi kısayollar, 6 Tema Mührü, 36/36 Baş Bilge sertifikası), 4 Dil Atölyesi, 4 Oyun, 90 soruluk Tema Testleri + Akıllı Hata Defteri, 54 kartlık Hazine Sandığı ve 12 Hızlı Tekrar kartı.
+  - `AsiesDB.notes` (`'tr'`) ile tam uyumlu `library/tr/trnotes.html` Türkçe Not Defteri oluşturuldu.
+- **Sıradaki Adım:** `ders/tr` dalından `main` dalına Pull Request açmak.
 
 ---
 
