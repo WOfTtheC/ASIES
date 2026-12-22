@@ -1,0 +1,2089 @@
+/* ==========================================================================
+   ASIES — 6. Sınıf Türkçe Özel Stilleri (tr.css)
+   web_sitesi/css/theme.css üzerine kuruludur; hem Aydınlık (Eski Kitap)
+   hem Karanlık Orman (body.theme-dark-forest) modlarıyla tam uyumludur.
+   ========================================================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+.tr-chapter-tag {
+  font-size: 0.92rem;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--nature-olive);
+  background: var(--nature-meadow-soft);
+  border: 1px solid rgba(143, 166, 104, 0.45);
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+.tr-pill-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--nature-sun-soft);
+  color: var(--nature-moss);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Kelime Seyyahı İlerleme & Karşılama Şeridi (Hero HUD)
+   ========================================================================== */
+
+.tr-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 18px 22px;
+  margin-bottom: 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(199, 211, 155, 0.3) 0%, rgba(223, 201, 123, 0.22) 100%);
+  border: 1px solid rgba(143, 166, 104, 0.42);
+}
+
+.tr-hero__greeting {
+  margin: 0 0 12px;
+  font-family: var(--font-book);
+  font-size: 1.03rem;
+  color: var(--ink-primary);
+}
+
+.tr-hero__greeting strong {
+  color: var(--nature-moss);
+}
+
+.tr-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.tr-rank-chip {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #FCF9EE;
+  background: linear-gradient(135deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+}
+
+.tr-progress-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.tr-progress-track {
+  width: 100%;
+  height: 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(252, 249, 238, 0.85);
+  border: 1px solid rgba(143, 166, 104, 0.45);
+  overflow: hidden;
+}
+
+.tr-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--nature-sage) 0%, var(--nature-sun) 100%);
+  transition: width 0.4s ease;
+}
+
+.tr-hero__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tr-stat-box {
+  padding: 10px 8px;
+  border-radius: 13px;
+  background: rgba(252, 249, 238, 0.86);
+  border: 1px solid rgba(181, 164, 129, 0.48);
+  text-align: center;
+}
+
+.tr-stat-box--warn {
+  border-color: rgba(196, 146, 68, 0.55);
+  background: rgba(250, 242, 220, 0.92);
+}
+
+.tr-stat-box__val {
+  display: block;
+  font-family: var(--font-book);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--nature-moss);
+  line-height: 1.2;
+}
+
+.tr-stat-box__lbl {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   Ana Sekmeler (Kitap Ayraçları) & Alt Filtreler
+   ========================================================================== */
+
+.tr-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 1.5px dashed rgba(143, 166, 104, 0.48);
+}
+
+.tr-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(181, 164, 129, 0.55);
+  background: rgba(252, 249, 238, 0.85);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tr-tab:hover,
+.tr-tab:focus-visible {
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-sage);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.tr-tab.is-active {
+  background: linear-gradient(135deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
+  border-color: transparent;
+  color: #FCF9EE;
+  box-shadow: 0 6px 16px rgba(111, 133, 76, 0.25);
+}
+
+.tr-section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.tr-section-title {
+  margin: 0 0 4px;
+  font-family: var(--font-book);
+  font-size: 1.42rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.tr-section-desc {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--ink-secondary);
+  max-width: 660px;
+}
+
+.tr-filter-group,
+.tr-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tr-subtabs {
+  margin-bottom: 18px;
+}
+
+.tr-chip {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  background: rgba(252, 249, 238, 0.88);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.tr-chip:hover,
+.tr-chip:focus-visible {
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-olive);
+  outline: none;
+}
+
+.tr-chip.is-active {
+  background: linear-gradient(135deg, rgba(199, 211, 155, 0.65) 0%, rgba(223, 201, 123, 0.45) 100%);
+  border-color: var(--nature-olive);
+  color: var(--nature-moss);
+}
+
+/* ==========================================================================
+   Tema Kartları (6 Tema Grid)
+   ========================================================================== */
+
+.tr-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tr-theme-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 20px 18px;
+  border-radius: var(--radius-window);
+  background: linear-gradient(160deg, rgba(252, 249, 238, 0.96) 0%, rgba(244, 238, 219, 0.9) 100%);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  overflow: hidden;
+}
+
+.tr-theme-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--nature-meadow) 0%, var(--nature-sage) 55%, var(--nature-sun) 100%);
+}
+
+.tr-theme-card[data-book="2"]::before {
+  background: linear-gradient(90deg, var(--nature-sun) 0%, var(--nature-sage) 55%, var(--nature-olive) 100%);
+}
+
+.tr-theme-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--nature-sage);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.tr-theme-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--nature-meadow-soft);
+  color: var(--nature-moss);
+  border: 1px solid rgba(143, 166, 104, 0.35);
+}
+
+.tr-badge--sun {
+  background: var(--nature-sun-soft);
+  color: #6B5A23;
+  border-color: rgba(196, 169, 77, 0.4);
+}
+
+.tr-theme-card h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-book);
+  font-size: 1.24rem;
+  color: var(--ink-primary);
+}
+
+.tr-theme-card p {
+  margin: 0 0 12px;
+  font-size: 0.89rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.tr-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tr-mini-tag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(234, 224, 196, 0.7);
+  color: var(--ink-secondary);
+}
+
+.tr-theme-card__footer {
+  padding-top: 12px;
+  border-top: 1px dashed rgba(181, 164, 129, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--nature-olive);
+}
+
+/* ==========================================================================
+   Tema Detayı ve Ders Modülü Görünümü
+   ========================================================================== */
+
+.tr-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.tr-breadcrumb__crumb {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+}
+
+.tr-theme-banner {
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(252, 249, 238, 0.92);
+  border: 1.5px solid rgba(143, 166, 104, 0.45);
+  margin-bottom: 20px;
+}
+
+.tr-theme-banner h2 {
+  margin: 6px 0 6px;
+  font-family: var(--font-book);
+  font-size: 1.55rem;
+}
+
+.tr-texts-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tr-text-pill {
+  font-size: 0.82rem;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: rgba(234, 224, 196, 0.65);
+  border: 1px solid rgba(181, 164, 129, 0.45);
+  color: var(--ink-primary);
+}
+
+.tr-text-pill em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--nature-olive);
+  margin-right: 4px;
+}
+
+.tr-lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tr-lesson-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: 15px;
+  background: rgba(252, 249, 238, 0.94);
+  border: 1.5px solid rgba(181, 164, 129, 0.55);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tr-lesson-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--nature-sage);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.tr-lesson-card.is-done {
+  border-color: var(--nature-sage);
+  background: linear-gradient(160deg, rgba(247, 250, 236, 0.96) 0%, rgba(244, 238, 219, 0.92) 100%);
+}
+
+.tr-lesson-card h3 {
+  margin: 8px 0 6px;
+  font-family: var(--font-book);
+  font-size: 1.15rem;
+  color: var(--ink-primary);
+}
+
+.tr-lesson-card p {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+/* Ders Makalesi */
+.tr-lesson-article {
+  padding: 26px clamp(18px, 3vw, 32px);
+  border-radius: 16px;
+  background: rgba(252, 249, 238, 0.95);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+}
+
+.tr-lesson-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1.5px dashed rgba(143, 166, 104, 0.45);
+}
+
+.tr-lesson-header h2 {
+  margin: 6px 0 4px;
+  font-family: var(--font-book);
+  font-size: 1.55rem;
+}
+
+.tr-callout {
+  padding: 15px 18px;
+  border-radius: 13px;
+  margin: 0 0 18px;
+  border-left: 4px solid var(--nature-sage);
+  background: rgba(199, 211, 155, 0.24);
+}
+
+.tr-callout--tip {
+  border-left-color: #C4A246;
+  background: rgba(223, 201, 123, 0.25);
+}
+
+.tr-callout__title {
+  display: block;
+  font-family: var(--font-book);
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--nature-moss);
+  margin-bottom: 4px;
+}
+
+.tr-callout--tip .tr-callout__title {
+  color: #6B551A;
+}
+
+.tr-lesson-block {
+  margin-bottom: 22px;
+}
+
+.tr-lesson-block h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-book);
+  font-size: 1.18rem;
+  color: var(--nature-moss);
+}
+
+.tr-lesson-block p {
+  margin: 0 0 10px;
+  font-size: 0.96rem;
+}
+
+.tr-bullet-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 7px;
+  font-size: 0.94rem;
+}
+
+.tr-table-wrap {
+  overflow-x: auto;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(181, 164, 129, 0.55);
+}
+
+.tr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  background: rgba(255, 253, 246, 0.85);
+}
+
+.tr-table th,
+.tr-table td {
+  padding: 10px 13px;
+  text-align: left;
+  border-bottom: 1px solid rgba(181, 164, 129, 0.35);
+  vertical-align: top;
+}
+
+.tr-table th {
+  background: rgba(199, 211, 155, 0.35);
+  font-family: var(--font-book);
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+.tr-example-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.tr-example-card {
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: rgba(244, 238, 219, 0.7);
+  border: 1px solid rgba(181, 164, 129, 0.45);
+}
+
+.tr-example-card__quote {
+  font-family: var(--font-book);
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.tr-example-card__note {
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+/* Ders İçi Mini Alıştırma */
+.tr-mini-check {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(244, 238, 219, 0.72);
+  border: 1.5px solid rgba(143, 166, 104, 0.48);
+}
+
+.tr-mini-check h3 {
+  margin: 0 0 14px;
+  font-family: var(--font-book);
+  font-size: 1.18rem;
+}
+
+.tr-mini-q {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(252, 249, 238, 0.94);
+  border: 1px solid rgba(181, 164, 129, 0.45);
+  margin-bottom: 12px;
+}
+
+.tr-mini-q__stem {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.tr-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tr-option-btn {
+  text-align: left;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  background: rgba(255, 253, 247, 0.95);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.91rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tr-option-btn:hover:not(:disabled) {
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-olive);
+}
+
+.tr-option-btn.is-correct {
+  background: rgba(143, 166, 104, 0.28);
+  border-color: var(--nature-olive);
+  color: #2B4218;
+  font-weight: 700;
+}
+
+.tr-option-btn.is-wrong {
+  background: rgba(196, 86, 72, 0.16);
+  border-color: #B84A3E;
+  color: #7D261D;
+}
+
+.tr-feedback {
+  margin-top: 9px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.tr-feedback--ok {
+  background: rgba(143, 166, 104, 0.22);
+  color: #2E481B;
+  border: 1px solid rgba(111, 133, 76, 0.45);
+}
+
+.tr-feedback--err {
+  background: rgba(196, 86, 72, 0.14);
+  color: #7D261D;
+  border: 1px solid rgba(184, 74, 62, 0.4);
+}
+
+.tr-lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1.5px dashed rgba(143, 166, 104, 0.45);
+}
+
+/* ==========================================================================
+   Canlı Atölyeler & Oyun Sahnesi
+   ========================================================================== */
+
+.tr-lab-stage,
+.tr-game-stage {
+  padding: 22px;
+  border-radius: 16px;
+  background: rgba(252, 249, 238, 0.94);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+}
+
+.tr-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.tr-transform-card {
+  padding: 15px;
+  border-radius: 13px;
+  background: rgba(244, 238, 219, 0.72);
+  border: 1px solid rgba(181, 164, 129, 0.5);
+}
+
+.tr-transform-eq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-book);
+  font-size: 1.04rem;
+  font-weight: 700;
+  margin: 8px 0 6px;
+}
+
+.tr-pill-part {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.tr-pill-part--root {
+  background: rgba(143, 166, 104, 0.28);
+  color: var(--nature-moss);
+  border: 1px solid rgba(111, 133, 76, 0.45);
+}
+
+.tr-pill-part--yapim {
+  background: rgba(223, 201, 123, 0.45);
+  color: #6B5318;
+  border: 1px solid rgba(184, 146, 52, 0.5);
+}
+
+.tr-pill-part--cekim {
+  background: rgba(132, 166, 184, 0.24);
+  color: #2A4D61;
+  border: 1px solid rgba(98, 138, 160, 0.45);
+}
+
+.tr-pill-part--res {
+  background: var(--nature-olive);
+  color: #FCF9EE;
+}
+
+/* Oyun Kartları */
+.tr-game-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1.5px dashed rgba(143, 166, 104, 0.45);
+}
+
+.tr-game-prompt {
+  text-align: center;
+  padding: 22px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(199, 211, 155, 0.26) 0%, rgba(223, 201, 123, 0.22) 100%);
+  border: 1px solid rgba(143, 166, 104, 0.4);
+  margin-bottom: 16px;
+}
+
+.tr-game-word {
+  font-family: var(--font-book);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 6px;
+}
+
+.tr-match-board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.tr-match-col {
+  display: grid;
+  gap: 10px;
+}
+
+.tr-match-btn {
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  background: rgba(255, 253, 247, 0.94);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tr-match-btn.is-selected {
+  border-color: var(--nature-olive);
+  background: rgba(223, 201, 123, 0.4);
+  box-shadow: 0 0 0 3px rgba(143, 166, 104, 0.25);
+}
+
+.tr-match-btn.is-matched {
+  border-color: var(--nature-sage);
+  background: rgba(143, 166, 104, 0.25);
+  color: var(--nature-moss);
+  opacity: 0.78;
+  cursor: default;
+}
+
+/* ==========================================================================
+   Test Bankası & Sonuç Ekranı
+   ========================================================================== */
+
+.tr-quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.tr-quiz-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: 15px;
+  background: rgba(252, 249, 238, 0.95);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+}
+
+.tr-quiz-card h3 {
+  margin: 8px 0 6px;
+  font-family: var(--font-book);
+  font-size: 1.18rem;
+}
+
+.tr-quiz-play-card {
+  padding: 24px;
+  border-radius: 16px;
+  background: rgba(252, 249, 238, 0.96);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+}
+
+.tr-quiz-stem {
+  font-family: var(--font-book);
+  font-size: 1.16rem;
+  font-weight: 600;
+  line-height: 1.55;
+  margin: 14px 0 16px;
+}
+
+.tr-hint-box {
+  margin: 12px 0;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: rgba(223, 201, 123, 0.28);
+  border: 1px dashed rgba(184, 146, 52, 0.65);
+  font-size: 0.9rem;
+  color: #5E4815;
+}
+
+.tr-result-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 22px;
+}
+
+.tr-review-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.tr-review-item {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: rgba(244, 238, 219, 0.7);
+  border-left: 4px solid var(--nature-sage);
+}
+
+.tr-review-item--wrong {
+  border-left-color: #B84A3E;
+  background: rgba(196, 86, 72, 0.08);
+}
+
+/* ==========================================================================
+   Hazine Sandığı (54 Söz Varlığı Kartı) & Hızlı Tekrar
+   ========================================================================== */
+
+.tr-vocab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tr-search-input,
+.tr-select-input {
+  padding: 9px 13px;
+  border-radius: 11px;
+  border: 1.5px solid var(--paper-border);
+  background: #FFFDF7;
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+}
+
+.tr-search-input {
+  min-width: 210px;
+}
+
+.tr-vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tr-vocab-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px;
+  border-radius: 15px;
+  background: rgba(252, 249, 238, 0.95);
+  border: 1.5px solid rgba(181, 164, 129, 0.55);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.tr-vocab-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--nature-sage);
+}
+
+.tr-vocab-card__word {
+  margin: 8px 0 6px;
+  font-family: var(--font-book);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.tr-vocab-card__meaning {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+}
+
+.tr-vocab-card__example {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(234, 224, 196, 0.55);
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--ink-secondary);
+}
+
+.tr-vocab-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(181, 164, 129, 0.5);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.tr-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.tr-quick-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: 15px;
+  background: rgba(252, 249, 238, 0.95);
+  border: 1.5px solid rgba(143, 166, 104, 0.5);
+  box-shadow: var(--shadow-card);
+}
+
+.tr-quick-card h3 {
+  margin: 8px 0 10px;
+  font-family: var(--font-book);
+  font-size: 1.18rem;
+  color: var(--nature-moss);
+}
+
+.tr-quick-card ul {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+/* Küçük İkincil Buton */
+.tr-mini-btn {
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(143, 166, 104, 0.55);
+  background: rgba(244, 238, 219, 0.85);
+  color: var(--nature-moss);
+  font-family: var(--font-ui);
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tr-mini-btn:hover {
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-olive);
+}
+
+/* Toast Bildirim */
+.tr-toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 60;
+  padding: 12px 18px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--nature-olive) 0%, var(--nature-moss) 100%);
+  color: #FCF9EE;
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(34, 42, 22, 0.35);
+}
+
+/* ==========================================================================
+   KARANLIK ORMAN MODU (body.theme-dark-forest) TAM KONTRAST UYUMU
+   ========================================================================== */
+
+body.theme-dark-forest .tr-chapter-tag,
+body.theme-dark-forest .tr-badge {
+  background: rgba(183, 212, 122, 0.15);
+  border-color: rgba(183, 212, 122, 0.38);
+  color: var(--forest-lime);
+}
+
+body.theme-dark-forest .tr-badge--sun,
+body.theme-dark-forest .tr-pill-count {
+  background: rgba(233, 217, 126, 0.16);
+  border-color: rgba(233, 217, 126, 0.4);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-hero {
+  background: linear-gradient(135deg, rgba(24, 51, 38, 0.76) 0%, rgba(15, 34, 25, 0.72) 100%);
+  border-color: rgba(183, 212, 122, 0.3);
+}
+
+body.theme-dark-forest .tr-hero__greeting,
+body.theme-dark-forest .tr-section-title,
+body.theme-dark-forest .tr-theme-card h3,
+body.theme-dark-forest .tr-lesson-card h3,
+body.theme-dark-forest .tr-lesson-header h2,
+body.theme-dark-forest .tr-theme-banner h2,
+body.theme-dark-forest .tr-quiz-card h3,
+body.theme-dark-forest .tr-vocab-card__word,
+body.theme-dark-forest .tr-game-word,
+body.theme-dark-forest .tr-quiz-stem {
+  color: #F4F2E1;
+}
+
+body.theme-dark-forest .tr-hero__greeting strong,
+body.theme-dark-forest .tr-stat-box__val,
+body.theme-dark-forest .tr-lesson-block h3,
+body.theme-dark-forest .tr-quick-card h3,
+body.theme-dark-forest .tr-theme-card__footer {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-progress-label,
+body.theme-dark-forest .tr-stat-box__lbl,
+body.theme-dark-forest .tr-section-desc,
+body.theme-dark-forest .tr-theme-card p,
+body.theme-dark-forest .tr-lesson-card p,
+body.theme-dark-forest .tr-breadcrumb__crumb,
+body.theme-dark-forest .tr-example-card__note,
+body.theme-dark-forest .tr-vocab-card__example,
+body.theme-dark-forest .tr-vocab-card__foot {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .tr-progress-track {
+  background: rgba(8, 18, 14, 0.85);
+  border-color: rgba(183, 212, 122, 0.35);
+}
+
+body.theme-dark-forest .tr-stat-box,
+body.theme-dark-forest .tr-theme-card,
+body.theme-dark-forest .tr-theme-banner,
+body.theme-dark-forest .tr-lesson-card,
+body.theme-dark-forest .tr-lesson-article,
+body.theme-dark-forest .tr-lab-stage,
+body.theme-dark-forest .tr-game-stage,
+body.theme-dark-forest .tr-quiz-card,
+body.theme-dark-forest .tr-quiz-play-card,
+body.theme-dark-forest .tr-vocab-card,
+body.theme-dark-forest .tr-quick-card {
+  background: rgba(19, 39, 30, 0.88);
+  border-color: rgba(183, 212, 122, 0.3);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .tr-theme-card:hover,
+body.theme-dark-forest .tr-lesson-card:hover,
+body.theme-dark-forest .tr-vocab-card:hover {
+  border-color: var(--forest-glow);
+  background: rgba(26, 54, 41, 0.92);
+}
+
+body.theme-dark-forest .tr-lesson-card.is-done {
+  border-color: rgba(183, 212, 122, 0.65);
+  background: rgba(24, 52, 38, 0.92);
+}
+
+body.theme-dark-forest .tr-tab,
+body.theme-dark-forest .tr-chip,
+body.theme-dark-forest .tr-option-btn,
+body.theme-dark-forest .tr-match-btn,
+body.theme-dark-forest .tr-mini-btn {
+  background: rgba(16, 35, 27, 0.9);
+  border-color: rgba(183, 212, 122, 0.34);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .tr-tab:hover,
+body.theme-dark-forest .tr-chip:hover,
+body.theme-dark-forest .tr-option-btn:hover:not(:disabled),
+body.theme-dark-forest .tr-match-btn:hover,
+body.theme-dark-forest .tr-mini-btn:hover {
+  background: rgba(30, 62, 46, 0.94);
+  border-color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-tab.is-active {
+  background: linear-gradient(135deg, #6E8F4B 0%, #486332 100%);
+  border-color: rgba(233, 217, 126, 0.5);
+  color: #FAF9EE;
+}
+
+body.theme-dark-forest .tr-chip.is-active,
+body.theme-dark-forest .tr-match-btn.is-selected {
+  background: rgba(233, 217, 126, 0.2);
+  border-color: var(--forest-glow);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-mini-tag,
+body.theme-dark-forest .tr-text-pill,
+body.theme-dark-forest .tr-example-card,
+body.theme-dark-forest .tr-transform-card,
+body.theme-dark-forest .tr-mini-check,
+body.theme-dark-forest .tr-mini-q,
+body.theme-dark-forest .tr-vocab-card__example,
+body.theme-dark-forest .tr-review-item {
+  background: rgba(11, 24, 18, 0.78);
+  border-color: rgba(183, 212, 122, 0.28);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .tr-text-pill em {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-callout {
+  background: rgba(110, 143, 75, 0.2);
+  border-left-color: var(--forest-lime);
+}
+
+body.theme-dark-forest .tr-callout__title {
+  color: var(--forest-lime);
+}
+
+body.theme-dark-forest .tr-callout--tip {
+  background: rgba(233, 217, 126, 0.14);
+  border-left-color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-callout--tip .tr-callout__title,
+body.theme-dark-forest .tr-hint-box {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-hint-box {
+  background: rgba(233, 217, 126, 0.13);
+  border-color: rgba(233, 217, 126, 0.45);
+}
+
+body.theme-dark-forest .tr-table {
+  background: rgba(11, 24, 18, 0.86);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .tr-table th {
+  background: rgba(31, 61, 46, 0.92);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-table td {
+  border-bottom-color: rgba(183, 212, 122, 0.2);
+}
+
+body.theme-dark-forest .tr-search-input,
+body.theme-dark-forest .tr-select-input {
+  background: rgba(9, 20, 15, 0.88);
+  border-color: rgba(183, 212, 122, 0.35);
+  color: #F4F5EA;
+}
+
+body.theme-dark-forest .tr-option-btn.is-correct,
+body.theme-dark-forest .tr-feedback--ok,
+body.theme-dark-forest .tr-match-btn.is-matched {
+  background: rgba(110, 143, 75, 0.32);
+  border-color: var(--forest-lime);
+  color: #EDF7DF;
+}
+
+body.theme-dark-forest .tr-option-btn.is-wrong,
+body.theme-dark-forest .tr-feedback--err {
+  background: rgba(196, 86, 72, 0.25);
+  border-color: #E5857A;
+  color: #FFDCD7;
+}
+
+body.theme-dark-forest .tr-pill-part--root {
+  background: rgba(183, 212, 122, 0.2);
+  color: var(--forest-lime);
+}
+
+body.theme-dark-forest .tr-pill-part--yapim {
+  background: rgba(233, 217, 126, 0.2);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-pill-part--cekim {
+  background: rgba(132, 184, 212, 0.2);
+  color: #B4E0F7;
+}
+
+body.theme-dark-forest .tr-vocab-card__meaning {
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .tr-toast {
+  background: linear-gradient(135deg, #6E8F4B 0%, #486332 100%);
+  border: 1px solid rgba(233, 217, 126, 0.5);
+}
+
+/* ==========================================================================
+   Duyarlılık (Responsive)
+   ========================================================================== */
+
+@media (max-width: 980px) {
+  .tr-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .tr-theme-grid,
+  .tr-quiz-grid,
+  .tr-vocab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .tr-hero__stats,
+  .tr-result-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tr-theme-grid,
+  .tr-lesson-grid,
+  .tr-quiz-grid,
+  .tr-vocab-grid,
+  .tr-quick-grid,
+  .tr-options-grid,
+  .tr-match-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   KELİME SEYYAHI: 36 HAFTALIK SVG YOL HARİTASI, 6 TEMA MÜHRÜ & SERTİFİKA
+   ========================================================================== */
+
+.tr-roadmap-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+  gap: 18px;
+  padding: 20px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: rgba(252, 249, 238, 0.94);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+}
+
+.tr-term-bars {
+  display: grid;
+  gap: 12px;
+}
+
+.tr-term-bar-row__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 5px;
+}
+
+.tr-term-bar-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(234, 224, 196, 0.85);
+  border: 1px solid rgba(181, 164, 129, 0.5);
+  overflow: hidden;
+}
+
+.tr-term-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
+  transition: width 0.4s ease;
+}
+
+.tr-term-bar-fill--term2 {
+  background: linear-gradient(90deg, #C9A94E 0%, var(--nature-sage) 100%);
+}
+
+.tr-seals-panel__title {
+  margin: 0 0 10px;
+  font-family: var(--font-book);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--nature-moss);
+}
+
+.tr-seals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.tr-seal-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(181, 164, 129, 0.65);
+  background: rgba(244, 238, 219, 0.6);
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.tr-seal-badge__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(181, 164, 129, 0.28);
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  font-family: var(--font-book);
+  font-size: 0.82rem;
+}
+
+.tr-seal-badge.is-earned {
+  border-style: solid;
+  border-color: #C4A246;
+  background: linear-gradient(135deg, rgba(223, 201, 123, 0.36) 0%, rgba(199, 211, 155, 0.32) 100%);
+  color: var(--ink-primary);
+  box-shadow: 0 4px 12px rgba(196, 162, 70, 0.18);
+}
+
+.tr-seal-badge.is-earned .tr-seal-badge__icon {
+  background: linear-gradient(135deg, #DFC97B 0%, #B89234 100%);
+  color: #2E240B;
+}
+
+/* Tema Yol Haritası Bölümleri */
+.tr-roadmap-themes {
+  display: grid;
+  gap: 22px;
+}
+
+.tr-term-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 -4px;
+  font-family: var(--font-book);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--nature-moss);
+}
+
+.tr-term-divider::after {
+  content: '';
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(143, 166, 104, 0.6) 0%, transparent 100%);
+}
+
+.tr-roadmap-theme-card {
+  padding: 22px 22px 20px;
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(252, 249, 238, 0.96) 0%, rgba(244, 238, 219, 0.9) 100%);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+}
+
+.tr-roadmap-theme-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--nature-meadow) 0%, var(--nature-sage) 55%, var(--nature-sun) 100%);
+}
+
+.tr-roadmap-theme-card[data-term="2"]::before {
+  background: linear-gradient(90deg, var(--nature-sun) 0%, var(--nature-sage) 55%, var(--nature-olive) 100%);
+}
+
+.tr-roadmap-theme-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tr-roadmap-theme-head h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-book);
+  font-size: 1.28rem;
+  color: var(--ink-primary);
+}
+
+/* Kıvrılan SVG Patika Sahnesi */
+.tr-path-stage {
+  position: relative;
+  padding: 14px 4px 8px;
+}
+
+.tr-path-svg {
+  display: block;
+  width: 100%;
+  height: 92px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tr-path-rail {
+  fill: none;
+  stroke: rgba(181, 164, 129, 0.55);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 10 9;
+}
+
+.tr-path-progress {
+  fill: none;
+  stroke: var(--nature-sage);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.tr-path-nodes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: -78px;
+  position: relative;
+  z-index: 2;
+}
+
+.tr-week-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 7px;
+  padding: 10px 8px 12px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Dalgalı (zig-zag) patika hizalaması */
+.tr-week-node:nth-child(even) {
+  transform: translateY(16px);
+}
+
+.tr-week-node:hover {
+  background: rgba(199, 211, 155, 0.25);
+  border-color: rgba(143, 166, 104, 0.5);
+}
+
+.tr-week-node:nth-child(even):hover {
+  transform: translateY(13px);
+}
+
+.tr-week-node:nth-child(odd):hover {
+  transform: translateY(-3px);
+}
+
+.tr-week-orb {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-book);
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: 2.5px solid rgba(181, 164, 129, 0.72);
+  background: #F4EEDB;
+  color: var(--ink-muted);
+  box-shadow: 0 4px 12px rgba(74, 62, 41, 0.12);
+  position: relative;
+  transition: all 0.22s ease;
+}
+
+.tr-week-node.is-locked .tr-week-orb {
+  opacity: 0.72;
+  background: rgba(234, 224, 196, 0.85);
+}
+
+.tr-week-node.is-active .tr-week-orb {
+  border-color: var(--nature-olive);
+  background: linear-gradient(135deg, var(--nature-sun) 0%, #C8A547 100%);
+  color: #2B2108;
+  box-shadow: 0 0 0 5px rgba(223, 201, 123, 0.45), 0 8px 18px rgba(111, 133, 76, 0.28);
+  animation: trPulseOrb 2.2s ease-in-out infinite;
+}
+
+.tr-week-node.is-done .tr-week-orb {
+  border-color: var(--nature-moss);
+  background: linear-gradient(135deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
+  color: #FCF9EE;
+}
+
+.tr-week-node.is-seal .tr-week-orb {
+  border-width: 3px;
+  border-style: double;
+  border-color: #B89234;
+}
+
+.tr-week-node.is-seal.is-done .tr-week-orb {
+  background: linear-gradient(135deg, #E5CC7A 0%, #B4892B 100%);
+  color: #2B2108;
+  border-color: #6B5114;
+}
+
+@keyframes trPulseOrb {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(223, 201, 123, 0.42), 0 8px 18px rgba(111, 133, 76, 0.25); }
+  50% { box-shadow: 0 0 0 9px rgba(223, 201, 123, 0.2), 0 10px 22px rgba(111, 133, 76, 0.32); }
+}
+
+.tr-week-node__num {
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: var(--nature-moss);
+  letter-spacing: 0.02em;
+}
+
+.tr-week-node.is-locked .tr-week-node__num {
+  color: var(--ink-muted);
+}
+
+.tr-week-node__title {
+  font-size: 0.79rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tr-week-node__status {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(234, 224, 196, 0.8);
+  color: var(--ink-muted);
+}
+
+.tr-week-node.is-active .tr-week-node__status {
+  background: rgba(223, 201, 123, 0.5);
+  color: #5E4712;
+}
+
+.tr-week-node.is-done .tr-week-node__status {
+  background: var(--nature-meadow-soft);
+  color: var(--nature-moss);
+}
+
+/* Haftalık Kilit Açma Test Sonucu */
+.tr-unlock-banner {
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: 15px;
+  border: 2px solid var(--nature-sage);
+  background: linear-gradient(135deg, rgba(199, 211, 155, 0.34) 0%, rgba(223, 201, 123, 0.26) 100%);
+  text-align: center;
+}
+
+.tr-unlock-banner--fail {
+  border-color: #B84A3E;
+  background: rgba(196, 86, 72, 0.12);
+}
+
+.tr-unlock-banner h4 {
+  margin: 6px 0 6px;
+  font-family: var(--font-book);
+  font-size: 1.28rem;
+}
+
+/* 36/36 Türkçe Baş Bilgesi Başarı Belgesi */
+.tr-certificate-frame {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 34px clamp(20px, 4vw, 46px);
+  border-radius: 20px;
+  background: radial-gradient(circle at top, #FFFDF4 0%, #F4EBD1 75%, #EAE0C4 100%);
+  border: 3px solid #B89234;
+  box-shadow:
+    0 20px 50px rgba(74, 62, 41, 0.2),
+    inset 0 0 0 7px rgba(249, 245, 231, 0.9),
+    inset 0 0 0 9px rgba(184, 146, 52, 0.55);
+  text-align: center;
+}
+
+.tr-certificate__crest {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #E8D284 0%, #B89234 100%);
+  color: #2B2108;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-book);
+  font-size: 1.9rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(184, 146, 52, 0.35);
+}
+
+.tr-certificate__title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+  color: #3A3428;
+}
+
+.tr-certificate__student {
+  margin: 14px 0 10px;
+  font-family: var(--font-book);
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+  font-weight: 700;
+  color: var(--nature-moss);
+  border-bottom: 2px dashed rgba(184, 146, 52, 0.6);
+  display: inline-block;
+  padding: 0 22px 6px;
+}
+
+.tr-certificate__seals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px 0 22px;
+}
+
+/* ==========================================================================
+   36 HAFTA YOL HARİTASI — KARANLIK ORMAN MODU TAM UYUMU
+   ========================================================================== */
+
+body.theme-dark-forest .tr-roadmap-dashboard,
+body.theme-dark-forest .tr-roadmap-theme-card {
+  background: rgba(19, 39, 30, 0.88);
+  border-color: rgba(183, 212, 122, 0.3);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .tr-term-bar-row__head,
+body.theme-dark-forest .tr-roadmap-theme-head h3,
+body.theme-dark-forest .tr-unlock-banner h4 {
+  color: #F4F2E1;
+}
+
+body.theme-dark-forest .tr-seals-panel__title,
+body.theme-dark-forest .tr-term-divider,
+body.theme-dark-forest .tr-week-node__num {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-term-bar-track {
+  background: rgba(8, 18, 14, 0.85);
+  border-color: rgba(183, 212, 122, 0.3);
+}
+
+body.theme-dark-forest .tr-seal-badge {
+  background: rgba(11, 24, 18, 0.78);
+  border-color: rgba(183, 212, 122, 0.25);
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .tr-seal-badge.is-earned {
+  background: rgba(233, 217, 126, 0.16);
+  border-color: var(--forest-glow);
+  color: #F4F2E1;
+}
+
+body.theme-dark-forest .tr-path-rail {
+  stroke: rgba(183, 212, 122, 0.28);
+}
+
+body.theme-dark-forest .tr-path-progress {
+  stroke: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-week-node:hover {
+  background: rgba(233, 217, 126, 0.1);
+  border-color: rgba(233, 217, 126, 0.45);
+}
+
+body.theme-dark-forest .tr-week-orb {
+  background: #10241B;
+  border-color: rgba(183, 212, 122, 0.35);
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .tr-week-node.is-active .tr-week-orb {
+  background: linear-gradient(135deg, #E9D97E 0%, #B89234 100%);
+  color: #141A0C;
+  border-color: #FFF4B8;
+}
+
+body.theme-dark-forest .tr-week-node.is-done .tr-week-orb {
+  background: linear-gradient(135deg, #6E8F4B 0%, #486332 100%);
+  color: #FAF9EE;
+  border-color: var(--forest-lime);
+}
+
+body.theme-dark-forest .tr-week-node__title {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .tr-week-node__status {
+  background: rgba(11, 24, 18, 0.82);
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .tr-week-node.is-active .tr-week-node__status {
+  background: rgba(233, 217, 126, 0.2);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-week-node.is-done .tr-week-node__status {
+  background: rgba(183, 212, 122, 0.18);
+  color: var(--forest-lime);
+}
+
+body.theme-dark-forest .tr-unlock-banner {
+  background: rgba(34, 66, 50, 0.72);
+  border-color: var(--forest-glow);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .tr-unlock-banner--fail {
+  background: rgba(184, 74, 62, 0.22);
+  border-color: #E5857A;
+}
+
+body.theme-dark-forest .tr-certificate-frame {
+  background: radial-gradient(circle at top, #183427 0%, #0E2219 75%, #091711 100%);
+  border-color: var(--forest-glow);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 7px rgba(14, 34, 25, 0.9),
+    inset 0 0 0 9px rgba(233, 217, 126, 0.45);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .tr-certificate__title {
+  color: #F4F2E1;
+}
+
+body.theme-dark-forest .tr-certificate__student {
+  color: var(--forest-glow);
+}
+
+@media (max-width: 960px) {
+  .tr-roadmap-dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .tr-path-svg {
+    display: none;
+  }
+
+  .tr-path-nodes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 0;
+  }
+
+  .tr-week-node:nth-child(even) {
+    transform: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .tr-seals-grid,
+  .tr-path-nodes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   TEK KOMPAKT ÜST ŞERİT & HAFTA İÇİ KISAYOL ŞERİDİ (SADELEŞTİRME)
+   ========================================================================== */
+
+.tr-compact-hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 13px 18px;
+  margin-bottom: 16px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(199, 211, 155, 0.28) 0%, rgba(223, 201, 123, 0.2) 100%);
+  border: 1px solid rgba(143, 166, 104, 0.42);
+}
+
+.tr-compact-hud__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tr-compact-hud__hello {
+  font-family: var(--font-book);
+  font-size: 0.96rem;
+  color: var(--ink-primary);
+}
+
+.tr-compact-hud__hello strong {
+  color: var(--nature-moss);
+}
+
+.tr-compact-hud__xp {
+  margin-left: auto;
+  font-family: var(--font-book);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--nature-moss);
+}
+
+.tr-compact-hud__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.tr-compact-hud__seals {
+  padding-left: 16px;
+  border-left: 1.5px dashed rgba(143, 166, 104, 0.45);
+}
+
+.tr-compact-seals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  margin-bottom: 7px;
+}
+
+.tr-compact-seals-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tr-mini-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(181, 164, 129, 0.65);
+  background: rgba(252, 249, 238, 0.72);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: default;
+}
+
+.tr-mini-seal__dot {
+  font-family: var(--font-book);
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.tr-mini-seal.is-earned {
+  border-style: solid;
+  border-color: #C4A246;
+  background: linear-gradient(135deg, rgba(223, 201, 123, 0.45) 0%, rgba(199, 211, 155, 0.35) 100%);
+  color: #4D3B0E;
+  box-shadow: 0 3px 8px rgba(196, 162, 70, 0.22);
+}
+
+.tr-roadmap-toolbar {
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+/* Hafta İçi Renkli Kısayol Kutusu */
+.tr-week-shortcuts {
+  margin: 18px 0;
+  padding: 15px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(199, 211, 155, 0.24) 0%, rgba(223, 201, 123, 0.22) 100%);
+  border: 1.5px solid rgba(143, 166, 104, 0.45);
+}
+
+.tr-week-shortcuts__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tr-week-shortcuts__title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--nature-moss);
+}
+
+.tr-shortcut-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(111, 133, 76, 0.55);
+  background: rgba(252, 249, 238, 0.95);
+  color: var(--nature-moss);
+  font-family: var(--font-ui);
+  font-size: 0.87rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.tr-shortcut-btn:hover {
+  transform: translateY(-1px);
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-olive);
+}
+
+/* Karanlık Orman Modu — Kompakt HUD & Kısayollar */
+body.theme-dark-forest .tr-compact-hud {
+  background: linear-gradient(135deg, rgba(24, 51, 38, 0.78) 0%, rgba(15, 34, 25, 0.74) 100%);
+  border-color: rgba(183, 212, 122, 0.3);
+}
+
+body.theme-dark-forest .tr-compact-hud__hello {
+  color: #F4F2E1;
+}
+
+body.theme-dark-forest .tr-compact-hud__hello strong,
+body.theme-dark-forest .tr-compact-hud__xp,
+body.theme-dark-forest .tr-week-shortcuts__title {
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-compact-hud__meta,
+body.theme-dark-forest .tr-compact-seals-head {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .tr-compact-hud__seals {
+  border-left-color: rgba(183, 212, 122, 0.28);
+}
+
+body.theme-dark-forest .tr-mini-seal {
+  background: rgba(11, 24, 18, 0.82);
+  border-color: rgba(183, 212, 122, 0.26);
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .tr-mini-seal.is-earned {
+  background: rgba(233, 217, 126, 0.2);
+  border-color: var(--forest-glow);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-week-shortcuts {
+  background: rgba(24, 51, 38, 0.65);
+  border-color: rgba(233, 217, 126, 0.35);
+}
+
+body.theme-dark-forest .tr-shortcut-btn {
+  background: rgba(16, 35, 27, 0.92);
+  border-color: rgba(183, 212, 122, 0.42);
+  color: var(--forest-glow);
+}
+
+body.theme-dark-forest .tr-shortcut-btn:hover {
+  background: rgba(31, 64, 48, 0.95);
+  border-color: var(--forest-glow);
+}
+
+@media (max-width: 900px) {
+  .tr-compact-hud {
+    grid-template-columns: 1fr;
+  }
+
+  .tr-compact-hud__seals {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: none;
+    border-top: 1.5px dashed rgba(143, 166, 104, 0.4);
+  }
+}
