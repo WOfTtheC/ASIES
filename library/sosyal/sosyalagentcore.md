@@ -34,7 +34,8 @@ Bu alt site, 6. Sınıf Sosyal Bilgiler 1. Kitap'taki **3 öğrenme alanını** 
 - `sosyal.css` — `../../web_sitesi/css/theme.css` üzerine kurulu Sosyal Bilgiler bileşen stilleri
 - `sosyal-data.js` — 3 öğrenme alanının detaylı konu içerikleri, Kırmızı Alan hap bilgi özetleri, tarih şeridi, Yeşil Test soruları ve sözlük verileri
 - `sosyal-quiz-data.js` — 10 konunun her biri için 20'şer soruluk konu bazlı test bankası (toplam 200 soru)
-- `sosyal.js` — Etkileşim mantığı (ünite/konu seçimi, ilerleme kaydı, tek tıkla notlara aktarım, tarih şeridi, quiz, flashcard & sözlük)
+- `sosyal-weeks-data.js` — 36 haftalık (1. ve 2. dönem) Sosyal Bilgiler yıllık çalışma planı verisi
+- `sosyal.js` — Etkileşim mantığı (36 haftalık plan, görünür ışık dalga boylarına göre alttan yukarı dolan piramit ilerleme barı, ünite/konu seçimi, Kırmızı Alan, Yeşil Test, açılır-kapanır Konu Testleri, tarih şeridi, etkinlikler, sözlük)
 - `sosyalagentcore.md` — Bu dosya
 
 ---

@@ -58,16 +58,18 @@
 
 ## 5. Sosyal Bilgiler Dersi Sorumlusu (`ders/sosyal`)
 - **Üye:** Berat Şen (`@BAYBOZ91`)
-- **Son Güncelleme:** 2026-12-20
-- **Durum:** İlk Sürüm Tamamlandı
+- **Son Güncelleme:** 2026-12-22
+- **Durum:** 36 Haftalık Plan, Işık Spektrumu Piramit Barı ve Karanlık Orman Entegrasyonu Tamamlandı
 - **Yapılanlar:**
   - `readme/ekip.md` tablosuna Berat Şen (`@BAYBOZ91`) kaydı işlendi.
   - `library/sosyal/sosyalagentcore.md` ders mimarisi ve müfredat haritası oluşturuldu.
-  - MEB 6. Sınıf Sosyal Bilgiler 1. Kitap müfredatının 3 öğrenme alanını (10 alt konu) kapsayan etkileşimli ders sitesi (`library/sosyal/index.html`, `sosyal.css`, `sosyal-data.js`, `sosyal.js`) ortak `theme.css`, `paper-canvas.js` ve `AsiesDB` standartlarına tam uyumlu şekilde geliştirildi (konu anlatımları, ilerleme takibi, tek tıkla notlara ekleme, tarih şeridi, 16 soruluk quiz, 24 kavram kartı ve aranabilir sözlük).
+  - MEB 6. Sınıf Sosyal Bilgiler 1. Kitap müfredatının 3 öğrenme alanını (10 alt konu) kapsayan etkileşimli ders sitesi (`library/sosyal/index.html`, `sosyal.css`, `sosyal-data.js`, `sosyal.js`) ortak `theme.css`, `paper-canvas.js` ve `AsiesDB` standartlarına tam uyumlu şekilde geliştirildi (konu anlatımları, ilerleme takibi, tek tıkla notlara ekleme, tarih şeridi, 24 kavram kartı ve aranabilir sözlük).
   - `AsiesDB.notes` (`'sosyal'`) ile tam entegre `library/sosyal/sosyalnotes.html` not defteri oluşturuldu.
   - Etkileşimli **Türkiye Mutlak Konum & Koordinat Hesaplayıcı** (SVG ızgara, mesafe ve yerel saat farkı), **3 ünitelik Kavram Eşleştirme Oyunu**, her ünite için 15'er anahtar kelimeden oluşan Hata Analiz Tablolu **Yeşil Test** ve konu anlatımından ayrı, yalnızca en kritik hap bilgilerden oluşan **Kırmızı Alan** hızlı özet bölümü eklendi.
   - Tüm 10 konunun anlatımları ders kitabına uygun biçimde detaylandırıldı; **Konu Testleri** açılır-kapanır (ünite → konular → 20 soruluk test, tersi tıklamayla geri kapanan) düzene geçirildi ve 200 soruluk test bankası (`library/sosyal/sosyal-quiz-data.js`) eklendi.
-- **Sıradaki Adım:** Sayfaları tarayıcıda son kez test etmek ve `ders/sosyal` dalından Pull Request açmak.
+  - Ana sitedeki **Karanlık Orman modu** (`theme-mode.js`, `forest-canvas.js`) ve **ses motoru** (`book-audio.js`) tüm Sosyal Bilgiler sayfalarına (`index.html`, `sosyalnotes.html`) entegre edildi.
+  - **Yıllık Plan (36 Hafta)** ve **Işık Spektrumu Piramit Barı** güncellendi: `[hidden] { display: none !important; }` ile haftaya girildiğinde 36 hafta ve çevre ögeleri tamamen gizlenir; haftalık test sonlarına 4 kartlı istatistik + soru inceleme ekranı eklendi; **Kırmızı Alan**, **Kavram Eşleştirme Oyunu** ve **20'şer soruluk Yeşil Test** (4 kısım × 20 soru = 80 soru + tıklanabilir Eksik Haftalar Analiz Tablosu) **4 kısma (9'ar hafta)** bölündü; Koordinat Hesaplayıcı'ya Dünya başkentleri, Etkinlikler & Oyunlar bölümüne Natural Earth 110m gerçek sınır poligonlarıyla **175 ülkenin gerçek konumunu ve Türkçe adını** gösteren, yakınlaştırılabilir ve sol tıkla sürüklenerek gezilebilen **Gerçekçi Dünya Haritası** (`sosyal-world-map-data.js`) eklendi; Sözlük/Kavram Kartları **36 kelimeye** çıkarıldı; piramit 36/36 sıralı tamamlandığında **parlayan beyaz ışık** efektine geçer; **Karanlık Orman modu** için tüm yazı, hafta kartı, tablo ve SVG kontrastları okunabilir hale getirildi (aydınlık mod eski görünümünü korur).
+- **Sıradaki Adım:** Güncellemeleri tarayıcıda test edip `ders/sosyal` dalından yeni Pull Request açmak.
 
 ---
 
