@@ -1,21 +1,21 @@
 /* ==========================================================================
-   ASIES — 6. Sınıf Matematik 36 Haftalık Oyunlaştırılmış Platform Stilleri
+   ASIES — 6. Sınıf Matematik Temiz, Sade & Oyunlaştırılmış Arayüz Stilleri
    Ortak web_sitesi/css/theme.css üzerine kuruludur (Aydınlık + Karanlık Orman).
    ========================================================================== */
 
-/* Üst Oyunlaştırma HUD Şeridi */
+/* 1. Kompakt Oyunlaştırma HUD Şeridi */
 .math-hud {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .hud-card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 13px 16px;
+  gap: 10px;
+  padding: 11px 14px;
   border-radius: 14px;
   background: var(--paper-card);
   border: 1px solid var(--paper-border);
@@ -23,24 +23,21 @@
 }
 
 .hud-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   display: grid;
   place-items: center;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   background: var(--nature-meadow-soft);
   flex-shrink: 0;
 }
 
-.hud-body {
-  min-width: 0;
-  flex: 1;
-}
+.hud-body { min-width: 0; flex: 1; }
 
 .hud-label {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--ink-muted);
   text-transform: uppercase;
@@ -50,19 +47,19 @@
 .hud-value {
   display: block;
   font-family: var(--font-book);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--ink-primary);
 }
 
 .hud-sub {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--ink-secondary);
 }
 
 .hud-bar {
-  margin-top: 5px;
+  margin-top: 4px;
   height: 7px;
   border-radius: var(--radius-pill);
   background: rgba(143, 166, 104, 0.22);
@@ -77,242 +74,137 @@
   transition: width 0.35s ease;
 }
 
-/* Sekmeler */
+/* 2. 36 Haftalık Yatay İlerleme Şeridi (Ribbon) */
+.ribbon-card {
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+}
+
+.ribbon-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ribbon-title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1rem;
+  color: var(--ink-primary);
+}
+
+.ribbon-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 2px 10px;
+  scrollbar-width: thin;
+}
+
+.ribbon-dot {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid var(--paper-border);
+  background: rgba(244, 238, 219, 0.7);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ribbon-dot:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--nature-olive);
+}
+
+.ribbon-dot.is-done {
+  background: var(--nature-olive);
+  border-color: var(--nature-olive);
+  color: #FCF9EE;
+}
+
+.ribbon-dot.is-selected {
+  box-shadow: 0 0 0 3px rgba(223, 201, 123, 0.75);
+  border-color: #B9922F;
+  transform: translateY(-2px);
+}
+
+.ribbon-dot.is-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 3. Sade Sekmeler */
 .math-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 22px;
-  padding-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
   border-bottom: 1.5px dashed rgba(143, 166, 104, 0.45);
 }
 
 .math-tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
+  gap: 7px;
+  padding: 9px 16px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(143, 166, 104, 0.45);
-  background: rgba(249, 245, 231, 0.88);
+  background: rgba(249, 245, 231, 0.9);
   color: var(--ink-primary);
   font-family: var(--font-ui);
-  font-size: 0.93rem;
+  font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.15s ease, background-color 0.18s ease;
 }
 
-.math-tab-btn:hover,
-.math-tab-btn:focus-visible {
-  background: var(--nature-meadow-soft);
-  border-color: var(--nature-olive);
-  transform: translateY(-1px);
-  outline: none;
-}
+.math-tab-btn:hover { background: var(--nature-meadow-soft); transform: translateY(-1px); }
 
 .math-tab-btn.is-active {
   background: linear-gradient(135deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
   color: #FCF9EE;
   border-color: transparent;
-  box-shadow: 0 6px 16px rgba(111, 133, 76, 0.24);
+  box-shadow: 0 5px 14px rgba(111, 133, 76, 0.24);
 }
 
 .tab-count-pill {
-  padding: 1px 8px;
+  padding: 1px 7px;
   border-radius: var(--radius-pill);
-  background: rgba(180, 83, 62, 0.18);
+  background: rgba(180, 83, 62, 0.2);
   color: #9F3E2A;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 800;
 }
 
 .math-tab-btn.is-active .tab-count-pill {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.26);
   color: #FFFFFF;
 }
 
-.math-panel {
-  display: none;
-}
-
-.math-panel.is-active {
-  display: block;
-  animation: mathFadeIn 0.24s ease;
-}
+.math-panel { display: none; }
+.math-panel.is-active { display: block; animation: mathFadeIn 0.22s ease; }
 
 @keyframes mathFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* 36 Haftalık Yol Haritası & Çalışma Alanı */
-.path-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.path-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--ink-secondary);
-  cursor: pointer;
-}
-
-.path-layout {
-  display: grid;
-  grid-template-columns: 350px minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-}
-
-.path-rail {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-height: 78vh;
-  overflow-y: auto;
-  padding-right: 6px;
-}
-
-.theme-path-card {
-  border-radius: 16px;
-  background: var(--paper-card);
-  border: 1px solid var(--paper-border);
-  box-shadow: var(--shadow-card);
-  padding: 14px 16px;
-}
-
-.theme-path-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.theme-chip {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: #FCF9EE;
-}
-
-.theme-path-title {
-  margin: 4px 0 0;
-  font-family: var(--font-book);
-  font-size: 0.98rem;
-  color: var(--ink-primary);
-}
-
-.nodes-map {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  position: relative;
-  padding-left: 16px;
-}
-
-.nodes-map::before {
-  content: '';
-  position: absolute;
-  left: 29px;
-  top: 16px;
-  bottom: 16px;
-  width: 3px;
-  background: rgba(143, 166, 104, 0.35);
-  border-radius: 2px;
-}
-
-.week-node {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  text-align: left;
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 1px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  color: var(--ink-primary);
-  font-family: var(--font-ui);
-  transition: transform 0.15s ease, background-color 0.16s ease, border-color 0.16s ease;
-}
-
-.week-node:hover:not(:disabled) {
-  background: rgba(199, 211, 155, 0.25);
-  transform: translateX(2px);
-}
-
-.week-node.is-selected {
-  background: rgba(143, 166, 104, 0.22);
-  border-color: var(--nature-olive);
-}
-
-.week-node.is-locked {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.week-node__dot {
-  position: relative;
-  z-index: 1;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 0.82rem;
-  font-weight: 800;
-  flex-shrink: 0;
-  border: 2px solid var(--nature-sage);
-  background: var(--paper-card);
-  color: var(--ink-primary);
-}
-
-.week-node.is-done .week-node__dot {
-  background: var(--nature-olive);
-  border-color: var(--nature-olive);
-  color: #FCF9EE;
-}
-
-.week-node.is-current .week-node__dot {
-  background: var(--nature-sun);
-  border-color: #B9922F;
-  color: #3A3428;
-  box-shadow: 0 0 0 4px rgba(223, 201, 123, 0.4);
-}
-
-.week-node__text {
-  min-width: 0;
-  flex: 1;
-}
-
-.week-node__title {
-  display: block;
-  font-size: 0.86rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.week-node__meta {
-  display: block;
-  font-size: 0.74rem;
-  color: var(--ink-muted);
-}
-
-/* Sağ Mikro-Ders & Mini Quiz Kartı */
+/* 4. Rahat Tek-Akışlı Ders & İnteraktif Alan */
 .lesson-stage {
   border-radius: 18px;
   background: var(--paper-card);
@@ -326,7 +218,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 10px;
 }
 
@@ -342,10 +234,9 @@
 }
 
 .lesson-title {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-family: var(--font-book);
   font-size: clamp(1.3rem, 2.3vw, 1.7rem);
-  color: var(--ink-primary);
 }
 
 .lesson-summary {
@@ -354,29 +245,18 @@
   font-size: 0.95rem;
 }
 
-.lesson-visual-box {
-  margin: 14px 0 18px;
-  padding: 14px;
-  border-radius: 14px;
-  background: rgba(244, 238, 219, 0.75);
-  border: 1px dashed rgba(143, 166, 104, 0.55);
-  display: grid;
-  place-items: center;
-}
-
 .micro-bullets {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   padding-left: 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   font-size: 0.96rem;
-  color: var(--ink-primary);
 }
 
 .math-formula-box {
   margin: 14px 0;
-  padding: 14px 16px;
+  padding: 13px 16px;
   border-radius: 12px;
   background: linear-gradient(135deg, rgba(199, 211, 155, 0.3) 0%, rgba(223, 201, 123, 0.22) 100%);
   border-left: 4px solid var(--nature-olive);
@@ -392,12 +272,6 @@
   border: 1px solid var(--paper-crease);
 }
 
-.math-example-card h3 {
-  margin: 0 0 8px;
-  font-family: var(--font-book);
-  font-size: 1rem;
-}
-
 .math-tip-box {
   margin: 14px 0 18px;
   padding: 12px 15px;
@@ -407,9 +281,114 @@
   font-size: 0.92rem;
 }
 
-/* Mini Quiz & Çoklu Soru Tipleri */
+/* 5. İnteraktif Görsel Görev (Pasta Kesme, Terazi, Tahta vb.) */
+.ia-card {
+  margin: 20px 0;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(199, 211, 155, 0.2) 0%, rgba(249, 245, 231, 0.95) 100%);
+  border: 1.5px solid var(--nature-sage);
+}
+
+.ia-prompt {
+  margin: 4px 0 14px;
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.ia-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.pie-slice {
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.pie-slice:hover { opacity: 0.85; }
+
+.ia-big-stat {
+  font-family: var(--font-book);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.ia-grid-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ia-tile {
+  min-width: 54px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--paper-border);
+  background: var(--paper-card);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.15s ease;
+}
+
+.ia-tile:hover { transform: translateY(-2px); border-color: var(--nature-olive); }
+
+.ia-tile.is-selected {
+  background: var(--nature-olive);
+  border-color: var(--nature-moss);
+  color: #FCF9EE;
+}
+
+.ia-jar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(244, 238, 219, 0.85);
+  border: 2px solid var(--paper-border);
+  max-width: 300px;
+}
+
+.jar-bead {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.2);
+}
+
+.jar-bead--blue { background: #4F86B5; }
+.jar-bead--red { background: #C96452; }
+
+.ia-blocks-row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  min-height: 150px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(244, 238, 219, 0.7);
+}
+
+.ia-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ia-stack { display: flex; flex-direction: column-reverse; gap: 3px; }
+.ia-cube { width: 32px; height: 14px; border-radius: 4px; background: var(--nature-sage); border: 1px solid var(--nature-moss); }
+.ia-col-btns { display: flex; align-items: center; gap: 6px; }
+
+.ia-feedback { margin-top: 10px; font-weight: 700; font-size: 0.92rem; }
+.ia-feedback.is-ok { color: var(--nature-moss); }
+.ia-feedback.is-bad { color: #A64331; }
+
+/* 6. Mini Quiz & Testler */
 .mini-quiz-section {
-  margin-top: 22px;
+  margin-top: 20px;
   padding-top: 18px;
   border-top: 1.5px dashed rgba(143, 166, 104, 0.45);
 }
@@ -421,25 +400,6 @@
   border: 1px solid var(--paper-border);
 }
 
-.quiz-type-badge {
-  display: inline-block;
-  font-size: 0.74rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  background: rgba(111, 133, 76, 0.16);
-  color: var(--nature-moss);
-  margin-bottom: 8px;
-}
-
-.quiz-prompt {
-  margin: 0 0 14px;
-  font-family: var(--font-book);
-  font-size: 1.08rem;
-  color: var(--ink-primary);
-}
-
 .quiz-options-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -448,39 +408,20 @@
 
 .quiz-opt-btn {
   text-align: left;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 11px;
   border: 1px solid var(--paper-border);
   background: var(--paper-card);
   color: var(--ink-primary);
   font-family: var(--font-ui);
-  font-size: 0.94rem;
+  font-size: 0.93rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
-.quiz-opt-btn:hover:not(:disabled) {
-  border-color: var(--nature-olive);
-  background: var(--nature-meadow-soft);
-  transform: translateY(-1px);
-}
-
-.quiz-opt-btn.is-correct {
-  background: rgba(143, 166, 104, 0.34);
-  border-color: var(--nature-moss);
-}
-
-.quiz-opt-btn.is-wrong {
-  background: rgba(196, 102, 82, 0.22);
-  border-color: #B4533E;
-}
-
-.match-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+.quiz-opt-btn:hover:not(:disabled) { border-color: var(--nature-olive); background: var(--nature-meadow-soft); }
+.quiz-opt-btn.is-correct { background: rgba(143, 166, 104, 0.34); border-color: var(--nature-moss); }
+.quiz-opt-btn.is-wrong { background: rgba(196, 102, 82, 0.22); border-color: #B4533E; }
 
 .match-row {
   display: grid;
@@ -488,6 +429,7 @@
   gap: 10px;
   align-items: center;
   padding: 8px 10px;
+  margin-bottom: 8px;
   border-radius: 10px;
   background: var(--paper-card);
   border: 1px solid var(--paper-border);
@@ -495,97 +437,101 @@
 
 .hint-box {
   margin-top: 10px;
-  padding: 10px 13px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: rgba(223, 201, 123, 0.26);
   border-left: 3px solid #C49A45;
   font-size: 0.88rem;
 }
 
-.quiz-feedback-box {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 11px;
-  font-size: 0.92rem;
-}
+.quiz-feedback-box { margin-top: 12px; padding: 12px 14px; border-radius: 11px; font-size: 0.92rem; }
+.quiz-feedback-box.is-ok { background: rgba(143, 166, 104, 0.26); border-left: 4px solid var(--nature-moss); }
+.quiz-feedback-box.is-bad { background: rgba(196, 102, 82, 0.18); border-left: 4px solid #B4533E; }
 
-.quiz-feedback-box.is-ok {
-  background: rgba(143, 166, 104, 0.26);
-  border-left: 4px solid var(--nature-moss);
-}
-
-.quiz-feedback-box.is-bad {
-  background: rgba(196, 102, 82, 0.18);
-  border-left: 4px solid #B4533E;
-}
-
-/* Akıllı Hata Kutusu & Aralıklı Tekrar */
-.mistakes-grid {
+/* 7. Bilgi Kartları (3B Flip) */
+.cards-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.mistake-card {
+.flip-card { perspective: 900px; min-height: 165px; cursor: pointer; }
+.flip-card__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 165px;
+  transition: transform 0.45s ease;
+  transform-style: preserve-3d;
+}
+.flip-card.is-flipped .flip-card__inner { transform: rotateY(180deg); }
+.flip-card__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
   border-radius: 14px;
-  background: var(--paper-card);
-  border: 1px solid var(--paper-border);
-  box-shadow: var(--shadow-card);
-  padding: 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+  background: var(--paper-card);
+}
+.flip-card__back {
+  transform: rotateY(180deg);
+  background: linear-gradient(155deg, rgba(199, 211, 155, 0.45) 0%, rgba(249, 245, 231, 0.95) 100%);
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
-.leitner-pill {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  font-size: 0.75rem;
-  font-weight: 800;
-  background: rgba(223, 201, 123, 0.35);
-  color: #6B5314;
-}
-
-/* Matematik Laboratuvarı */
-.math-lab-grid {
+/* 8. Analiz, Ödül Mağazası, Rozetler & Lig */
+.two-col-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
-.math-lab-card {
+.panel-card {
   border-radius: 16px;
   background: var(--paper-card);
   border: 1px solid var(--paper-border);
   box-shadow: var(--shadow-card);
   padding: 20px;
+}
+
+.panel-card h2 { margin: 0 0 10px; font-family: var(--font-book); font-size: 1.18rem; }
+
+.shop-grid, .badges-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.shop-item, .badge-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(244, 238, 219, 0.65);
+  border: 1px solid var(--paper-border);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
 }
 
-.math-lab-card h2 {
-  margin: 0;
-  font-family: var(--font-book);
-  font-size: 1.15rem;
-}
+.badge-card { flex-direction: row; align-items: center; gap: 10px; opacity: 0.5; }
+.badge-card.is-unlocked { opacity: 1; background: linear-gradient(135deg, rgba(199, 211, 155, 0.35), rgba(223, 201, 123, 0.28)); border-color: var(--nature-olive); }
 
-.math-lab-card p {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--ink-secondary);
-}
+.league-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.league-table th, .league-table td { padding: 8px; border-bottom: 1px solid rgba(143, 166, 104, 0.28); text-align: left; }
+.league-row--me { background: rgba(223, 201, 123, 0.32); font-weight: 800; }
 
-.math-input-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
+.report-row { margin-bottom: 10px; }
+.report-row__top { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
 
-.math-num-input,
-.math-select {
+.math-input-row, .math-action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.math-num-input, .math-select {
   padding: 8px 10px;
   border-radius: 10px;
   border: 1px solid var(--paper-border);
@@ -596,258 +542,24 @@
   font-weight: 700;
 }
 
-.math-num-input--sm {
-  width: 70px;
-  text-align: center;
-}
-
-.math-lab-output {
-  padding: 13px 15px;
-  border-radius: 12px;
-  background: rgba(199, 211, 155, 0.22);
-  border: 1px solid rgba(143, 166, 104, 0.4);
-  font-size: 0.9rem;
-}
-
-.math-div-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.math-div-badge {
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.math-div-badge--yes {
-  background: rgba(143, 166, 104, 0.3);
-  color: var(--nature-moss);
-}
-
-.math-div-badge--no {
-  background: rgba(140, 130, 109, 0.16);
-  color: var(--ink-muted);
-}
-
-/* Olasılık Spektrumu Çubuğu */
-.prob-spectrum {
-  position: relative;
-  height: 16px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, #C97461 0%, #DFC97B 50%, #6F854C 100%);
-  margin: 10px 0 4px;
-}
-
-.prob-marker {
-  position: absolute;
-  top: -4px;
-  width: 10px;
-  height: 24px;
-  border-radius: 4px;
-  background: #3A3428;
-  transform: translateX(-50%);
-  transition: left 0.3s ease;
-}
-
-.stem-leaf-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 8px;
-  font-family: monospace;
-  font-size: 0.95rem;
-}
-
-.stem-leaf-table th,
-.stem-leaf-table td {
-  padding: 5px 10px;
-  border-bottom: 1px solid rgba(143, 166, 104, 0.35);
-  text-align: left;
-}
-
-.stem-leaf-table td:first-child {
-  border-right: 2px solid var(--nature-olive);
-  font-weight: 800;
-  width: 70px;
-}
-
-/* Başarım, Rozetler, Lig & Analiz Raporu */
-.gamify-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 18px;
-}
-
-.badges-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.badge-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
-  background: rgba(244, 238, 219, 0.65);
-  border: 1px solid var(--paper-border);
-  opacity: 0.5;
-}
-
-.badge-card.is-unlocked {
-  opacity: 1;
-  background: linear-gradient(135deg, rgba(199, 211, 155, 0.35) 0%, rgba(223, 201, 123, 0.28) 100%);
-  border-color: var(--nature-olive);
-}
-
-.badge-card__icon {
-  font-size: 1.6rem;
-}
-
-.league-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-
-.league-table th,
-.league-table td {
-  padding: 9px 10px;
-  border-bottom: 1px solid rgba(143, 166, 104, 0.28);
-  text-align: left;
-}
-
-.league-row--me {
-  background: rgba(223, 201, 123, 0.32);
-  font-weight: 800;
-}
-
-.report-row {
-  margin-bottom: 10px;
-}
-
-.report-row__top {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.86rem;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
-.math-action-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* Not Defteri Stilleri (mathnotes.html) */
-.notes-layout {
-  display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-}
-
-.notes-panel-card {
-  border-radius: 16px;
-  background: var(--paper-card);
-  border: 1px solid var(--paper-border);
-  box-shadow: var(--shadow-card);
-  padding: 22px;
-}
-
-.notes-panel-card h2 {
-  margin: 0 0 14px;
-  font-family: var(--font-book);
-  font-size: 1.22rem;
-}
-
-.notes-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.notes-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--ink-secondary);
-}
-
-.notes-form input,
-.notes-form select,
-.notes-form textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--paper-border);
-  background: #FFFDF7;
-  color: var(--ink-primary);
-  font-family: var(--font-ui);
-  font-size: 0.94rem;
-}
-
-.notes-form textarea {
-  min-height: 120px;
-  resize: vertical;
-}
-
-.notes-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.note-item {
-  border-radius: 14px;
-  padding: 16px 18px;
-  background: rgba(244, 238, 219, 0.65);
-  border: 1px solid var(--paper-border);
-}
-
-.note-item__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.note-item__title {
-  margin: 0;
-  font-family: var(--font-book);
-  font-size: 1.06rem;
-}
-
-.note-item__content {
-  margin: 0 0 10px;
-  white-space: pre-wrap;
-  font-size: 0.94rem;
-}
-
-.note-item__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-}
+/* Not Defteri Stilleri (mathnotes.html uyumlu) */
+.notes-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 22px; align-items: start; }
+.notes-panel-card { border-radius: 16px; background: var(--paper-card); border: 1px solid var(--paper-border); box-shadow: var(--shadow-card); padding: 22px; }
+.notes-form { display: flex; flex-direction: column; gap: 12px; }
+.notes-form label { display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; font-weight: 700; color: var(--ink-secondary); }
+.notes-form input, .notes-form select, .notes-form textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--paper-border); background: #FFFDF7; color: var(--ink-primary); font-family: var(--font-ui); font-size: 0.94rem; }
+.notes-form textarea { min-height: 120px; resize: vertical; }
+.notes-list { display: flex; flex-direction: column; gap: 14px; }
+.note-item { border-radius: 14px; padding: 16px 18px; background: rgba(244, 238, 219, 0.65); border: 1px solid var(--paper-border); }
+.note-item__header, .note-item__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.note-item__title { margin: 0; font-family: var(--font-book); font-size: 1.06rem; }
+.note-item__content { margin: 8px 0 10px; white-space: pre-wrap; font-size: 0.94rem; }
 
 .math-toast {
   position: fixed;
   right: 22px;
   bottom: 22px;
-  z-index: 50;
+  z-index: 60;
   padding: 12px 18px;
   border-radius: 12px;
   background: var(--nature-moss);
@@ -860,68 +572,58 @@
   pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s ease;
 }
+.math-toast.is-visible { opacity: 1; transform: translateY(0); }
 
-.math-toast.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ==========================================================================
-   Karanlık Orman Modu (.theme-dark-forest)
-   ========================================================================== */
+/* Karanlık Orman Modu (.theme-dark-forest) */
 body.theme-dark-forest .hud-card,
-body.theme-dark-forest .theme-path-card,
+body.theme-dark-forest .ribbon-card,
 body.theme-dark-forest .lesson-stage,
-body.theme-dark-forest .mistake-card,
-body.theme-dark-forest .math-lab-card,
+body.theme-dark-forest .panel-card,
+body.theme-dark-forest .flip-card__face,
 body.theme-dark-forest .notes-panel-card {
   background: rgba(16, 35, 27, 0.88);
   border-color: rgba(183, 212, 122, 0.3);
   color: var(--forest-ink);
 }
 
-body.theme-dark-forest .math-tab-btn {
+body.theme-dark-forest .math-tab-btn,
+body.theme-dark-forest .ribbon-dot,
+body.theme-dark-forest .ia-tile,
+body.theme-dark-forest .quiz-opt-btn {
   background: rgba(18, 38, 29, 0.88);
   border-color: rgba(183, 212, 122, 0.32);
   color: var(--forest-ink);
 }
 
+body.theme-dark-forest .ribbon-dot.is-done,
+body.theme-dark-forest .ia-tile.is-selected,
 body.theme-dark-forest .math-tab-btn.is-active {
   background: linear-gradient(135deg, #6E8F4B 0%, #486332 100%);
   color: #FAF9EE;
   border-color: rgba(233, 217, 126, 0.5);
 }
 
-body.theme-dark-forest .hud-value,
-body.theme-dark-forest .theme-path-title,
-body.theme-dark-forest .week-node,
-body.theme-dark-forest .lesson-title,
-body.theme-dark-forest .micro-bullets,
-body.theme-dark-forest .quiz-prompt,
-body.theme-dark-forest .math-lab-card h2,
-body.theme-dark-forest .note-item__title,
-body.theme-dark-forest .note-item__content {
-  color: #F4F2E1;
-}
-
-body.theme-dark-forest .hud-sub,
-body.theme-dark-forest .lesson-summary,
-body.theme-dark-forest .math-lab-card p,
-body.theme-dark-forest .path-switch,
-body.theme-dark-forest .notes-form label {
-  color: var(--forest-muted);
-}
-
-body.theme-dark-forest .lesson-visual-box,
+body.theme-dark-forest .ia-card,
 body.theme-dark-forest .math-example-card,
 body.theme-dark-forest .mini-quiz-card,
-body.theme-dark-forest .quiz-opt-btn,
 body.theme-dark-forest .match-row,
+body.theme-dark-forest .shop-item,
 body.theme-dark-forest .badge-card,
-body.theme-dark-forest .note-item {
+body.theme-dark-forest .note-item,
+body.theme-dark-forest .ia-jar,
+body.theme-dark-forest .ia-blocks-row {
   background: rgba(10, 23, 18, 0.8);
   border-color: rgba(183, 212, 122, 0.28);
   color: var(--forest-ink);
+}
+
+body.theme-dark-forest .hud-value,
+body.theme-dark-forest .ribbon-title,
+body.theme-dark-forest .lesson-title,
+body.theme-dark-forest .panel-card h2,
+body.theme-dark-forest .ia-big-stat,
+body.theme-dark-forest .note-item__title {
+  color: #F4F2E1;
 }
 
 body.theme-dark-forest .math-num-input,
@@ -934,51 +636,14 @@ body.theme-dark-forest .notes-form textarea {
   color: #F4F5EA;
 }
 
-body.theme-dark-forest .math-unit-badge,
-body.theme-dark-forest .quiz-type-badge {
-  background: rgba(233, 217, 126, 0.16);
-  color: var(--forest-glow);
-}
+body.theme-dark-forest .math-unit-badge { background: rgba(233, 217, 126, 0.16); color: var(--forest-glow); }
+body.theme-dark-forest .flip-card__back { background: linear-gradient(155deg, rgba(35, 68, 49, 0.95), rgba(16, 35, 27, 0.95)); color: #F4F2E1; }
 
-body.theme-dark-forest .math-formula-box {
-  background: rgba(24, 51, 38, 0.72);
-  border-left-color: var(--forest-glow);
-  color: #F4F2E1;
-}
-
-body.theme-dark-forest .math-tip-box,
-body.theme-dark-forest .hint-box {
-  background: rgba(233, 217, 126, 0.15);
-  color: #F4F2E1;
-}
-
-body.theme-dark-forest .week-node__dot {
-  background: #13281F;
-  color: #F4F2E1;
-}
-
-/* Responsive */
-@media (max-width: 980px) {
-  .math-hud {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .path-layout,
-  .math-lab-grid,
-  .gamify-grid,
-  .mistakes-grid,
-  .notes-layout {
-    grid-template-columns: 1fr;
-  }
-  .path-rail {
-    max-height: 360px;
-  }
+@media (max-width: 960px) {
+  .math-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two-col-grid, .cards-grid, .notes-layout { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
-  .math-hud,
-  .quiz-options-grid,
-  .badges-grid,
-  .match-row {
-    grid-template-columns: 1fr;
-  }
+  .math-hud, .quiz-options-grid, .shop-grid, .badges-grid, .match-row { grid-template-columns: 1fr; }
 }
