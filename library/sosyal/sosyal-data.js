@@ -617,25 +617,54 @@ window.SOSYAL_DATA = {
     { term: 'Külliye', def: 'Bir caminin çevresinde medrese, darüşşifa, hamam, imaret ve kütüphane gibi yapıların oluşturduğu bütün.' },
     { term: 'Kümbet', def: 'Selçuklular döneminde inşa edilen, kendine özgü mimariye sahip anıt mezarlar.' },
     { term: 'İskân', def: 'Fethedilen bölgelere nüfus yerleştirerek o toprakları kalıcı yurt hâline getirme politikası.' },
-    { term: 'Tezhip', def: 'El yazması kitapların ve levhaların altın yaldız ve boya ile süslenmesi sanatı.' }
+    { term: 'Tezhip', def: 'El yazması kitapların ve levhaların altın yaldız ve boya ile süslenmesi sanatı.' },
+    { term: 'Sorumluluk', def: 'Kişinin kendi davranışlarının ve üstlendiği rollerin gerektirdiği görevlerin sonuçlarını üstlenmesi.' },
+    { term: 'Millî Kültür', def: 'Bir millete kimlik kazandıran, tarih boyunca oluşturulmuş maddi ve manevi değerlerin bütünü.' },
+    { term: 'Hoşgörü', def: 'Farklı düşünce, inanç ve kültürlere saygı ve anlayışla yaklaşma tutumu.' },
+    { term: 'Geri Dönüşüm', def: 'Atık malzemelerin işlenerek yeniden ham madde olarak üretim süreçlerine kazandırılması.' },
+    { term: 'Paralel', def: 'Ekvator\'a paralel olarak çizilen ve ardışık ikisi arası 111 km olan hayali çemberler.' },
+    { term: 'Meridyen', def: 'Kutupları birleştiren ve ardışık ikisi arasında 4 dakika yerel saat farkı bulunan hayali yaylar.' },
+    { term: 'Hava Durumu', def: 'Belirli bir bölgede ve kısa bir süre içinde etkili olan atmosfer olayları.' },
+    { term: 'Nüfus', def: 'Sınırları belirli bir alanda, belirli bir zamanda yaşayan toplam insan sayısı.' },
+    { term: 'Türk Dünyası', def: 'Ortak dil, tarih ve kültürel bağlarla birbirine bağlı Türk devletleri ve topluluklarının bütünü.' },
+    { term: 'Onluk Sistem', def: 'Mete Han tarafından kurulan, ordunun 10, 100, 1.000 ve 10.000\'lik birliklere ayrılması düzeni.' },
+    { term: 'Suffe', def: 'Hz. Muhammed (sav) döneminde Mescid-i Nebevî içinde oluşturulan ilk İslam eğitim kurumu.' },
+    { term: 'Darüşşifa', def: 'Selçuklu ve Osmanlı dönemlerinde hastaların tedavi edildiği ve tıp eğitimi verilen hastaneler.' }
   ],
 
-  /* Etkileşimli Türkiye Konum & Koordinat Noktaları */
+  /* Etkileşimli Türkiye ve Dünya Başkentleri Konum & Koordinat Noktaları */
   coordinatePresets: [
-    { name: 'Hatay (Topraktutan — En Güney)', lat: 36, lon: 36 },
-    { name: 'Sinop (İnceburun — En Kuzey)', lat: 42, lon: 35 },
-    { name: 'Çanakkale (Gökçeada — En Batı)', lat: 40, lon: 26 },
-    { name: 'Iğdır (Dilucu — En Doğu)', lat: 40, lon: 45 },
-    { name: 'Ankara (Başkent)', lat: 40, lon: 33 },
-    { name: 'İstanbul', lat: 41, lon: 29 },
-    { name: 'Antalya', lat: 37, lon: 31 },
-    { name: 'Erzurum', lat: 40, lon: 41 }
+    { name: '🇹🇷 Hatay (Topraktutan — En Güney)', lat: 36, lon: 36 },
+    { name: '🇹🇷 Sinop (İnceburun — En Kuzey)', lat: 42, lon: 35 },
+    { name: '🇹🇷 Çanakkale (Gökçeada — En Batı)', lat: 40, lon: 26 },
+    { name: '🇹🇷 Iğdır (Dilucu — En Doğu)', lat: 40, lon: 45 },
+    { name: '🇹🇷 Ankara (Türkiye Başkenti)', lat: 40, lon: 33 },
+    { name: '🇹🇷 İstanbul', lat: 41, lon: 29 },
+    { name: '🇹🇷 Antalya', lat: 37, lon: 31 },
+    { name: '🇹🇷 Erzurum', lat: 40, lon: 41 },
+    { name: '🇦🇿 Bakü (Azerbaycan)', lat: 40, lon: 50 },
+    { name: '🇰🇿 Astana (Kazakistan)', lat: 51, lon: 71 },
+    { name: '🇺🇿 Taşkent (Özbekistan)', lat: 41, lon: 69 },
+    { name: '🇰🇬 Bişkek (Kırgızistan)', lat: 43, lon: 75 },
+    { name: '🇬🇧 Londra (Birleşik Krallık — Greenwich)', lat: 51, lon: 0 },
+    { name: '🇫🇷 Paris (Fransa)', lat: 49, lon: 2 },
+    { name: '🇩🇪 Berlin (Almanya)', lat: 52, lon: 13 },
+    { name: '🇮🇹 Roma (İtalya)', lat: 42, lon: 12 },
+    { name: '🇪🇸 Madrid (İspanya)', lat: 40, lon: -4 },
+    { name: '🇷🇺 Moskova (Rusya)', lat: 56, lon: 38 },
+    { name: '🇪🇬 Kahire (Mısır)', lat: 30, lon: 31 },
+    { name: '🇨🇳 Pekin (Çin)', lat: 40, lon: 116 },
+    { name: '🇯🇵 Tokyo (Japonya)', lat: 36, lon: 140 },
+    { name: '🇺🇸 Washington D.C. (ABD)', lat: 39, lon: -77 },
+    { name: '🇧🇷 Brasília (Brezilya)', lat: -16, lon: -48 },
+    { name: '🇦🇷 Buenos Aires (Arjantin)', lat: -35, lon: -58 },
+    { name: '🇦🇺 Canberra (Avustralya)', lat: -35, lon: 149 }
   ],
 
-  /* Ünite Bazlı Kavram Eşleştirme Oyunları */
+  /* 4 Kısımlı (Her Kısım 9 Hafta) Kavram Eşleştirme Oyunları */
   matchingGames: {
-    u1: {
-      title: '1. Öğrenme Alanı: Birlikte Yaşamak',
+    q1: {
+      title: '1. Kısım (1–9. Hafta)',
       pairs: [
         { left: 'Grup', right: 'Ortak amaç veya ilgiyle bir araya gelen bireyler topluluğu' },
         { left: 'Doğuştan Rol', right: 'Seçme şansımız olmayan çocuk, kardeş ve torun rolleri' },
@@ -645,8 +674,8 @@ window.SOSYAL_DATA = {
         { left: 'Müzakere', right: 'Farklı görüşleri tartışarak ortak çözüme ulaşma süreci' }
       ]
     },
-    u2: {
-      title: '2. Öğrenme Alanı: Evimiz Dünya',
+    q2: {
+      title: '2. Kısım (10–18. Hafta)',
       pairs: [
         { left: 'Mutlak Konum', right: '36°–42° Kuzey paralelleri ve 26°–45° Doğu meridyenleri' },
         { left: 'Göreceli Konum', right: 'Kıtalar, denizler, boğazlar ve komşulara göre konum' },
@@ -656,15 +685,26 @@ window.SOSYAL_DATA = {
         { left: 'TÜRKSOY', right: 'Türk dünyasında sanat ve kültür iş birliği yürüten teşkilat' }
       ]
     },
-    u3: {
-      title: '3. Öğrenme Alanı: Ortak Mirasımız',
+    q3: {
+      title: '3. Kısım (19–27. Hafta)',
       pairs: [
-        { left: 'Kurultay (Toy)', right: 'İlk Türk devletlerinde önemli kararların görüşüldüğü meclis' },
+        { left: 'Onluk Sistem', right: 'Mete Han\'ın MÖ 209\'da kurduğu düzenli Türk ordu teşkilatı' },
         { left: 'Orhun Kitabeleri', right: 'II. Göktürk döneminden kalan ilk Türkçe yazılı belgeler' },
+        { left: 'Uygurlar', right: 'Manihaizm sonrası yerleşik hayata geçip matbaayı kullanan devlet' },
+        { left: 'Suffe', right: 'Mescid-i Nebevî içinde kurulan ilk İslam eğitim birimi' },
         { left: 'Beytülhikme', right: 'Abbasiler döneminde Bağdat\'ta kurulan büyük bilim akademisi' },
+        { left: 'Talas Savaşı (751)', right: 'Türklerin kitleler hâlinde İslamiyet\'i kabulünü başlatan savaş' }
+      ]
+    },
+    q4: {
+      title: '4. Kısım (28–36. Hafta)',
+      pairs: [
         { left: 'Divanü Lügati\'t-Türk', right: 'Kaşgarlı Mahmud\'un ilk Türkçe sözlüğü ve dünya haritası' },
+        { left: 'Kutadgu Bilig', right: 'Yusuf Has Hâcib\'in "mutluluk veren bilgi" adlı siyasetnamesi' },
         { left: 'Malazgirt (1071)', right: 'Anadolu\'nun kapılarını Türklere açan vatan kuran zafer' },
-        { left: 'Miryokefalon (1176)', right: 'Anadolu\'nun kesin Türk yurdu olduğunu kanıtlayan zafer' }
+        { left: 'Divriği Ulu Camii', right: 'Mengüceklilerin UNESCO Dünya Mirası Listesi\'ndeki ilk eserimiz' },
+        { left: 'Miryokefalon (1176)', right: 'Anadolu\'nun kesin Türk yurdu olduğunu kanıtlayan zafer' },
+        { left: 'Gevher Nesibe', right: 'Kayseri\'de kurulan Anadolu\'nun ilk uygulamalı tıp medresesi' }
       ]
     }
   },
@@ -1128,23 +1168,23 @@ window.SOSYAL_DATA = {
     }
   },
 
-  /* Kırmızı Alan — Sadece En Önemli Hap Bilgilerden Oluşan Hızlı Özet */
+  /* Kırmızı Alan — 4 Kısım (Her Kısım 9 Haftalık En Önemli Hap Özetler) */
   kirmiziAlan: [
     {
-      unitId: 'u1',
-      tag: '1. Öğrenme Alanı',
-      title: 'Birlikte Yaşamak',
+      quarterId: 'q1',
+      tag: '1. Kısım (1–9. Hafta)',
+      title: 'Birlikte Yaşamak: Roller, Kültür ve Toplumsal Çözümler',
       highlights: [
         {
-          topic: 'Gruplar ve Roller',
+          topic: '1–3. Hafta: Gruplar ve Roller',
           points: [
-            'Aile, akraba, arkadaş, okul, STK ve meslek birer gruptur.',
+            'Aile, akraba, arkadaş, okul, odak grubu, STK ve meslek birer gruptur.',
             'Çocuk/kardeş/torun rolleri doğuştan gelir; öğrenci, başkan, sporcu, meslek rolleri sonradan kazanılır.',
             'Roller zamanla değişir; her rol farklı hak ve sorumluluk getirir.'
           ]
         },
         {
-          topic: 'Kültürel Bağlar ve Millî Değerler',
+          topic: '4–6. Hafta: Kültürel Bağlar ve Millî Değerler',
           points: [
             '5 temel kültürel bağ: Dil, Din, Tarih, Sanat, Gelenek-Görenek.',
             'Türk töresinin 4 değişmez ilkesi: Könilik (adalet), Tüzlük (eşitlik), Uzluk (iyilik), Kişilik (insanlık).',
@@ -1152,31 +1192,30 @@ window.SOSYAL_DATA = {
           ]
         },
         {
-          topic: 'Toplumsal Sorunlar ve Çözüm',
+          topic: '7–9. Hafta: Toplumsal Sorunlar, Vakıflar ve Müzakere',
           points: [
-            'Başlıca sorunlar: Afetler, su kıtlığı, çevre kirliliği, göç, salgınlar ve gıda israfı.',
-            'Ecdadımız toplumsal sorunlar için vakıflar kurmuştur (israfı önleme, afet onarımı, hastalık tedavisi).',
-            'Sorunların çözümünde ortak sorumluluk ve müzakere esastır.'
+            'Başlıca sorunlar: Afetler (TOYTOS), su kıtlığı, çevre kirliliği, göç, salgınlar ve gıda israfı.',
+            'Ecdadımız israfı önleme, afet onarımı ve bulaşıcı hastalık tedavisi için vakıflar kurmuştur.',
+            'Sorunların çözümünde ortak sorumluluk, geri dönüşüm ve müzakere esastır.'
           ]
         }
       ]
     },
     {
-      unitId: 'u2',
-      tag: '2. Öğrenme Alanı',
-      title: 'Evimiz Dünya',
+      quarterId: 'q2',
+      tag: '2. Kısım (10–18. Hafta)',
+      title: 'Evimiz Dünya: Konum, İklim, Nüfus ve Türk Dünyası',
       highlights: [
         {
-          topic: 'Mutlak ve Göreceli Konum',
+          topic: '10–13. Hafta: Mutlak ve Göreceli Konum',
           points: [
-            'Mutlak Konum: 36°–42° Kuzey paralelleri, 26°–45° Doğu meridyenleri.',
-            'Kuzey–Güney farkı: 6 × 111 = 666 km | Doğu–Batı saat farkı: 19 × 4 = 76 dakika.',
-            'Göreceli Konum: Asya–Avrupa–Afrika kesişimi, 4 deniz, Türk Boğazları, 8 kara komşusu, enerji koridoru (BTC, TANAP), 1132 m ortalama yükselti.',
-            '7 Kıta (en büyük Asya, en küçük Okyanusya) ve 5 Okyanus (en büyük Büyük/Pasifik — Mariana Çukuru; en küçük Kuzey Okyanusu).'
+            'Mutlak Konum: 36°–42°K paralelleri, 26°–45°D meridyenleri (666 km kuzey-güney, 76 dk doğu-batı saat farkı).',
+            'Göreceli Konum: 3 kıtanın kesişimi, 8 kara komşusu, 4 deniz, Türk Boğazları, BTC/TANAP enerji koridoru, 1132 m ortalama yükselti.',
+            '7 Kıta (en büyük Asya, en küçük Okyanusya) ve 5 Okyanus (en büyük Büyük/Pasifik — Mariana Çukuru).'
           ]
         },
         {
-          topic: 'Doğal ve Beşerî Çevre',
+          topic: '14–16. Hafta: Doğal ve Beşerî Çevre',
           points: [
             'Akdeniz (kızılçam/maki), Karadeniz (her mevsim yağışlı/orman), Karasal (sıcaklık farkı fazla/bozkır).',
             'Karadeniz ve Akdeniz\'de dağlar kıyıya paralel, Ege\'de dik uzanır.',
@@ -1184,54 +1223,73 @@ window.SOSYAL_DATA = {
           ]
         },
         {
-          topic: 'Türk Dünyasıyla Kültürel İş Birlikleri',
+          topic: '17–18. Hafta: Türk Dünyasıyla Kültürel İş Birlikleri',
           points: [
             'Bağımsız Türk devletleri: Türkiye, Azerbaycan, Kazakistan, Kırgızistan, Özbekistan, Türkmenistan, KKTC.',
-            'Önemli kurumlar: TDT (34 harfli Ortak Türk Alfabesi), TÜRKSOY (sanat/kültür), Yunus Emre Enstitüsü (Türkçe), TİKA (kalkınma), YTB (Türkiye Bursları).',
+            'Önemli kurumlar: TDT (34 harfli Ortak Türk Alfabesi), TÜRKSOY, Yunus Emre Enstitüsü, TİKA, YTB (Türkiye Bursları).',
             'Demir İpek Yolu (Bakü–Tiflis–Kars) Çin\'den Avrupa\'ya kesintisiz bağlantı sağlar.'
           ]
         }
       ]
     },
     {
-      unitId: 'u3',
-      tag: '3. Öğrenme Alanı',
-      title: 'Ortak Mirasımız',
+      quarterId: 'q3',
+      tag: '3. Kısım (19–27. Hafta)',
+      title: 'Ortak Mirasımız I: İlk Türk Devletleri ve İslam Medeniyeti',
       highlights: [
         {
-          topic: 'İlk Türk Devletleri',
+          topic: '19–22. Hafta: Türkistan\'da İlk Türk Devletleri',
           points: [
             'Asya Hun (MÖ 220): Teoman kurdu; Mete Han MÖ 209\'da onluk sistemi oluşturdu (Kara Kuvvetleri kuruluşu).',
             'Göktürkler (552–745): "Türk" adını kullanan ilk devlet; II. Göktürk döneminden ilk yazılı belgeler Orhun Kitabeleri kaldı.',
-            'Uygurlar (744–840): Manihaizm ile yerleşik hayata geçtiler; şehir, matbaa ve minyatür geliştirdiler.',
+            'Uygurlar (744–840): Manihaizm ile yerleşik hayata geçip şehir, matbaa ve minyatür geliştirdiler.',
             'Yönetim: Kağan, Hatun, Kurultay (Toy), Kut, Töre, Yargu; Askerî: Ordu-millet, süvari, Turan taktiği.'
           ]
         },
         {
-          topic: 'VII–XIII. Yüzyıllarda İslam Medeniyeti',
+          topic: '23–26. Hafta: VII–XIII. Yüzyıllarda İslam Medeniyeti',
           points: [
-            'Hz. Muhammed (sav): 622 Hicret, Mescid-i Nebevî, Suffe (eğitim), Medine Vesikası, 632 Veda Hutbesi.',
+            'Hz. Muhammed (sav): 622 Hicret, Mescid-i Nebevî, Suffe, Medine Vesikası, 632 Veda Hutbesi.',
             'Dört Halife: Kur\'an kitaplaştırıldı (Hz. Ebu Bekir) ve çoğaltıldı (Hz. Osman); Hicri takvim, divan, beytülmal, kadılık (Hz. Ömer).',
-            'Emeviler: İlk İslam parası, Arapça resmî dil; Endülüs Emevileri Kurtuba Ulu Camii ve çevirilerle Avrupa\'yı etkiledi.',
+            'Emeviler & Endülüs: İlk İslam parası, Arapça resmî dil, Kurtuba Ulu Camii ve Avrupa\'ya kâğıt/bilim aktarımı.',
             'Abbasiler: Eşitlik politikası, Beytülhikme bilim akademisi, ilk rasathaneler, İbn-i Sina (el-Kânûn fi\'t-Tıbb).'
           ]
         },
         {
-          topic: 'İslamiyet\'in Kabulü ve İlk Müslüman Türk Devletleri',
+          topic: '27. Hafta: Talas Savaşı (751) ve İslamiyet\'e Geçiş',
           points: [
-            '751 Talas Savaşı sonrası Türkler kitleler hâlinde İslamiyet\'i benimsedi (Gök Tengri ile tek Tanrı/ahiret/ahlak benzerliği).',
+            '751 Talas Savaşı\'nda Türkler Abbasileri destekledi ve kitleler hâlinde İslamiyet\'i kabul etmeye başladı.',
+            'Gök Tengri ile İslamiyet arasındaki tek Tanrı, ahiret, ahlak, kurban ve cihan hâkimiyeti–cihat benzerlikleri geçişi kolaylaştırdı.'
+          ]
+        }
+      ]
+    },
+    {
+      quarterId: 'q4',
+      tag: '4. Kısım (28–36. Hafta)',
+      title: 'Ortak Mirasımız II: İlk Müslüman Türk Devletleri ve Anadolu\'nun Fethi',
+      highlights: [
+        {
+          topic: '28–30. Hafta: Karahanlı, Gazneli ve Büyük Selçuklular',
+          points: [
             'Karahanlılar: İlk Müslüman Türk devleti; Kutadgu Bilig (Yusuf Has Hâcib) ve Divanü Lügati\'t-Türk (Kaşgarlı Mahmud).',
             'Gazneliler: Gazneli Mahmud ("sultan" ünvanı, Bîrûnî); Büyük Selçuklu (1040 Dandanakan): Nizamiye Medreseleri.',
             'Kurgan yerini türbeye bıraktı; medrese, ribat (kervansaray), vakıf, hat ve tezhip gelişti.'
           ]
         },
         {
-          topic: 'Anadolu\'nun Türkleşmesi ve İslamlaşması',
+          topic: '31–33. Hafta: Anadolu\'yu Yurt Yapan Zaferler ve Beylikler',
           points: [
             'Pasinler (1048): İlk büyük zafer | Ani (1064): Doğu Kilidi | Malazgirt (1071): "Devlet ve vatan kuran zafer".',
             'İlk Beylikler: Saltuklu (Üç Kümbetler), Çaka (1081 Deniz Kuvvetleri), Danişmentli (Yağıbasan Medresesi), Mengücekli (Divriği — UNESCO), Artuklu (Malabadi Köprüsü).',
-            'Miryokefalon (1176): "Devlet ve vatan koruyan zafer" — Anadolu kesin Türk yurdu oldu. Kösedağ (1243) ile Moğol dönemi başladı.',
-            'Haçlı Saldırıları ile Doğu\'dan Batı\'ya pusula, barut, kâğıt, matbaa ve usturlap geçti; Selçuklular kervansaray ve devlet sigortası kurdu.'
+            'Miryokefalon (1176): "Devlet ve vatan koruyan zafer" — Anadolu kesin Türk yurdu oldu; Haçlı Saldırılarıyla Doğu\'dan Batı\'ya pusula, barut, kâğıt, matbaa ve usturlap geçti.'
+          ]
+        },
+        {
+          topic: '34–36. Hafta: Kösedağ, İmar–İskân ve Yıl Sonu Özeti',
+          points: [
+            'Kösedağ (1243) ile Moğol dönemi başladı; Türkiye Selçukluları 1308\'de yıkıldı ve İkinci Beylikler kuruldu.',
+            'Selçuklular 30–40 km aralıklı kervansaraylar (3 gün ücretsiz konaklama + devlet sigortası) ve Gevher Nesibe Darüşşifası ile Anadolu\'yu bayındır kıldı.'
           ]
         }
       ]

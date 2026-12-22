@@ -7,14 +7,25 @@
   <meta name="description" content="ASIES 6. Sınıf Sosyal Bilgiler etkileşimli ders anlatımları, tarih şeridi, testler ve kavram sözlüğü.">
   <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
   <link rel="stylesheet" href="sosyal.css">
+  <script>
+    if (localStorage.getItem('asies_v1_theme') === 'dark') {
+      document.documentElement.classList.add('theme-dark-forest');
+    }
+  </script>
+  <script src="../../web_sitesi/js/theme-mode.js" defer></script>
   <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/forest-canvas.js" defer></script>
   <script src="../../web_sitesi/js/asies-db.js" defer></script>
+  <script src="../../web_sitesi/js/book-audio.js" defer></script>
   <script src="sosyal-data.js" defer></script>
   <script src="sosyal-quiz-data.js" defer></script>
+  <script src="sosyal-weeks-data.js" defer></script>
+  <script src="sosyal-world-map-data.js" defer></script>
   <script src="sosyal.js" defer></script>
 </head>
 <body>
   <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+  <canvas id="asies-forest-canvas" aria-hidden="true"></canvas>
 
   <div class="book-shell">
     <header class="book-header">
@@ -30,6 +41,12 @@
         <a class="bookmark-pill" href="../../web_sitesi/index.html">
           &larr; Ana Sayfa
         </a>
+        <button type="button" class="bookmark-pill" data-theme-toggle aria-label="Aydınlık ve Karanlık Orman modu arasında geçiş yap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span data-theme-label>Karanlık Mod</span>
+        </button>
         <a class="bookmark-pill bookmark-pill--accent" href="sosyalnotes.html">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
@@ -39,22 +56,93 @@
       </nav>
     </header>
 
-    <section class="book-intro" aria-label="Ders karşılama ve ilerleme">
+    <section class="book-intro" id="book-intro" aria-label="Ders karşılama">
       <p class="book-intro__text" id="sosyal-greeting">
-        <strong>IV. Bölüm: Sosyal Bilgiler</strong> — Birlikte Yaşamak, Evimiz Dünya ve Ortak Mirasımız öğrenme alanlarını etkileşimli olarak keşfet.
+        <strong>IV. Bölüm: Sosyal Bilgiler</strong> — Yıllık Plan üzerinden her haftanın konu anlatımını ve testlerini adım adım tamamla.
       </p>
-      <div class="book-intro__meta">
-        <span id="progress-label">0 / 10 konu tamamlandı (%0)</span>
-        <div class="sosyal-progress-bar" aria-hidden="true">
-          <div class="sosyal-progress-bar__fill" id="progress-fill"></div>
+    </section>
+
+    <!-- 36 Haftalık Işık Dalga Boyu Piramit İlerleme Barı -->
+    <section class="pyramid-hud" id="pyramid-hud" aria-label="36 haftalık ışık spektrumu piramit ilerleme çubuğu">
+      <div class="pyramid-visual">
+        <svg id="pyramid-svg" class="pyramid-svg" viewBox="0 0 260 190" role="img" aria-label="Alttan yukarı ışık dalga boyu renkleriyle dolan piramit ilerleme göstergesi">
+          <defs>
+            <clipPath id="pyramid-clip">
+              <polygon points="130,12 246,178 14,178" />
+            </clipPath>
+            <linearGradient id="spectrum-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="rgb(220, 42, 42)" />
+              <stop offset="18.8%" stop-color="rgb(245, 98, 22)" />
+              <stop offset="28.1%" stop-color="rgb(252, 148, 12)" />
+              <stop offset="37.5%" stop-color="rgb(240, 204, 24)" />
+              <stop offset="50%" stop-color="rgb(112, 194, 52)" />
+              <stop offset="57.8%" stop-color="rgb(38, 166, 86)" />
+              <stop offset="67.2%" stop-color="rgb(24, 152, 198)" />
+              <stop offset="76.6%" stop-color="rgb(34, 108, 214)" />
+              <stop offset="85.9%" stop-color="rgb(66, 68, 184)" />
+              <stop offset="100%" stop-color="rgb(138, 42, 178)" />
+            </linearGradient>
+            <linearGradient id="pyramid-white-glow" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#F6F8FF" />
+              <stop offset="50%" stop-color="#FFFFFF" />
+              <stop offset="100%" stop-color="#FFFFFF" />
+            </linearGradient>
+          </defs>
+
+          <!-- Boş Piramit Zemini -->
+          <polygon class="pyramid-bg" points="130,12 246,178 14,178" />
+
+          <!-- Alttan Yukarı Yumuşak Dolan Spektrum Katmanı -->
+          <g clip-path="url(#pyramid-clip)">
+            <rect id="pyramid-fill-rect" x="0" y="178" width="260" height="0" fill="url(#spectrum-grad)" />
+            <line id="pyramid-crest-line" x1="0" y1="178" x2="260" y2="178" stroke="#FFFFFF" stroke-width="2.2" stroke-opacity="0" />
+          </g>
+
+          <!-- Piramit Basamak Çizgileri ve Dış Çerçeve -->
+          <g clip-path="url(#pyramid-clip)" class="pyramid-tiers" aria-hidden="true">
+            <line x1="0" y1="150" x2="260" y2="150" />
+            <line x1="0" y1="122" x2="260" y2="122" />
+            <line x1="0" y1="95" x2="260" y2="95" />
+            <line x1="0" y1="67" x2="260" y2="67" />
+            <line x1="0" y1="40" x2="260" y2="40" />
+          </g>
+          <polygon class="pyramid-outline" points="130,12 246,178 14,178" />
+        </svg>
+      </div>
+
+      <div class="pyramid-info">
+        <div class="pyramid-info__top">
+          <div>
+            <h2 class="pyramid-info__title">Yıllık Plan İlerleme Piramidi</h2>
+            <p class="pyramid-info__sub">Her hafta tamamladıkça piramit alttan yukarıya görünür ışık dalga boylarıyla (700 nm Kırmızı &rarr; 380 nm Mor) dolar.</p>
+          </div>
+          <span class="pyramid-pct-badge" id="pyramid-percent">%0</span>
+        </div>
+
+        <div class="pyramid-readout">
+          <strong id="pyramid-week-count">0 / 36 Hafta Tamamlandı</strong>
+          <span class="wavelength-pill" id="pyramid-wavelength-badge">Başlangıç &bull; 700 nm (Kırmızı)</span>
+        </div>
+
+        <div class="spectrum-track" aria-hidden="true">
+          <div class="spectrum-track__bar"></div>
+          <div class="spectrum-track__marker" id="spectrum-marker" style="left: 0%;"></div>
+        </div>
+        <div class="spectrum-labels">
+          <span>700 nm Kırmızı</span>
+          <span>Turuncu</span>
+          <span>Sarı</span>
+          <span>Yeşil</span>
+          <span>Mavi</span>
+          <span>380 nm Mor</span>
         </div>
       </div>
     </section>
 
     <!-- Mod Sekmeleri -->
-    <div class="mode-tabs" role="tablist" aria-label="Çalışma modları">
-      <button type="button" class="mode-tab" role="tab" aria-selected="true" data-panel="panel-konular">
-        Konu Anlatımı
+    <div class="mode-tabs" id="mode-tabs" role="tablist" aria-label="Çalışma modları">
+      <button type="button" class="mode-tab" role="tab" aria-selected="true" data-panel="panel-haftalar">
+        Yıllık Plan
       </button>
       <button type="button" class="mode-tab mode-tab--red" role="tab" aria-selected="false" data-panel="panel-kirmizi-alan">
         Kırmızı Alan
@@ -62,31 +150,38 @@
       <button type="button" class="mode-tab" role="tab" aria-selected="false" data-panel="panel-etkinlikler">
         Etkinlikler &amp; Oyunlar
       </button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-panel="panel-tarih">
-        Tarih Şeridi
-      </button>
-      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-panel="panel-quiz">
-        Konu Testleri
-      </button>
       <button type="button" class="mode-tab mode-tab--green" role="tab" aria-selected="false" data-panel="panel-ana-test">
         Yeşil Test
       </button>
       <button type="button" class="mode-tab" role="tab" aria-selected="false" data-panel="panel-sozluk">
         Kavram Kartları &amp; Sözlük
       </button>
+      <button type="button" class="mode-tab mode-tab--jump" id="btn-jump-timeline">
+        Tarih Şeridi &darr;
+      </button>
     </div>
 
     <main>
-      <!-- 1. KONU ANLATIMI -->
-      <section id="panel-konular" class="mode-panel" aria-label="Konu anlatımları">
-        <div class="unit-selector" id="unit-selector"></div>
-        <div class="lesson-spread">
-          <aside class="topic-sidebar" aria-label="Konu listesi">
-            <h2 class="topic-sidebar__heading" id="sidebar-unit-title">Konular</h2>
-            <ul class="topic-list" id="topic-list"></ul>
-          </aside>
-          <article class="lesson-article" id="lesson-article"></article>
-        </div>
+      <!-- 1. YILLIK PLAN (36 HAFTA + HAFTALIK KONU ANLATIMI/TEST + ALTTA TARİH ŞERİDİ) -->
+      <section id="panel-haftalar" class="mode-panel" aria-label="Yıllık Plan">
+        <!-- Seçili Haftanın Ayrı Konu Anlatımı ve Test Çalışma Alanı -->
+        <div id="week-workspace" class="week-workspace" hidden aria-live="polite"></div>
+
+        <div class="filter-row" id="weeks-filters"></div>
+        <div class="weeks-grid" id="weeks-grid"></div>
+
+        <!-- Yıllık Planın En Altında Tarih Şeridi -->
+        <section id="tarih-seridi-bolumu" class="embedded-timeline" aria-label="Etkileşimli tarih şeridi">
+          <div class="embedded-timeline__head">
+            <div>
+              <h2>Tarih Şeridi</h2>
+              <p>MÖ 220 Asya Hun Devleti'nden 1243 Kösedağ Savaşı'na kadar dönüm noktaları.</p>
+            </div>
+            <button type="button" class="bookmark-pill" id="btn-back-top">Yukarı Çık &uarr;</button>
+          </div>
+          <div class="filter-row" id="timeline-filters"></div>
+          <div class="timeline-list" id="timeline-list"></div>
+        </section>
       </section>
 
       <!-- 2. KIRMIZI ALAN (SADECE EN ÖNEMLİ ÖZET BİLGİLER) -->
@@ -109,10 +204,10 @@
           <div class="activity-card">
             <div class="activity-card__head">
               <div>
-                <h2>Türkiye Mutlak Konum &amp; Koordinat Hesaplayıcı</h2>
-                <p>36°–42° Kuzey paralelleri ve 26°–45° Doğu meridyenleri arasında iki nokta seç; kuş uçuşu mesafeyi ve yerel saat farkını anında hesapla.</p>
+                <h2>Türkiye &amp; Dünya Başkentleri Koordinat Hesaplayıcı</h2>
+                <p>Türkiye uç noktaları veya Dünya başkentlerinden iki nokta seç; paralel mesafesini, yerel saat farkını ve yarım küreleri anında hesapla.</p>
               </div>
-              <span class="lesson-badge">2. Öğrenme Alanı</span>
+              <span class="lesson-badge">2. Kısım (10–18. Hafta)</span>
             </div>
 
             <div class="coord-layout">
@@ -120,17 +215,17 @@
                 <div class="coord-point-box">
                   <h3>A Noktası (Başlangıç)</h3>
                   <div class="form-field" style="margin-bottom:0;">
-                    <label for="coord-preset-a">Hazır Nokta Seç</label>
+                    <label for="coord-preset-a">Hazır Nokta / Başkent Seç</label>
                     <select id="coord-preset-a"></select>
                   </div>
                   <div class="coord-sliders">
                     <div>
                       <label for="lat-a">Paralel: <strong id="lat-a-val">36°K</strong></label>
-                      <input type="range" id="lat-a" min="36" max="42" value="36">
+                      <input type="range" id="lat-a" min="-60" max="70" value="36">
                     </div>
                     <div>
-                      <label for="lon-a">Meridyen: <strong id="lon-a-val">26°D</strong></label>
-                      <input type="range" id="lon-a" min="26" max="45" value="26">
+                      <label for="lon-a">Meridyen: <strong id="lon-a-val">36°D</strong></label>
+                      <input type="range" id="lon-a" min="-120" max="155" value="36">
                     </div>
                   </div>
                 </div>
@@ -138,17 +233,17 @@
                 <div class="coord-point-box">
                   <h3>B Noktası (Hedef)</h3>
                   <div class="form-field" style="margin-bottom:0;">
-                    <label for="coord-preset-b">Hazır Nokta Seç</label>
+                    <label for="coord-preset-b">Hazır Nokta / Başkent Seç</label>
                     <select id="coord-preset-b"></select>
                   </div>
                   <div class="coord-sliders">
                     <div>
-                      <label for="lat-b">Paralel: <strong id="lat-b-val">42°K</strong></label>
-                      <input type="range" id="lat-b" min="36" max="42" value="42">
+                      <label for="lat-b">Paralel: <strong id="lat-b-val">40°K</strong></label>
+                      <input type="range" id="lat-b" min="-60" max="70" value="40">
                     </div>
                     <div>
                       <label for="lon-b">Meridyen: <strong id="lon-b-val">45°D</strong></label>
-                      <input type="range" id="lon-b" min="26" max="45" value="45">
+                      <input type="range" id="lon-b" min="-120" max="155" value="45">
                     </div>
                   </div>
                 </div>
@@ -163,7 +258,40 @@
             </div>
           </div>
 
-          <!-- Etkinlik B: Kavram Eşleştirme Oyunu -->
+          <!-- Etkinlik B: Dünya Haritası (Ülkeler, Konumları ve İsimleri) -->
+          <div class="activity-card" id="world-map-card">
+            <div class="activity-card__head">
+              <div>
+                <h2>Dünya Haritası — Ülkeler ve Konumları</h2>
+                <p>Harita üzerinde ülkelerin konumlarını ve isimlerini incele; kıtalara göre yakınlaştır veya ülke adı ara.</p>
+              </div>
+              <span class="world-map-readout" id="world-map-readout">Ülke seç: Türkiye &bull; 39°K, 35°D</span>
+            </div>
+
+            <div class="world-map-toolbar">
+              <div class="filter-row" id="world-map-regions" style="margin-bottom:0;"></div>
+              <input
+                type="search"
+                id="world-map-search"
+                class="world-map-search"
+                placeholder="Ülke adı ara (örn. Türkiye, Japonya, Brezilya)..."
+                aria-label="Haritada ülke ara"
+              >
+            </div>
+
+            <div class="world-map-stage">
+              <div class="world-map-zoom-controls" aria-label="Harita yakınlaştırma kontrolleri">
+                <button type="button" class="wm-zoom-btn" id="wm-zoom-in" title="Yakınlaştır">+</button>
+                <button type="button" class="wm-zoom-btn" id="wm-zoom-out" title="Uzaklaştır">&minus;</button>
+                <button type="button" class="wm-zoom-btn" id="wm-zoom-reset" title="Tüm Dünya">&#8634;</button>
+              </div>
+              <svg id="world-map-svg" class="world-map-svg" viewBox="0 0 1000 480" role="img" aria-label="Ülkelerin gerçek sınırlarını, konumlarını ve isimlerini gösteren dünya haritası"></svg>
+            </div>
+
+            <div class="world-map-chips" id="world-map-chips" aria-label="Haritadaki ülkeler listesi"></div>
+          </div>
+
+          <!-- Etkinlik C: Kavram Eşleştirme Oyunu -->
           <div class="activity-card">
             <div class="activity-card__head">
               <div>
@@ -180,19 +308,7 @@
         </div>
       </section>
 
-      <!-- 3. TARİH ŞERİDİ -->
-      <section id="panel-tarih" class="mode-panel" hidden aria-label="Etkileşimli tarih şeridi">
-        <div class="filter-row" id="timeline-filters"></div>
-        <div class="timeline-list" id="timeline-list"></div>
-      </section>
-
-      <!-- 4. KONU TESTLERİ -->
-      <section id="panel-quiz" class="mode-panel" hidden aria-label="Konu testleri">
-        <div class="filter-row" id="quiz-filters"></div>
-        <div class="quiz-box" id="quiz-box"></div>
-      </section>
-
-      <!-- 6. YEŞİL TEST (HATA ANALİZ TABLOLU) -->
+      <!-- 4. YEŞİL TEST (HATA ANALİZ TABLOLU) -->
       <section id="panel-ana-test" class="mode-panel" hidden aria-label="Yeşil Test">
         <div class="filter-row" id="maintest-unit-filters"></div>
         <div class="quiz-box" id="maintest-box"></div>
@@ -204,7 +320,7 @@
           <button type="button" class="flashcard" id="flashcard-btn" aria-live="polite"></button>
           <div class="flashcard-controls">
             <button type="button" class="bookmark-pill" id="fc-prev">&larr; Önceki</button>
-            <span id="flashcard-counter" class="book-footer__page-num">1 / 24</span>
+            <span id="flashcard-counter" class="book-footer__page-num">1 / 36</span>
             <button type="button" class="bookmark-pill" id="fc-next">Sonraki &rarr;</button>
           </div>
         </div>

@@ -3,6 +3,11 @@
    Ortak web_sitesi/css/theme.css değişkenleri üzerine kuruludur.
    ========================================================================== */
 
+/* Odak modunda [hidden] niteliğinin tüm display kurallarını kesin olarak ezmesini sağla */
+[hidden] {
+  display: none !important;
+}
+
 .sosyal-progress-bar {
   width: 150px;
   height: 9px;
@@ -1356,6 +1361,1155 @@
   font-size: 0.8rem;
   font-weight: 700;
   opacity: 0.9;
+}
+
+/* ==========================================================================
+   36 Haftalık Işık Dalga Boyu Piramit İlerleme Barı & Haftalık Kartlar
+   ========================================================================== */
+
+.pyramid-hud {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  border-radius: var(--radius-window);
+  background: linear-gradient(155deg, rgba(252, 249, 238, 0.96) 0%, rgba(244, 238, 219, 0.9) 100%);
+  border: 1.5px solid rgba(181, 164, 129, 0.58);
+  box-shadow: var(--shadow-card);
+}
+
+.pyramid-visual {
+  display: grid;
+  place-items: center;
+}
+
+.pyramid-svg {
+  width: 220px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(58, 52, 40, 0.14));
+}
+
+.pyramid-bg {
+  fill: rgba(216, 202, 166, 0.35);
+}
+
+.pyramid-outline {
+  fill: none;
+  stroke: var(--ink-secondary);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.pyramid-tiers line {
+  stroke: rgba(255, 255, 255, 0.48);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+#pyramid-fill-rect {
+  transition: y 0.65s cubic-bezier(0.4, 0, 0.2, 1), height 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#pyramid-crest-line {
+  transition: y1 0.65s cubic-bezier(0.4, 0, 0.2, 1), y2 0.65s cubic-bezier(0.4, 0, 0.2, 1), stroke-opacity 0.4s ease;
+}
+
+/* 36/36 Tamamlandığında Parlayan Beyaz Piramit Efekti */
+@keyframes pyramidWhiteGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 22px rgba(235, 245, 255, 0.7));
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 1)) drop-shadow(0 0 36px rgba(220, 238, 255, 0.92));
+  }
+}
+
+.pyramid-svg.is-complete {
+  animation: pyramidWhiteGlow 2.4s ease-in-out infinite;
+}
+
+.pyramid-svg.is-complete .pyramid-outline {
+  stroke: #FFFFFF;
+  stroke-width: 2.8;
+}
+
+.pyramid-pct-badge.is-complete,
+.wavelength-pill.is-complete {
+  background: linear-gradient(135deg, #FFFFFF 0%, #EDF3FA 100%) !important;
+  color: #2B2E33 !important;
+  border: 1.5px solid #D5DEE8;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.88), 0 4px 12px rgba(45, 50, 58, 0.14);
+}
+
+/* Haftalık Test Sonuç İstatistik Kartları ve Eksik Haftalar Kutusu */
+.week-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.week-review-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.week-review-row {
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: #FFFDF7;
+  border: 1px solid rgba(181, 164, 129, 0.45);
+  border-left: 4px solid var(--nature-olive);
+  font-size: 0.87rem;
+}
+
+.week-review-row.is-wrong {
+  border-left-color: #B85A44;
+  background: rgba(196, 104, 82, 0.08);
+}
+
+.missing-weeks-box {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 13px;
+  background: rgba(223, 201, 123, 0.22);
+  border: 1.5px solid rgba(196, 169, 77, 0.48);
+}
+
+.missing-weeks-box h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-book);
+  font-size: 1.08rem;
+  color: var(--ink-primary);
+}
+
+.missing-week-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.missing-week-chip {
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #B85A44;
+  background: #FFFDF7;
+  color: #7D261C;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.missing-week-chip:hover {
+  background: rgba(196, 104, 82, 0.16);
+  transform: translateY(-1px);
+}
+
+.pyramid-info__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.pyramid-info__title {
+  margin: 0 0 4px;
+  font-family: var(--font-book);
+  font-size: 1.32rem;
+  color: var(--ink-primary);
+}
+
+.pyramid-info__sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.pyramid-pct-badge {
+  font-family: var(--font-book);
+  font-size: 1.35rem;
+  font-weight: 700;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  color: #FFFFFF;
+  background: #E53935;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
+  transition: background-color 0.6s ease, box-shadow 0.6s ease;
+}
+
+.pyramid-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 0.96rem;
+}
+
+.wavelength-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: #E53935;
+  transition: background-color 0.6s ease, box-shadow 0.6s ease;
+}
+
+.spectrum-track {
+  position: relative;
+  height: 12px;
+  margin-bottom: 6px;
+}
+
+.spectrum-track__bar {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    rgb(220, 42, 42) 0%,
+    rgb(245, 98, 22) 18.8%,
+    rgb(252, 148, 12) 28.1%,
+    rgb(240, 204, 24) 37.5%,
+    rgb(112, 194, 52) 50%,
+    rgb(38, 166, 86) 57.8%,
+    rgb(24, 152, 198) 67.2%,
+    rgb(34, 108, 214) 76.6%,
+    rgb(66, 68, 184) 85.9%,
+    rgb(138, 42, 178) 100%
+  );
+  border: 1px solid rgba(58, 52, 40, 0.18);
+}
+
+.spectrum-track__marker {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid var(--ink-primary);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  transition: left 0.65s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.6s ease;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+/* 36 Haftalık Kart Izgarası — Tamamlanmayanlar Açık Gri Vurgulu, Tamamlananlar %30 Spektrum Vurgulu */
+.weeks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.week-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 17px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(185, 191, 200, 0.34) 0%, rgba(185, 191, 200, 0.14) 30%, #F1F2F4 32%, #F1F2F4 100%);
+  border: 1.5px solid #CFD4DC;
+  border-left: 6px solid #AEB4BE;
+  color: #2B2E33;
+  box-shadow: 0 4px 12px rgba(45, 50, 58, 0.07);
+  transition: transform 0.18s ease, box-shadow 0.35s ease, background 0.55s ease, border-color 0.55s ease;
+}
+
+.week-card:hover {
+  transform: translateY(-2px);
+  border-color: #9DA4AE;
+  border-left-color: #8A929E;
+  box-shadow: 0 10px 22px rgba(45, 50, 58, 0.13);
+}
+
+.week-card.is-done {
+  background: linear-gradient(
+    135deg,
+    var(--week-accent-soft, rgba(38, 166, 86, 0.28)) 0%,
+    var(--week-accent-faint, rgba(38, 166, 86, 0.10)) 30%,
+    #FAF8F2 32%,
+    #FAF8F2 100%
+  );
+  border-color: var(--week-accent-border, rgba(38, 166, 86, 0.5));
+  border-left: 6px solid var(--week-accent, rgb(38, 166, 86));
+  color: #2C2A24;
+  box-shadow: 0 8px 20px rgba(45, 50, 58, 0.11);
+}
+
+.week-card.is-active-week {
+  box-shadow: 0 0 0 3px var(--nature-olive), 0 10px 24px rgba(0, 0, 0, 0.14);
+}
+
+.week-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.week-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-book);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #363A40;
+  background: #DCE0E6;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.week-card.is-done .week-badge {
+  background: var(--week-accent, rgb(38, 166, 86));
+  color: #FFFFFF;
+}
+
+.week-term {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #5C626C;
+}
+
+.week-card.is-done .week-term {
+  color: var(--week-accent, rgb(38, 166, 86));
+}
+
+.week-card h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-book);
+  font-size: 1.02rem;
+  line-height: 1.32;
+  color: #22252A;
+}
+
+.week-card__goal {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: #464C54;
+}
+
+.week-card__focus {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: #636A74;
+  font-style: italic;
+}
+
+.week-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(90, 96, 106, 0.25);
+}
+
+.week-done-btn,
+.week-action-btn {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #B5BCC6;
+  background: #FFFFFF;
+  color: #2B2E33;
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.week-done-btn:hover,
+.week-action-btn:hover {
+  background: #E2E6EC;
+  border-color: #848C98;
+}
+
+.week-card.is-done .week-done-btn {
+  background: var(--week-accent, rgb(38, 166, 86));
+  border-color: var(--week-accent, rgb(38, 166, 86));
+  color: #FFFFFF;
+}
+
+/* Seçili Haftanın Tam Odak Çalışma Alanı (Açık Gri Vurgu veya %30 Spektrum Vurgu) */
+.week-workspace {
+  margin: 0;
+  padding: 26px 28px;
+  border-radius: var(--radius-window);
+  background: linear-gradient(135deg, rgba(185, 191, 200, 0.34) 0%, rgba(185, 191, 200, 0.14) 30%, #F1F2F4 32%, #F1F2F4 100%);
+  border: 1.5px solid #C5CBD4;
+  border-left: 7px solid #AEB4BE;
+  color: #2B2E33;
+  box-shadow: var(--shadow-card-hover);
+  transition: background 0.55s ease, border-color 0.55s ease;
+}
+
+.week-workspace.is-done {
+  background: linear-gradient(
+    135deg,
+    var(--week-accent-soft, rgba(38, 166, 86, 0.28)) 0%,
+    var(--week-accent-faint, rgba(38, 166, 86, 0.10)) 30%,
+    #FAF8F2 32%,
+    #FAF8F2 100%
+  );
+  border-color: var(--week-accent-border, rgba(38, 166, 86, 0.55));
+  border-left: 7px solid var(--week-accent, rgb(38, 166, 86));
+}
+
+.week-workspace__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1.5px dashed rgba(90, 96, 106, 0.32);
+}
+
+.week-workspace__head h2 {
+  margin: 6px 0 4px;
+  font-family: var(--font-book);
+  font-size: clamp(1.3rem, 2.3vw, 1.72rem);
+  color: #22252A;
+}
+
+.week-workspace__head p {
+  color: #484E57;
+}
+
+.week-workspace__subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.week-mini-check {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(255, 253, 247, 0.94);
+  border: 1.5px solid rgba(143, 166, 104, 0.45);
+}
+
+.week-mini-check h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-book);
+  font-size: 1.12rem;
+  color: var(--nature-moss);
+}
+
+.mini-q-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid rgba(181, 164, 129, 0.45);
+  margin-bottom: 12px;
+}
+
+.mini-q-card:last-child {
+  margin-bottom: 0;
+}
+
+.mini-q-card__text {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+}
+
+.test-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Yıllık Planın Altındaki Tarih Şeridi ve Üst Atlama Butonu */
+.mode-tab--jump {
+  margin-left: auto;
+  border-style: dashed;
+  border-color: var(--nature-olive);
+  color: var(--nature-moss);
+  background: var(--nature-sun-soft);
+}
+
+.embedded-timeline {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 2px dashed rgba(143, 166, 104, 0.55);
+}
+
+.embedded-timeline__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.embedded-timeline__head h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-book);
+  font-size: 1.45rem;
+}
+
+.embedded-timeline__head p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   Dünya Haritası (Sadece Ülkeler, Konumları ve İsimleri)
+   ========================================================================== */
+
+.world-map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.world-map-search {
+  flex: 1 1 220px;
+  max-width: 320px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--paper-border);
+  background: #FFFDF7;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.world-map-search:focus {
+  border-color: var(--nature-olive);
+  box-shadow: 0 0 0 3px rgba(143, 166, 104, 0.25);
+  outline: none;
+}
+
+.world-map-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--nature-meadow-soft);
+  border: 1px solid rgba(143, 166, 104, 0.45);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--nature-moss);
+}
+
+.world-map-stage {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #CFE4F0 0%, #DFEEF6 50%, #CFE4F0 100%);
+  border: 1.5px solid rgba(111, 133, 76, 0.5);
+  box-shadow: inset 0 0 32px rgba(34, 68, 92, 0.14);
+}
+
+.world-map-zoom-controls {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wm-zoom-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(111, 133, 76, 0.55);
+  background: rgba(252, 249, 238, 0.94);
+  color: var(--ink-primary);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px rgba(42, 48, 38, 0.16);
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.wm-zoom-btn:hover {
+  background: var(--nature-meadow-soft);
+  transform: scale(1.05);
+}
+
+.world-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.world-map-svg.is-dragging {
+  cursor: grabbing;
+}
+
+.wm-ocean {
+  fill: url(#wm-ocean-grad);
+}
+
+.wm-grid-line {
+  stroke: rgba(74, 114, 138, 0.22);
+  stroke-width: 0.55;
+  stroke-dasharray: 3 3;
+}
+
+.wm-equator {
+  stroke: rgba(184, 90, 68, 0.45);
+  stroke-width: 0.85;
+}
+
+.wm-country-path {
+  fill: #D5E0BE;
+  stroke: #6E8254;
+  stroke-width: 0.45;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 0.16s ease, opacity 0.16s ease;
+}
+
+.wm-country-path:nth-of-type(3n+1) {
+  fill: #DCE4C4;
+}
+
+.wm-country-path:nth-of-type(3n+2) {
+  fill: #CDDBB4;
+}
+
+.wm-country-path:hover {
+  fill: #E6C775;
+}
+
+.wm-country-path.is-active {
+  fill: #C95B46;
+  stroke: #6E2316;
+  stroke-width: 1.2;
+}
+
+.wm-country-path.is-dimmed {
+  opacity: 0.28;
+}
+
+.wm-country-dot {
+  fill: #465A2E;
+  stroke: #FFFDF7;
+  stroke-width: 0.9;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.wm-country-dot.is-active {
+  fill: #8E2416;
+  stroke: #FFF7D6;
+  stroke-width: 1.5;
+}
+
+.wm-country-label {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  fill: #242A1E;
+  paint-order: stroke;
+  stroke: rgba(255, 253, 247, 0.94);
+  stroke-width: 2.2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.wm-country-label.is-active {
+  fill: #7F1D12;
+  font-weight: 800;
+}
+
+.wm-country-label.is-dimmed {
+  opacity: 0.18;
+}
+
+.world-map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  max-height: 128px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+
+.world-map-chip {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(181, 164, 129, 0.55);
+  background: #FFFDF7;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.world-map-chip:hover,
+.world-map-chip.is-active {
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-olive);
+  color: var(--nature-moss);
+}
+
+/* ==========================================================================
+   Karanlık Orman Modu (theme-dark-forest) Tam Okunabilirlik Katmanı
+   (Aydınlık temaya geçildiğinde bu kurallar devre dışı kalır ve eski haline döner)
+   ========================================================================== */
+
+.theme-dark-forest {
+  --ink-primary: #F2F4EA;
+  --ink-secondary: #C8D5C4;
+  --ink-muted: #9FB39E;
+  --nature-moss: #C8E28D;
+  --nature-olive: #A2C76C;
+  --nature-sage: #8BB55E;
+  --nature-meadow-soft: rgba(162, 199, 108, 0.2);
+  --nature-sun-soft: rgba(233, 217, 126, 0.18);
+  --paper-border: rgba(183, 212, 122, 0.34);
+}
+
+.theme-dark-forest .pyramid-hud,
+.theme-dark-forest .topic-sidebar,
+.theme-dark-forest .lesson-article,
+.theme-dark-forest .activity-card,
+.theme-dark-forest .quiz-box,
+.theme-dark-forest .quiz-unit-item,
+.theme-dark-forest .timeline-item,
+.theme-dark-forest .glossary-card,
+.theme-dark-forest .notes-editor-card,
+.theme-dark-forest .notes-list-panel,
+.theme-dark-forest .unit-pill {
+  background: rgba(18, 33, 25, 0.9);
+  border-color: rgba(183, 212, 122, 0.32);
+  color: #F2F4EA;
+}
+
+.theme-dark-forest .lesson-card,
+.theme-dark-forest .coord-point-box,
+.theme-dark-forest .coord-svg-wrap,
+.theme-dark-forest .match-card,
+.theme-dark-forest .quiz-option,
+.theme-dark-forest .quiz-topic-toggle,
+.theme-dark-forest .error-table-wrap,
+.theme-dark-forest .note-item,
+.theme-dark-forest .red-topic-box,
+.theme-dark-forest .glossary-search,
+.theme-dark-forest .world-map-search,
+.theme-dark-forest .form-field textarea,
+.theme-dark-forest .mini-q-card,
+.theme-dark-forest .week-review-row,
+.theme-dark-forest .summary-stat {
+  background: rgba(12, 24, 18, 0.94);
+  border-color: rgba(183, 212, 122, 0.34);
+  color: #F0F3E8;
+}
+
+.theme-dark-forest .glossary-search::placeholder,
+.theme-dark-forest .world-map-search::placeholder,
+.theme-dark-forest .form-field textarea::placeholder {
+  color: rgba(186, 202, 184, 0.6);
+}
+
+.theme-dark-forest .week-mini-check {
+  background: rgba(15, 29, 22, 0.92);
+  border-color: rgba(183, 212, 122, 0.36);
+  color: #F0F3E8;
+}
+
+.theme-dark-forest .week-review-row.is-wrong {
+  background: rgba(178, 74, 62, 0.22);
+  border-left-color: #E88274;
+  color: #F8EAE6;
+}
+
+.theme-dark-forest .bilgi-kutusu {
+  background: linear-gradient(135deg, rgba(44, 72, 49, 0.45) 0%, rgba(74, 66, 36, 0.38) 100%);
+  border-color: rgba(183, 212, 122, 0.4);
+  color: #F0F3E8;
+}
+
+.theme-dark-forest .red-zone-banner {
+  background: linear-gradient(135deg, rgba(142, 48, 37, 0.34) 0%, rgba(44, 34, 28, 0.78) 100%);
+  border-color: rgba(224, 122, 108, 0.45);
+  border-left-color: #E27A6C;
+}
+
+.theme-dark-forest .red-unit-card {
+  background: rgba(34, 21, 20, 0.9);
+  border-color: rgba(224, 122, 108, 0.42);
+  color: #F2ECE9;
+}
+
+.theme-dark-forest .red-unit-card__title,
+.theme-dark-forest .red-topic-box h4,
+.theme-dark-forest .red-zone-banner h2 {
+  color: #F5B2A8;
+}
+
+.theme-dark-forest .red-topic-box li {
+  color: #F0ECE8;
+}
+
+.theme-dark-forest .mode-tab,
+.theme-dark-forest .filter-chip,
+.theme-dark-forest .topic-btn,
+.theme-dark-forest .mini-btn,
+.theme-dark-forest .world-map-chip {
+  background: rgba(20, 38, 29, 0.92);
+  border-color: rgba(183, 212, 122, 0.36);
+  color: #EFF2E6;
+}
+
+.theme-dark-forest .mode-tab:hover,
+.theme-dark-forest .filter-chip:hover,
+.theme-dark-forest .filter-chip.is-active,
+.theme-dark-forest .world-map-chip:hover,
+.theme-dark-forest .world-map-chip.is-active {
+  background: rgba(45, 78, 54, 0.92);
+  border-color: #C8E28D;
+  color: #F5F7EC;
+}
+
+.theme-dark-forest .mode-tab--red {
+  border-color: rgba(224, 122, 108, 0.52);
+  color: #F5B2A8;
+  background: rgba(142, 48, 37, 0.24);
+}
+
+.theme-dark-forest .mode-tab--red:hover,
+.theme-dark-forest .mode-tab--red:focus-visible {
+  background: rgba(169, 68, 56, 0.38);
+  border-color: #F0998D;
+}
+
+.theme-dark-forest .mode-tab--green {
+  border-color: rgba(162, 199, 108, 0.58);
+  color: #C8E28D;
+  background: rgba(111, 133, 76, 0.24);
+}
+
+.theme-dark-forest .mode-tab--jump {
+  background: rgba(233, 217, 126, 0.16);
+  border-color: rgba(233, 217, 126, 0.55);
+  color: #EFE39E;
+}
+
+.theme-dark-forest .quiz-unit-topics {
+  background: rgba(12, 22, 17, 0.8);
+}
+
+.theme-dark-forest .quiz-option:hover:not(:disabled),
+.theme-dark-forest .match-card:hover:not(:disabled) {
+  background: rgba(38, 66, 48, 0.92);
+  border-color: #C8E28D;
+  color: #FFFFFF;
+}
+
+.theme-dark-forest .quiz-option.is-correct,
+.theme-dark-forest .match-card.is-matched {
+  background: rgba(94, 148, 72, 0.34);
+  border-color: #A2C76C;
+  color: #E8F5D4;
+}
+
+.theme-dark-forest .quiz-option.is-wrong,
+.theme-dark-forest .match-card.is-wrong {
+  background: rgba(184, 78, 62, 0.34);
+  border-color: #E88274;
+  color: #FFDCD6;
+}
+
+.theme-dark-forest .quiz-feedback {
+  background: rgba(45, 76, 52, 0.48);
+  border-color: rgba(162, 199, 108, 0.55);
+  color: #F0F4E8;
+}
+
+.theme-dark-forest .quiz-feedback.is-wrong {
+  background: rgba(146, 62, 48, 0.36);
+  border-color: rgba(232, 130, 116, 0.58);
+  color: #FCEAE6;
+}
+
+.theme-dark-forest .match-card.is-selected {
+  background: rgba(233, 217, 126, 0.22);
+  border-color: #E9D97E;
+  color: #FFFBE0;
+}
+
+.theme-dark-forest .error-table thead {
+  background: rgba(36, 62, 46, 0.88);
+}
+
+.theme-dark-forest .error-table th,
+.theme-dark-forest .error-table td {
+  border-bottom-color: rgba(183, 212, 122, 0.24);
+  color: #EEF2E6;
+}
+
+.theme-dark-forest .summary-stat__num--good {
+  color: #B4DC7E;
+}
+
+.theme-dark-forest .summary-stat__num--bad {
+  color: #F29C8E;
+}
+
+.theme-dark-forest .missing-weeks-box {
+  background: rgba(66, 58, 30, 0.42);
+  border-color: rgba(233, 217, 126, 0.48);
+}
+
+.theme-dark-forest .missing-week-chip {
+  background: rgba(142, 48, 37, 0.32);
+  border-color: #E88274;
+  color: #FFDCD6;
+}
+
+.theme-dark-forest .missing-week-chip:hover {
+  background: rgba(178, 74, 62, 0.48);
+}
+
+/* Karanlık Tema: 36 Haftalık Kartlar & Haftalık Çalışma Alanı */
+.theme-dark-forest .week-card {
+  background: linear-gradient(135deg, rgba(160, 170, 182, 0.26) 0%, rgba(160, 170, 182, 0.1) 30%, rgba(22, 34, 28, 0.94) 32%, rgba(22, 34, 28, 0.94) 100%);
+  border-color: rgba(160, 172, 180, 0.36);
+  border-left-color: #8C96A2;
+  color: #F0F3E8;
+}
+
+.theme-dark-forest .week-card:hover {
+  border-color: rgba(196, 208, 214, 0.56);
+  border-left-color: #B2BCC8;
+}
+
+.theme-dark-forest .week-card.is-done {
+  background: linear-gradient(
+    135deg,
+    var(--week-accent-soft, rgba(38, 166, 86, 0.32)) 0%,
+    var(--week-accent-faint, rgba(38, 166, 86, 0.12)) 30%,
+    rgba(19, 34, 26, 0.95) 32%,
+    rgba(19, 34, 26, 0.95) 100%
+  );
+  border-color: var(--week-accent-border, rgba(162, 199, 108, 0.55));
+  border-left: 6px solid var(--week-accent, rgb(38, 166, 86));
+  color: #F2F5EC;
+}
+
+.theme-dark-forest .week-card h3 {
+  color: #F5F7EE;
+}
+
+.theme-dark-forest .week-card__goal {
+  color: #CEDAD0;
+}
+
+.theme-dark-forest .week-card__focus {
+  color: #A8BAB0;
+}
+
+.theme-dark-forest .week-badge {
+  background: rgba(176, 188, 198, 0.24);
+  color: #EEF2F6;
+}
+
+.theme-dark-forest .week-term {
+  color: #B8C6BE;
+}
+
+.theme-dark-forest .week-card__actions {
+  border-top-color: rgba(183, 212, 122, 0.24);
+}
+
+.theme-dark-forest .week-done-btn,
+.theme-dark-forest .week-action-btn {
+  background: rgba(16, 29, 22, 0.92);
+  border-color: rgba(183, 212, 122, 0.38);
+  color: #F0F3E8;
+}
+
+.theme-dark-forest .week-done-btn:hover,
+.theme-dark-forest .week-action-btn:hover {
+  background: rgba(38, 66, 48, 0.92);
+  border-color: #C8E28D;
+  color: #FFFFFF;
+}
+
+.theme-dark-forest .week-workspace {
+  background: linear-gradient(135deg, rgba(160, 170, 182, 0.26) 0%, rgba(160, 170, 182, 0.1) 30%, rgba(18, 30, 24, 0.96) 32%, rgba(18, 30, 24, 0.96) 100%);
+  border-color: rgba(160, 172, 180, 0.42);
+  border-left-color: #8C96A2;
+  color: #F0F3E8;
+}
+
+.theme-dark-forest .week-workspace.is-done {
+  background: linear-gradient(
+    135deg,
+    var(--week-accent-soft, rgba(38, 166, 86, 0.32)) 0%,
+    var(--week-accent-faint, rgba(38, 166, 86, 0.12)) 30%,
+    rgba(17, 31, 24, 0.96) 32%,
+    rgba(17, 31, 24, 0.96) 100%
+  );
+  border-color: var(--week-accent-border, rgba(162, 199, 108, 0.55));
+  border-left: 7px solid var(--week-accent, rgb(38, 166, 86));
+}
+
+.theme-dark-forest .week-workspace__head {
+  border-bottom-color: rgba(183, 212, 122, 0.28);
+}
+
+.theme-dark-forest .week-workspace__head h2 {
+  color: #F6F8F0;
+}
+
+.theme-dark-forest .week-workspace__head p {
+  color: #C8D5C4;
+}
+
+/* Karanlık Tema: Dünya Haritası & Koordinat SVG */
+.theme-dark-forest .world-map-stage {
+  background: linear-gradient(180deg, #0B1D26 0%, #102A36 50%, #0B1D26 100%);
+  border-color: rgba(183, 212, 122, 0.36);
+}
+
+.theme-dark-forest .wm-zoom-btn {
+  background: rgba(16, 32, 24, 0.94);
+  border-color: rgba(183, 212, 122, 0.44);
+  color: #F2F4EA;
+}
+
+.theme-dark-forest .wm-zoom-btn:hover {
+  background: rgba(38, 68, 50, 0.96);
+  border-color: #C8E28D;
+}
+
+.theme-dark-forest .wm-ocean {
+  fill: url(#wm-ocean-grad-dark);
+}
+
+.theme-dark-forest .wm-grid-line {
+  stroke: rgba(176, 210, 224, 0.18);
+}
+
+.theme-dark-forest .wm-equator {
+  stroke: rgba(232, 130, 116, 0.52);
+}
+
+.theme-dark-forest .wm-country-path {
+  fill: #243E30;
+  stroke: #6E9162;
+}
+
+.theme-dark-forest .wm-country-path:nth-of-type(3n+1) {
+  fill: #2A4636;
+}
+
+.theme-dark-forest .wm-country-path:nth-of-type(3n+2) {
+  fill: #1F372B;
+}
+
+.theme-dark-forest .wm-country-path:hover {
+  fill: #5B7844;
+}
+
+.theme-dark-forest .wm-country-path.is-active {
+  fill: #D16250;
+  stroke: #FFE2A8;
+}
+
+.theme-dark-forest .wm-country-dot {
+  fill: #D8E68C;
+  stroke: #0D1E16;
+}
+
+.theme-dark-forest .wm-country-dot.is-active {
+  fill: #FFE18A;
+  stroke: #5E1A12;
+}
+
+.theme-dark-forest .wm-country-label {
+  fill: #F3F6EC;
+  stroke: rgba(8, 19, 16, 0.94);
+}
+
+.theme-dark-forest .wm-country-label.is-active {
+  fill: #FFE18A;
+}
+
+.theme-dark-forest .flashcard {
+  background: linear-gradient(155deg, rgba(24, 42, 32, 0.96) 0%, rgba(16, 29, 22, 0.96) 100%);
+  color: #F2F4EA;
+}
+
+.theme-dark-forest .pyramid-bg {
+  fill: rgba(143, 166, 104, 0.16);
+}
+
+.theme-dark-forest .pyramid-outline {
+  stroke: #B9C89A;
+}
+
+.theme-dark-forest .error-cell--wrong {
+  color: #F29C8E;
+}
+
+.theme-dark-forest .error-cell--correct {
+  color: #A9C97E;
+}
+
+@media (max-width: 960px) {
+  .weeks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .pyramid-hud,
+  .weeks-grid,
+  .week-stats-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 900px) {
