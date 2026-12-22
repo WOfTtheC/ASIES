@@ -35,17 +35,14 @@
 
 ## 3. Matematik Dersi Sorumlusu (`ders/math`)
 - **Üye:** İsmail Hakkı Çamlıbel (`@77hakkibaba77-maker`)
-- **Son Güncelleme:** 2026-12-21
-- **Durum:** 36 Haftalık Oyunlaştırılmış MEB 2025 TYMM Sürümü Tamamlandı
+- **Son Güncelleme:** 2026-12-22
+- **Durum:** Temiz, Sade & İnteraktif 36 Haftalık Sürüm Tamamlandı
 - **Yapılanlar:**
   - `readme/ekip.md` kaydı ve `setup-protection.ps1 -Role math` kurulumu tamamlandı.
-  - MEB 2025 TYMM 6. Sınıf Matematik 1. Kitap (224 sayfa, 4 Tema) baştan sona taranarak `library/math/` modülü BMG Final yönergelerine uygun **36 haftalık oyunlaştırılmış öğrenme platformuna** yükseltildi (`index.html`, `math.css`, `math-weeks-data.js`, `math.js`, `mathnotes.html`, `mathagentcore.md`):
-    - **36 Haftalık Görsel Yol Haritası** (kilitli/aktif/tamamlandı düğüm ağı + Serbest Gezinme anahtarı; Hafta 1–18 birebir MEB 1. Kitap, Hafta 19–36 2. Dönem).
-    - **Mikro-Öğrenme & SVG Görseller** (5–8 dakikalık özetler, Bilgi Kutusu, çözümlü örnek, tek tıkla `AsiesDB.notes` kaydı).
-    - **4 Soru Tipli & Kademeli İpuçlu (Scaffolding) Mini Quizler** (Çoktan Seçmeli, Doğru/Yanlış, Boşluk Doldurma, Eşleştirme + yapıcı geri bildirim).
-    - **Akıllı Hata Kutusu & Aralıklı Tekrar** (yanlış sorular otomatik kaydedilir, doğru çözerek +1 Kalp ve +20 XP kazanılır).
-    - **Oyunlaştırma HUD & Başarım:** Günlük Seri + Seri Dondurma, XP & Günlük 100 XP Hedefi, Seviye, 5 Can (Kalp), 8 Rozet, Haftalık 6. Sınıf Ligi ve Tema Bazlı Güçlü/Güçsüz Konu Raporu.
-    - **4 Canlı Matematik Laboratuvarı:** Bölünebilme/Asal/Aralarında Asal Makinesi, Deneysel Olasılık Simülatörü (0–1 Spektrumu), Devirli Ondalık & Uzunluk Merdiveni, Kök-Yaprak & Merkezî Eğilim Hesaplayıcı.
+  - MEB 2025 TYMM 6. Sınıf Matematik 1. Kitap (224 sayfa, 4 Tema) + 2. Dönem konuları **36 haftalık yatay ilerleme şeridi** ve sade, akıcı 4 sekmeli yapıyla güncellendi (`library/math/index.html`, `math.css`, `math-weeks-data.js`, `math-interactive.js`, `math.js`, `mathnotes.html`).
+  - **36 Haftanın Her Biri İçin Konuya Özel İnteraktif Görsel Görevler** (`math-interactive.js`): Pasta kesme & dilim seçme (oran-orantı, kesirler, çember), sayı/asal eleme tahtası, kavanoz & olasılık spektrumu, sayı doğrusu/uzunluk cetveli, cebir terazisi, canlı açı/alan kurucusu ve küp/ortalama dengeleme.
+  - **Ana Sayfa Ses & Melodi Entegrasyonu:** `web_sitesi/js/book-audio.js` ve 5 melodi + ses ayarı menüsü Matematik sayfasına birebir bağlandı.
+  - **21 Çevrilebilir Bilgi Kartı**, **Doğru–Yanlış Analiz Merkezi + Hatalarımı Tekrar Çöz**, **Altın (🪙) Ödül Mağazası** (ekstra kalp, seri dondurma, profil unvanları), **8 Başarı Rozeti**, **Haftalık Lig** ve `AsiesDB.notes` (`'math'`) not defteri tamamlandı.
 - **Sıradaki Adım:** Tarayıcıda test etmek ve `ders/math` dalına commit/push yapmak.
 
 ---
