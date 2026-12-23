@@ -58,10 +58,12 @@
 
 ## 6. Hüseyin Batuhan Çırnaz — İngilizce Dersi Sorumlusu (`ders/eng`)
 - **Üye:** Hüseyin Batuhan Çırnaz (`@batuhancirnaz266`)
-- **Son Güncelleme:** 2026-12-22
-- **Durum:** İlk Sürüm Tamamlandı
+- **Son Güncelleme:** 2026-12-23
+- **Durum:** 36 Haftalık Plan & Hata Düzeltmesi Tamamlandı / PR Hazır
 - **Yapılanlar:**
   - `library/eng/engagentcore.md` oluşturuldu ve 3 PDF kaynağına (2026–2027 MEB 6. Sınıf Ders Kitabı, ÇKÇKL Workbook, Unit 3: Downtown) dayalı 8 temalık müfredat veri bankası (`library/eng/js/data-part1.js`, `data-part2.js`) hazırlandı.
   - Ortak ASIES kitap teması (`web_sitesi/css/theme.css`, `paper-canvas.js`) ve `AsiesDB` ile tam uyumlu etkileşimli İngilizce sitesi (`library/eng/index.html`, `css/eng.css`, `js/eng-app.js`) geliştirildi: konu anlatımı + 3 soruluk kontrol, konu seçmeli özetler ve anahtar kelimeler, tıklanabilir kelimeli paragraflar, interaktif paragraf oluşturucu, sıralı kilitli 4 etkinlik, 5 dk / 3 can / bomba patlama animasyonlu 10 soruluk süreli test, ilerleme barı, global arama, aydınlık/karanlık mod ve animasyonlu yan kenar kelime/figür rayları eklendi.
   - Ana menüdeki **Notlarım → İngilizce** penceresiyle canlı bağlantılı `library/eng/engnotes.html` oluşturuldu.
-- **Sıradaki Adım:** Tarayıcıda kullanıcı testi yapmak, gerekirse içerik/görsel ince ayarları eklemek ve `ders/eng` dalında GitHub'a PR göndermek.
+  - `library/eng/css/eng.css` içinde `.notes-drawer { display: flex }` kuralının `[hidden]` niteliğini ezerek not defterinin sayfa açılışında ekranı kapatmasına ve `×` düğmesiyle kapanmamasına yol açan hata giderildi (`[hidden] { display: none !important; }`, karanlık mod kapatma butonu stili ve `Escape` tuşuyla kapatma desteği eklendi).
+  - `library/eng/js/eng-weeks-data.js` ile 6. Sınıf İngilizce **36 Haftalık Ders & Çalışma Planı** (1. Dönem 1–18, 2. Dönem 19–36, yazılı hazırlık ve ara tatil tekrar haftaları, 8 Tema Mührü, haftalık görevler, sesli/not defteri bağlantılı hedef kelimeler ve 108 soruluk haftalık hızlı kontrol) eklendi ve `index.html`, `eng.css`, `eng-app.js` (6. sekme + global arama) ile entegre edildi.
+- **Sıradaki Adım:** Değişiklikleri `.\scripts\asies-git.ps1 save` ile `ders/eng` dalına gönderip GitHub'da `main` dalına Pull Request açmak (veya mevcut PR'ı güncellemek).
