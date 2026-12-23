@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ASIES — 6. Sınıf Matematik (36 Haftalık İnteraktif Çalışma Kitabı)</title>
-  <meta name="description" content="MEB 2025 TYMM 6. Sınıf Matematik: 36 haftalık ilerleme şeridi, pasta kesme ve terazi gibi konuya özel interaktif sorular, bilgi kartları, doğru-yanlış analizi, ödül mağazası ve ASIES müzikleri.">
+  <title>Matematik (II. Bölüm) — ASIES 6. Sınıf Çalışma Kitabı</title>
+  <meta name="description" content="MEB 2025 TYMM 6. Sınıf Matematik: 36 haftalık Sayı Seyyahı yol haritası, konuya özel interaktif etkinlikler, 4 canlı atölye, 4 oyun, test & hata defteri, bilgi kartları ve ödül sandığı.">
   <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
   <link rel="stylesheet" href="math.css">
   <script>
@@ -19,6 +19,7 @@
   <script src="../../web_sitesi/js/book-audio.js" defer></script>
   <script src="math-weeks-data.js" defer></script>
   <script src="math-interactive.js" defer></script>
+  <script src="math-activities.js" defer></script>
   <script src="math.js" defer></script>
 </head>
 <body>
@@ -26,165 +27,262 @@
   <canvas id="asies-forest-canvas" aria-hidden="true"></canvas>
 
   <div class="book-shell">
-    <!-- Sade Üst Başlık & Ana Sayfa Ses/Tema Kontrolleri -->
+    <!-- Üst Kitap Başlığı (ASIES Ana Site ile Birebir Uyumlu) -->
     <header class="book-header">
-      <a class="book-brand" href="../../web_sitesi/index.html" aria-label="ASIES Ana Sayfa">
+      <a class="book-brand" href="../../web_sitesi/index.html" aria-label="ASIES Ana Kitaba Dön">
         <div class="book-emblem" aria-hidden="true">π</div>
         <div class="book-title-group">
-          <h1>6. Sınıf Matematik</h1>
-          <p class="book-subtitle">ASIES • 36 Haftalık İnteraktif Çalışma Kitabı</p>
+          <h1>Matematik <span class="math-chapter-tag">II. Bölüm</span></h1>
+          <p class="book-subtitle">MEB 2025 TYMM 6. Sınıf • 36 Haftalık Sayı Seyyahı Kitabı</p>
         </div>
       </a>
 
-      <nav class="book-nav" aria-label="Matematik üst menü">
-        <a class="bookmark-pill" href="../../web_sitesi/index.html">← Ana Kitap</a>
-        <button type="button" class="bookmark-pill" data-theme-toggle aria-label="Tema değiştir">
+      <nav class="book-nav" aria-label="Matematik dersi üst menü">
+        <button type="button" class="bookmark-pill" data-theme-toggle aria-label="Aydınlık ve Karanlık Orman modu arasında geçiş yap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <span data-theme-label>Karanlık Mod</span>
         </button>
+
         <button type="button" class="bookmark-pill" id="audio-menu-btn" popovertarget="audio-menu" aria-label="Ses ve melodi ayarları">
-          <span>🎵 Ses &amp; Melodi</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>Ses &amp; Melodi</span>
         </button>
-        <a class="bookmark-pill bookmark-pill--accent" href="mathnotes.html">
-          📝 Notlarım<span id="math-notes-count"></span>
+
+        <a class="bookmark-pill" href="mathnotes.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Notlarım</span>
+          <span class="math-pill-count" id="math-notes-count">0</span>
         </a>
+
+        <a class="bookmark-pill bookmark-pill--accent" href="../../web_sitesi/index.html">&larr; Ana Kitap</a>
       </nav>
     </header>
 
-    <section class="book-intro">
-      <p class="book-intro__text" id="math-welcome">
-        Hoş geldin! <strong>36 Haftalık Matematik</strong> yolculuğunda kısa derslerle öğren, pasta kesme ve terazi gibi interaktif sorularla eğlen, altın ve rozet topla!
-      </p>
-      <div class="book-intro__meta" id="ribbon-pct">0 / 36 Hafta • %0</div>
-    </section>
-
-    <!-- Kompakt Oyunlaştırma HUD Şeridi -->
-    <section class="math-hud" aria-label="Oyunlaştırma durumu">
-      <div class="hud-card">
-        <div class="hud-icon" aria-hidden="true">🔥</div>
-        <div class="hud-body">
-          <span class="hud-label">Seri</span>
-          <span class="hud-value" id="hud-streak">1 Günlük Seri</span>
-          <span class="hud-sub" id="hud-streak-sub">❄️ 1 Dondurma</span>
+    <!-- Tek Kompakt İlerleme, XP/Altın/Seri & 7 Tema Mührü Şeridi -->
+    <section class="math-compact-hud" aria-label="Sayı Seyyahı ilerleme özeti">
+      <div>
+        <div class="math-compact-hud__top">
+          <span class="math-compact-hud__hello" id="math-greeting">Hoş geldin <strong>Sayı Seyyahı</strong>!</span>
+          <span class="math-rank-chip" id="math-rank-badge">Sayfa I • Sayı Çırağı</span>
+          <span class="math-hud-pill" id="stat-xp">0 XP</span>
+          <span class="math-hud-pill" id="stat-coins">🪙 30</span>
+          <span class="math-hud-pill" id="stat-streak">🔥 1 Gün</span>
+        </div>
+        <div class="math-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="math-progress-track">
+          <div class="math-progress-fill" id="math-progress-fill"></div>
+        </div>
+        <div class="math-compact-hud__meta">
+          <span id="math-progress-text">0 / 36 Hafta (%0)</span>
+          <span id="math-terms-summary">1. Dönem: 0/18 • 2. Dönem: 0/18</span>
         </div>
       </div>
 
-      <div class="hud-card">
-        <div class="hud-icon" aria-hidden="true">⚡</div>
-        <div class="hud-body">
-          <span class="hud-label">XP &amp; Günlük Hedef</span>
-          <span class="hud-value" id="hud-xp">0 XP • Sv. 1</span>
-          <div class="hud-bar"><div class="hud-bar__fill" id="hud-xp-bar"></div></div>
+      <div class="math-compact-hud__seals">
+        <div class="math-seals-head">
+          <span>7 Tema Mührü (<strong id="stat-seals">0/7</strong>)</span>
+          <button type="button" class="math-mini-btn" id="hud-mistakes-shortcut" title="Yanlış yaptığın soruları tekrar çöz">
+            Hata Defteri: <strong id="stat-mistakes">0</strong>
+          </button>
         </div>
-      </div>
-
-      <div class="hud-card">
-        <div class="hud-icon" aria-hidden="true">🪙</div>
-        <div class="hud-body">
-          <span class="hud-label">Ödül Altını</span>
-          <span class="hud-value" id="hud-coins">30 Altın</span>
-          <span class="hud-sub">Ödül mağazasında harca</span>
-        </div>
-      </div>
-
-      <div class="hud-card">
-        <div class="hud-icon" aria-hidden="true">❤️</div>
-        <div class="hud-body">
-          <span class="hud-label">Canlar</span>
-          <span class="hud-value" id="hud-hearts">❤️❤️❤️❤️❤️</span>
-          <span class="hud-sub">Hata çözerek yenile</span>
-        </div>
+        <div class="math-seals-row" id="math-compact-seals" aria-label="Kazanılan Tema Mühürleri"></div>
       </div>
     </section>
 
-    <!-- 36 Haftalık Yatay İlerleme Şeridi -->
-    <section class="ribbon-card" aria-label="36 haftalık ilerleme şeridi">
-      <div class="ribbon-top">
-        <h2 class="ribbon-title">🗺️ 36 Haftalık İlerleme Şeridi (Hafta 1–18: 1. Kitap • Hafta 19–36: 2. Dönem)</h2>
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:700;cursor:pointer;">
-          <input type="checkbox" id="toggle-free-browse" checked>
-          <span>Tüm Haftalar Açık</span>
-        </label>
-      </div>
-      <div class="ribbon-strip" id="ribbon-strip"></div>
+    <!-- Günün Matematik Görevi (Ekstra Dikkat & Alışkanlık Güçlendirici) -->
+    <section class="daily-mission-bar" aria-label="Günün görevi">
+      <span id="daily-mission-text">🎯 <strong>Günün Görevi:</strong> 1 interaktif görev + 2 doğru soru çöz → <strong>+50 XP &amp; +30 🪙</strong></span>
+      <span class="math-unit-badge" id="daily-mission-status">0 / 3 Tamamlandı</span>
     </section>
 
-    <!-- 4 Temiz, Anlaşılır Sekme -->
-    <nav class="math-tabs" aria-label="Ana sekmeler">
-      <button type="button" class="math-tab-btn is-active" data-math-tab="lesson">📚 Ders &amp; İnteraktif</button>
-      <button type="button" class="math-tab-btn" data-math-tab="cards">🃏 Bilgi Kartları</button>
-      <button type="button" class="math-tab-btn" data-math-tab="analytics">
-        📊 Test &amp; Analiz <span class="tab-count-pill" id="mistakes-count-pill" style="display:none;">0</span>
+    <!-- 5 Ferah Ana Sekme -->
+    <nav class="math-tabs" role="tablist" aria-label="Matematik çalışma bölümleri">
+      <button type="button" class="math-tab is-active" role="tab" aria-selected="true" data-tab="roadmap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+        <span>36 Haftalık Plan</span>
       </button>
-      <button type="button" class="math-tab-btn" data-math-tab="rewards">🎁 Ödül &amp; Rozetler</button>
+      <button type="button" class="math-tab" role="tab" aria-selected="false" data-tab="labs">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+        <span>Matematik Atölyeleri</span>
+      </button>
+      <button type="button" class="math-tab" role="tab" aria-selected="false" data-tab="games">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+        <span>Oyunlar</span>
+      </button>
+      <button type="button" class="math-tab" role="tab" aria-selected="false" data-tab="quiz">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Testler &amp; Analiz</span>
+      </button>
+      <button type="button" class="math-tab" role="tab" aria-selected="false" data-tab="reference">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Kartlar &amp; Ödül Sandığı</span>
+      </button>
     </nav>
 
-    <main>
-      <!-- 1. SEKME: RAHAT AKIŞLI DERS + İNTERAKTİF SORU + MİNİ TEST -->
-      <section class="math-panel is-active" data-math-panel="lesson">
-        <article class="lesson-stage" id="lesson-stage" aria-live="polite"></article>
-      </section>
-
-      <!-- 2. SEKME: BİLGİ KARTLARI -->
-      <section class="math-panel" data-math-panel="cards">
-        <div class="ribbon-top" style="margin-bottom:14px;">
-          <div class="math-input-row">
-            <label for="cards-theme-filter"><strong>Tema Seç:</strong></label>
-            <select id="cards-theme-filter" class="math-select">
-              <option value="all">Tüm Bilgi Kartları (21 Kart)</option>
-            </select>
+    <main id="math-main-content">
+      <!-- 1. SEKME: 36 HAFTALIK PLAN -->
+      <section id="panel-roadmap" role="tabpanel">
+        <div id="roadmap-overview-view">
+          <div class="math-section-bar">
+            <div class="math-filter-group" role="group" aria-label="Dönem filtresi">
+              <button type="button" class="math-chip is-active" data-term-filter="all">Tüm Yıl (36 Hafta)</button>
+              <button type="button" class="math-chip" data-term-filter="1">1. Dönem (Hafta 1–18)</button>
+              <button type="button" class="math-chip" data-term-filter="2">2. Dönem (Hafta 19–36)</button>
+            </div>
+            <div class="math-filter-group" style="align-items:center;">
+              <label style="font-size:0.84rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="toggle-free-browse" checked> Tüm Haftalar Açık
+              </label>
+              <button type="button" class="bookmark-pill bookmark-pill--accent" id="roadmap-continue-btn">Aktif Haftaya Git &rarr;</button>
+              <button type="button" class="bookmark-pill" id="open-certificate-btn">★ Baş Bilge Belgesi</button>
+            </div>
           </div>
-          <span class="math-unit-badge">Kartı çevir ve "Öğrendim" diyerek +5 XP kazan!</span>
+
+          <div class="roadmap-themes" id="math-roadmap-container"></div>
         </div>
-        <div class="cards-grid" id="cards-grid"></div>
+
+        <div id="week-detail-view" hidden>
+          <div class="math-breadcrumb">
+            <button type="button" class="bookmark-pill" id="back-to-roadmap-btn">&larr; 36 Haftalık Plana Dön</button>
+            <span class="math-unit-badge" id="week-detail-crumb"></span>
+          </div>
+          <article id="week-detail-content" class="lesson-stage"></article>
+        </div>
+
+        <div id="certificate-view" hidden>
+          <div class="math-breadcrumb">
+            <button type="button" class="bookmark-pill" id="back-from-cert-btn">&larr; 36 Haftalık Plana Dön</button>
+            <span class="math-unit-badge">Sayı Seyyahı Başarı Belgesi</span>
+          </div>
+          <div id="certificate-content"></div>
+        </div>
       </section>
 
-      <!-- 3. SEKME: DOĞRU–YANLIŞ ANALİZİ & HATALARIMI TEKRAR ÇÖZ -->
-      <section class="math-panel" data-math-panel="analytics">
-        <div class="two-col-grid">
+      <!-- 2. SEKME: MATEMATİK ATÖLYELERİ (4 Canlı Laboratuvar) -->
+      <section id="panel-labs" role="tabpanel" hidden>
+        <div class="math-section-bar">
+          <div>
+            <h2 class="math-section-title">Canlı Matematik Atölyeleri</h2>
+            <p class="math-section-desc">MEB 2025 TYMM 1. Kitap’ın 4 temasına özel etkileşimli laboratuvarlarla kuralları deneyerek keşfet.</p>
+          </div>
+        </div>
+        <div class="math-subtabs" role="tablist">
+          <button type="button" class="math-chip is-active" data-lab="div">1. Bölünebilme &amp; Asal Dedektörü</button>
+          <button type="button" class="math-chip" data-lab="prob">2. Deneysel Olasılık Simülatörü</button>
+          <button type="button" class="math-chip" data-lab="frac">3. Devirli Ondalık &amp; Uzunluk Merdiveni</button>
+          <button type="button" class="math-chip" data-lab="stat">4. Kök-Yaprak &amp; Merkezî Eğilim</button>
+        </div>
+        <div id="math-lab-stage"></div>
+      </section>
+
+      <!-- 3. SEKME: OYUNLAR (4 Eğlenceli Oyun) -->
+      <section id="panel-games" role="tabpanel" hidden>
+        <div class="math-section-bar">
+          <div>
+            <h2 class="math-section-title">Matematik Oyun Masası</h2>
+            <p class="math-section-desc">Pasta kes, zamana karşı yarış, cebir terazisini dengele ve formülleri eşleştirerek XP &amp; Altın kazan!</p>
+          </div>
+        </div>
+        <div class="math-subtabs" role="tablist">
+          <button type="button" class="math-chip is-active" data-game="piechef">1. 🍰 Pasta &amp; Oran Şefi</button>
+          <button type="button" class="math-chip" data-game="speed">2. ⚡ 60 Sn Hızlı İşlem &amp; BOM</button>
+          <button type="button" class="math-chip" data-game="balance">3. ⚖️ Cebir Terazi Ustası</button>
+          <button type="button" class="math-chip" data-game="match">4. 🧩 Formül Eşleştirme</button>
+        </div>
+        <div id="math-game-stage"></div>
+      </section>
+
+      <!-- 4. SEKME: TESTLER, DOĞRU-YANLIŞ ANALİZİ & HATA DEFTERİ -->
+      <section id="panel-quiz" role="tabpanel" hidden>
+        <div class="math-section-bar">
+          <div>
+            <h2 class="math-section-title">Tema Testleri, Doğru–Yanlış Analizi &amp; Hata Defteri</h2>
+            <p class="math-section-desc">İstediğin temadan test çöz, doğru–yanlış istatistiklerini izle ve hatalı sorularını tekrar çözerek altın kazan.</p>
+          </div>
+          <div class="math-filter-group">
+            <button type="button" class="bookmark-pill bookmark-pill--accent" id="start-mixed-quiz-btn">Karma 15 Soruluk Deneme</button>
+          </div>
+        </div>
+
+        <div id="quiz-play-view" hidden style="margin-bottom:18px;"></div>
+
+        <div class="two-col-grid" style="margin-bottom:18px;">
           <div class="panel-card">
-            <h2>📈 Doğru–Yanlış Geçmişim</h2>
+            <h3 style="margin:0 0 10px;font-family:var(--font-book);">📈 Doğru–Yanlış Geçmişim</h3>
             <div id="analytics-summary"></div>
           </div>
           <div class="panel-card">
-            <h2>🎯 Tema Bazlı Başarı Analizi</h2>
+            <h3 style="margin:0 0 10px;font-family:var(--font-book);">🎯 Tema Bazlı Başarı Oranım</h3>
             <div id="analytics-themes"></div>
           </div>
-          <div class="panel-card" style="grid-column: 1 / -1;">
-            <h2>🔁 Hatalarımı Tekrar Çöz (+20 XP, +10 🪙, +1 ❤️)</h2>
-            <div id="analytics-mistakes"></div>
-          </div>
         </div>
+
+        <div class="panel-card" style="margin-bottom:18px;">
+          <h3 style="margin:0 0 10px;font-family:var(--font-book);">🔁 Hata Defterim (Yanlışları Tekrar Çöz: +20 XP, +10 🪙)</h3>
+          <div id="analytics-mistakes"></div>
+        </div>
+
+        <div class="quiz-hub-grid" id="math-quiz-hub"></div>
       </section>
 
-      <!-- 4. SEKME: ÖDÜL MAĞAZASI, ROZETLER & HAFTALIK LİG -->
-      <section class="math-panel" data-math-panel="rewards">
-        <div class="two-col-grid">
-          <div class="panel-card">
-            <h2>🎁 Ödül Mağazası (Altın 🪙 ile Aç)</h2>
-            <div class="shop-grid" id="reward-shop"></div>
+      <!-- 5. SEKME: BİLGİ KARTLARI, HIZLI TEKRAR & ÖDÜL SANDIĞI -->
+      <section id="panel-reference" role="tabpanel" hidden>
+        <div class="math-section-bar">
+          <div>
+            <h2 class="math-section-title">Bilgi Kartları, Hızlı Tekrar &amp; Ödül Sandığı</h2>
+            <p class="math-section-desc">21 çevrilebilir formül kartı, 12 sınav öncesi hap bilgi ve altınlarınla açabileceğin ödül mağazası!</p>
           </div>
-          <div class="panel-card">
-            <h2>🏅 Başarı Rozetlerim (8 Rozet)</h2>
-            <div class="badges-grid" id="badges-grid"></div>
+          <div class="math-filter-group" role="tablist">
+            <button type="button" class="math-chip is-active" data-ref-view="cards">🃏 Bilgi Kartları (21)</button>
+            <button type="button" class="math-chip" data-ref-view="quick">⚡ Hızlı Tekrar (12)</button>
+            <button type="button" class="math-chip" data-ref-view="rewards">🎁 Ödül Mağazası &amp; Lig</button>
           </div>
-          <div class="panel-card" style="grid-column: 1 / -1;">
-            <h2>🏆 6. Sınıf Haftalık Liderlik Tablosu</h2>
-            <table class="league-table">
-              <thead><tr><th>Sıra</th><th>Öğrenci</th><th>XP</th><th>Seri</th></tr></thead>
-              <tbody id="league-tbody"></tbody>
-            </table>
+        </div>
+
+        <div id="ref-cards-view">
+          <div class="math-input-row" style="margin-bottom:14px;">
+            <input type="search" id="cards-search" class="math-num-input" placeholder="Kavram veya formül ara..." style="flex:1;">
+            <select id="cards-theme-filter" class="math-select"><option value="all">Tüm Temalar (21 Kart)</option></select>
+          </div>
+          <div class="cards-grid" id="cards-grid"></div>
+        </div>
+
+        <div id="ref-quick-view" hidden>
+          <div class="quick-grid" id="quick-grid"></div>
+        </div>
+
+        <div id="ref-rewards-view" hidden>
+          <div class="two-col-grid">
+            <div class="panel-card">
+              <h3 style="margin:0 0 10px;font-family:var(--font-book);">🎁 Ödül Mağazası (Altın 🪙 ile Aç)</h3>
+              <div class="shop-grid" id="reward-shop"></div>
+            </div>
+            <div class="panel-card">
+              <h3 style="margin:0 0 10px;font-family:var(--font-book);">🏅 Başarı Rozetlerim (8 Rozet)</h3>
+              <div class="badges-grid" id="badges-grid"></div>
+            </div>
+            <div class="panel-card" style="grid-column:1/-1;">
+              <h3 style="margin:0 0 10px;font-family:var(--font-book);">🏆 6. Sınıf Haftalık Liderlik Tablosu</h3>
+              <table class="league-table">
+                <thead><tr><th>Sıra</th><th>Öğrenci</th><th>XP</th><th>Seri</th></tr></thead>
+                <tbody id="league-tbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="book-footer">
-      <span>ASIES • 6. Sınıf Matematik (36 Hafta • MEB 2025 TYMM)</span>
-      <span class="book-footer__page-num">Sorumlu: İsmail Hakkı Çamlıbel</span>
+      <span>ASIES — 6. Sınıf Matematik (MEB 2025 TYMM • 36 Hafta)</span>
+      <button type="button" class="book-footer__replay" id="math-reset-btn">İlerlemeyi Sıfırla</button>
+      <span class="book-footer__page-num">— II. Bölüm: Matematik —</span>
     </footer>
   </div>
 
-  <!-- Ana Sayfa ile Birebir Aynı Ses & Melodi Kontrol Menüsü -->
+  <!-- Toast Bildirimi -->
+  <div class="math-toast" id="math-toast" role="status" aria-live="polite"></div>
+
+  <!-- Ortak Ses & Melodi Kontrol Menüsü (Ana Site ile Birebir) -->
   <div id="audio-menu" popover class="audio-popover" aria-label="Ses ve Melodi Kontrolü">
     <div class="audio-popover__header">
       <div>
@@ -193,7 +291,6 @@
       </div>
       <button type="button" class="notes-dialog__close" popovertarget="audio-menu" popovertargetaction="hide" aria-label="Menüyü kapat">&times;</button>
     </div>
-
     <div class="audio-popover__group">
       <div class="audio-popover__row">
         <label for="music-volume-slider" class="audio-popover__label">Melodi Ses Yüksekliği</label>
@@ -201,7 +298,6 @@
       </div>
       <input type="range" id="music-volume-slider" class="audio-slider" min="0" max="100" value="10">
     </div>
-
     <div class="audio-popover__group">
       <span class="audio-popover__label">Melodi Seçimi</span>
       <div class="audio-mode-list" role="group" aria-label="Melodi modu">
@@ -213,13 +309,10 @@
         <button type="button" class="audio-mode-btn" data-music-mode="jungle">5. Tropik Ada Macerası (Jungle)</button>
       </div>
     </div>
-
     <div class="audio-popover__toggles">
       <button type="button" class="bookmark-pill" id="music-toggle-btn"><span id="music-toggle-label">Müzik: Açık</span></button>
       <button type="button" class="bookmark-pill" id="sound-toggle-btn"><span id="sound-toggle-label">Sayfa Sesi: Açık</span></button>
     </div>
   </div>
-
-  <div class="math-toast" id="math-toast" role="status" aria-live="polite"></div>
 </body>
 </html>
