@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASIES — 6. Sınıf Fen Bilimleri (36 Haftalık MEB Yıllık Plan)</title>
+  <meta name="description" content="MEB 2026–2027 TYMM 6. Sınıf Fen Bilimleri 36 haftalık yıllık plan: gerçek tarihler, öğrenme çıktıları, neden-sonuç zinciri, SVG şemalar ve etkileşimli testler.">
+  <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
+  <link rel="stylesheet" href="fen.css">
+  <script>
+    if (localStorage.getItem('asies_v1_theme') === 'dark') {
+      document.documentElement.classList.add('theme-dark-forest');
+    }
+  </script>
+  <script src="../../web_sitesi/js/theme-mode.js" defer></script>
+  <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/forest-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/asies-db.js" defer></script>
+  <script src="../../web_sitesi/js/book-audio.js" defer></script>
+  <script src="fen-weeks-data.js" defer></script>
+  <script src="fen.js" defer></script>
+</head>
+<body>
+  <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+  <canvas id="asies-forest-canvas" aria-hidden="true"></canvas>
+
+  <div class="book-shell">
+    <header class="book-header">
+      <a class="book-brand" href="../../web_sitesi/index.html" aria-label="ASIES Ana Sayfa">
+        <div class="book-emblem" aria-hidden="true">III</div>
+        <div class="book-title-group">
+          <h1>6. Sınıf Fen Bilimleri</h1>
+          <p class="book-subtitle">ASIES • III. Bölüm • 36 Haftalık MEB TYMM Çalışma Kitabı</p>
+        </div>
+      </a>
+
+      <nav class="book-nav" aria-label="Fen Bilimleri üst menü">
+        <a class="bookmark-pill" href="../../web_sitesi/index.html">&larr; Ana Kitap</a>
+        <button type="button" class="bookmark-pill" data-theme-toggle aria-label="Tema değiştir">
+          <span data-theme-label>Karanlık Mod</span>
+        </button>
+        <button type="button" class="bookmark-pill" id="audio-menu-btn" popovertarget="audio-menu" aria-label="Ses ve melodi ayarları">
+          <span>🎵 Ses &amp; Melodi</span>
+        </button>
+        <a class="bookmark-pill bookmark-pill--accent" href="fennotes.html">
+          📝 Notlarım<span id="fen-notes-count"></span>
+        </a>
+      </nav>
+    </header>
+
+    <section class="book-intro">
+      <p class="book-intro__text" id="fen-welcome">
+        <strong>III. Bölüm: Fen Bilimleri</strong> — Okulun <em>36 haftalık MEB yıllık planına</em> paralel olarak haftanı seç, neden-sonuç kurarak öğren ve kontrol sorularıyla pekiştir!
+      </p>
+      <div class="book-intro__meta" id="fen-progress-pct">%0 Tamamlandı</div>
+    </section>
+
+    <!-- İlerleme & Başarı Paneli (3 Gösterge) -->
+    <section class="fen-dashboard" aria-label="İlerleme ve başarı paneli">
+      <div class="fen-dash-card">
+        <div class="fen-dash-top">
+          <span class="fen-dash-label">Tamamlanma Yüzdesi</span>
+          <span class="fen-dash-badge" id="fen-dash-comp-pct">%0</span>
+        </div>
+        <div class="fen-dash-value" id="fen-progress-detail">0 / 36 Hafta</div>
+        <div class="fen-progress-track">
+          <div class="fen-progress-fill" id="fen-progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="fen-dash-card">
+        <div class="fen-dash-top">
+          <span class="fen-dash-label">Başarı Yüzdesi</span>
+          <span class="fen-dash-badge" id="fen-dash-acc-pct">%0</span>
+        </div>
+        <div class="fen-dash-value" id="fen-dash-acc-detail">0 Doğru • 0 Yanlış</div>
+        <div class="fen-dash-sub" id="fen-dash-acc-sub">Henüz çözülen test yok</div>
+      </div>
+
+      <div class="fen-dash-card fen-dash-card--smart" id="fen-smart-card">
+        <div class="fen-dash-top">
+          <span class="fen-dash-label">Sıradaki Adım</span>
+        </div>
+        <div class="fen-dash-value fen-dash-value--sm" id="fen-smart-text">Sıradaki: 1. Hafta</div>
+        <button type="button" class="bookmark-pill bookmark-pill--accent fen-smart-btn" id="btn-smart-action">
+          Çalışmaya Devam Et
+        </button>
+      </div>
+    </section>
+
+    <!-- Ana Düzen: Sol 36 Haftalık Plan + Sağ Çalışma Alanı -->
+    <div class="fen-workspace">
+      <aside class="fen-sidebar" aria-label="36 haftalık yıllık plan menüsü">
+        <div class="fen-sidebar__head">
+          <h2 class="fen-sidebar__title">Yıllık Plan (36 Hafta)</h2>
+          <div class="fen-term-filter" role="group" aria-label="Dönem filtresi">
+            <button type="button" class="fen-term-btn is-active" data-term="all">Tümü</button>
+            <button type="button" class="fen-term-btn" data-term="1">1. Dönem</button>
+            <button type="button" class="fen-term-btn" data-term="2">2. Dönem</button>
+          </div>
+        </div>
+        <div class="fen-unit-list" id="fen-week-list"></div>
+      </aside>
+
+      <main class="fen-main" id="fen-main">
+        <nav class="fen-tabs" aria-label="Hafta sekmeleri">
+          <button type="button" class="fen-tab-btn is-active" data-fen-tab="lesson">📖 Konu &amp; Kazanım</button>
+          <button type="button" class="fen-tab-btn" data-fen-tab="quiz">🧪 Haftalık Kontrol Testi</button>
+          <button type="button" class="fen-tab-btn" data-fen-tab="lab">🔬 Mini Laboratuvar</button>
+        </nav>
+
+        <section class="fen-panel" id="panel-lesson" aria-label="Konu ve kazanım"></section>
+        <section class="fen-panel" id="panel-quiz" aria-label="Haftalık kontrol testi" hidden></section>
+        <section class="fen-panel" id="panel-lab" aria-label="Mini laboratuvar" hidden></section>
+      </main>
+    </div>
+
+    <footer class="book-footer">
+      <span>ASIES • 6. Sınıf Fen Bilimleri (2026–2027 MEB TYMM 36 Haftalık Plan)</span>
+      <span class="book-footer__page-num">Sorumlu: Mehmet Davut Demiray</span>
+    </footer>
+  </div>
+
+  <!-- Ortak Ses & Melodi Menüsü -->
+  <div id="audio-menu" popover class="audio-popover" aria-label="Ses ve Melodi Kontrolü">
+    <div class="audio-popover__header">
+      <div>
+        <h2 class="audio-popover__title">Ses &amp; Melodi</h2>
+        <p class="audio-popover__now" id="current-track-label">Çalan: Ihlamur Kütüphanesi</p>
+      </div>
+      <button type="button" class="notes-dialog__close" popovertarget="audio-menu" popovertargetaction="hide" aria-label="Menüyü kapat">&times;</button>
+    </div>
+
+    <div class="audio-popover__group">
+      <div class="audio-popover__row">
+        <label for="music-volume-slider" class="audio-popover__label">Melodi Ses Yüksekliği</label>
+        <span class="audio-popover__value" id="music-volume-value">%10</span>
+      </div>
+      <input type="range" id="music-volume-slider" class="audio-slider" min="0" max="100" value="10">
+    </div>
+
+    <div class="audio-popover__group">
+      <span class="audio-popover__label">Melodi Seçimi</span>
+      <div class="audio-mode-list" role="group" aria-label="Melodi modu">
+        <button type="button" class="audio-mode-btn" data-music-mode="auto">Otomatik Sırayla</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="linden">1. Ihlamur Kütüphanesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="garden">2. Sabah Bahçesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="dance">3. Orman Şenliği (Dans)</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="forest">4. Karanlık Orman Gecesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="jungle">5. Tropik Ada Macerası (Jungle)</button>
+      </div>
+    </div>
+
+    <div class="audio-popover__toggles">
+      <button type="button" class="bookmark-pill" id="music-toggle-btn"><span id="music-toggle-label">Müzik: Açık</span></button>
+      <button type="button" class="bookmark-pill" id="sound-toggle-btn"><span id="sound-toggle-label">Sayfa Sesi: Açık</span></button>
+    </div>
+  </div>
+
+  <div class="fen-toast" id="fen-toast" role="status" aria-live="polite"></div>
+</body>
+</html>

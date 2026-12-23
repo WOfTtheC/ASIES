@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASIES — Fen Bilimleri Notlarım</title>
+  <meta name="description" content="6. sınıf Fen Bilimleri kişisel çalışma defteri — neden-sonuç özetleri, kavramlar ve deney notları.">
+  <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
+  <link rel="stylesheet" href="fen.css">
+  <script>
+    if (localStorage.getItem('asies_v1_theme') === 'dark') {
+      document.documentElement.classList.add('theme-dark-forest');
+    }
+  </script>
+  <script src="../../web_sitesi/js/theme-mode.js" defer></script>
+  <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/forest-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/asies-db.js" defer></script>
+</head>
+<body>
+  <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+  <canvas id="asies-forest-canvas" aria-hidden="true"></canvas>
+
+  <div class="book-shell">
+    <header class="book-header">
+      <a class="book-brand" href="index.html" aria-label="Fen Bilimleri Dersine Dön">
+        <div class="book-emblem" aria-hidden="true">III</div>
+        <div class="book-title-group">
+          <h1>Fen Bilimleri Notlarım</h1>
+          <p class="book-subtitle">ASIES • III. Bölüm • Kişisel Çalışma Defteri</p>
+        </div>
+      </a>
+
+      <nav class="book-nav" aria-label="Not defteri üst menü">
+        <a class="bookmark-pill" href="../../web_sitesi/index.html">&larr; Ana Kitap</a>
+        <a class="bookmark-pill" href="index.html">Fen Bilimleri Dersi</a>
+        <button type="button" class="bookmark-pill" data-theme-toggle aria-label="Tema değiştir">
+          <span data-theme-label>Karanlık Mod</span>
+        </button>
+      </nav>
+    </header>
+
+    <section class="book-intro">
+      <p class="book-intro__text" id="notes-greeting">
+        Buraya <strong>Fen Bilimleri</strong> neden-sonuç özetlerini, formüllerini ve deney notlarını kaydedebilirsin. Notların tarayıcında güvenle saklanır.
+      </p>
+      <div class="book-intro__meta" id="notes-total-badge">0 Not</div>
+    </section>
+
+    <main class="notes-layout">
+      <section class="notes-panel-card" aria-label="Not ekleme formu">
+        <h2 id="form-heading" style="margin-top:0;font-family:var(--font-book);">Yeni Fen Notu</h2>
+        <form class="notes-form" id="fen-note-form">
+          <input type="hidden" id="note-id">
+
+          <label>
+            Başlık
+            <input type="text" id="note-title" required placeholder="Örn: Güneş ve Ay Tutulması Farkları">
+          </label>
+
+          <label>
+            Ünite
+            <select id="note-unit">
+              <option value="1. Ünite">1. Ünite — Güneş Sistemi ve Tutulmalar</option>
+              <option value="2. Ünite">2. Ünite — Kuvvetin Etkisinde Hareket</option>
+              <option value="3. Ünite">3. Ünite — Canlılarda Sistemler</option>
+              <option value="4. Ünite">4. Ünite — Işığın Yansıması ve Renkler</option>
+              <option value="5. Ünite">5. Ünite — Maddenin Ayırt Edici Özellikleri</option>
+              <option value="6. Ünite">6. Ünite — Elektriğin İletimi ve Direnç</option>
+              <option value="7. Ünite">7. Ünite — Sürdürülebilir Yaşam ve Etkileşim</option>
+              <option value="Genel">Genel</option>
+            </select>
+          </label>
+
+          <label>
+            Not Türü
+            <select id="note-tag">
+              <option value="Neden-Sonuç">Neden-Sonuç</option>
+              <option value="Kavram">Kavram</option>
+              <option value="Formül / İlke">Formül / İlke</option>
+              <option value="Deney Notu">Deney Notu</option>
+            </select>
+          </label>
+
+          <label>
+            Not İçeriği
+            <textarea id="note-content" required placeholder="Kendi cümlelerinle özetini veya deney gözlemini yaz..."></textarea>
+          </label>
+
+          <div class="fen-action-row" style="margin-top:4px;">
+            <button type="submit" class="bookmark-pill bookmark-pill--accent" id="btn-save-note">Notu Kaydet</button>
+            <button type="button" class="bookmark-pill" id="btn-cancel-edit" style="display:none;">Vazgeç</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="notes-panel-card" aria-label="Kayıtlı notlar">
+        <div class="notes-toolbar">
+          <h2 style="margin:0;font-family:var(--font-book);">Kayıtlı Notlarım</h2>
+          <div class="notes-filters">
+            <input type="search" id="notes-search" class="fen-input" placeholder="Notlarda ara...">
+            <select id="notes-filter-unit" class="fen-input" aria-label="Üniteye göre filtrele">
+              <option value="all">Tüm Üniteler</option>
+              <option value="1. Ünite">1. Ünite</option>
+              <option value="2. Ünite">2. Ünite</option>
+              <option value="3. Ünite">3. Ünite</option>
+              <option value="4. Ünite">4. Ünite</option>
+              <option value="5. Ünite">5. Ünite</option>
+              <option value="6. Ünite">6. Ünite</option>
+              <option value="7. Ünite">7. Ünite</option>
+              <option value="Genel">Genel</option>
+            </select>
+          </div>
+        </div>
+        <div class="notes-list" id="fen-notes-list"></div>
+      </section>
+    </main>
+
+    <footer class="book-footer">
+      <span>ASIES • Fen Bilimleri Not Defteri</span>
+      <span class="book-footer__page-num">AsiesDB ('fen')</span>
+    </footer>
+  </div>
+
+  <div class="fen-toast" id="fen-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('fen-note-form');
+      const idInput = document.getElementById('note-id');
+      const titleInput = document.getElementById('note-title');
+      const unitInput = document.getElementById('note-unit');
+      const tagInput = document.getElementById('note-tag');
+      const contentInput = document.getElementById('note-content');
+      const heading = document.getElementById('form-heading');
+      const saveBtn = document.getElementById('btn-save-note');
+      const cancelBtn = document.getElementById('btn-cancel-edit');
+      const listEl = document.getElementById('fen-notes-list');
+      const searchEl = document.getElementById('notes-search');
+      const filterEl = document.getElementById('notes-filter-unit');
+      const totalBadge = document.getElementById('notes-total-badge');
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('fen-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () {
+          el.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      if (window.AsiesDB) {
+        const student = window.AsiesDB.student.get();
+        if (student && student.name) {
+          document.getElementById('notes-greeting').innerHTML =
+            '<strong>' + escapeHtml(student.name) + '</strong>, Fen Bilimleri çalışma notlarını ve deney gözlemlerini buradan yönetebilirsin.';
+        }
+      }
+
+      function resetForm() {
+        idInput.value = '';
+        titleInput.value = '';
+        unitInput.value = '1. Ünite';
+        tagInput.value = 'Neden-Sonuç';
+        contentInput.value = '';
+        heading.textContent = 'Yeni Fen Notu';
+        saveBtn.textContent = 'Notu Kaydet';
+        cancelBtn.style.display = 'none';
+      }
+
+      function renderNotes() {
+        if (!window.AsiesDB) return;
+        const all = window.AsiesDB.notes.list('fen');
+        totalBadge.textContent = all.length + ' Not';
+
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const u = filterEl.value;
+
+        const filtered = all.filter(function (n) {
+          const unit = (n.meta && n.meta.unit) || 'Genel';
+          const matchUnit = u === 'all' || unit === u;
+          const matchQuery = !q ||
+            String(n.title || '').toLowerCase().includes(q) ||
+            String(n.content || '').toLowerCase().includes(q);
+          return matchUnit && matchQuery;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML =
+            '<div class="note-item">' +
+              '<p class="note-item__content" style="margin:0;">Henüz gösterilecek Fen Bilimleri notu yok. Soldaki formdan yeni not ekleyebilir veya ders sayfasından tek tıkla konu özeti kaydedebilirsin.</p>' +
+            '</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (n) {
+          const unit = (n.meta && n.meta.unit) || 'Genel';
+          const tag = (n.meta && n.meta.tag) || 'Not';
+          const date = n.updatedAt ? new Date(n.updatedAt).toLocaleDateString('tr-TR') : '';
+          return (
+            '<article class="note-item">' +
+              '<div class="note-item__header">' +
+                '<h3 class="note-item__title">' + escapeHtml(n.title) + '</h3>' +
+                '<span class="fen-unit-badge fen-unit-badge--ready">' + escapeHtml(unit + ' • ' + tag) + '</span>' +
+              '</div>' +
+              '<p class="note-item__content">' + escapeHtml(n.content) + '</p>' +
+              '<div class="note-item__footer">' +
+                '<span>Güncelleme: ' + escapeHtml(date) + '</span>' +
+                '<div class="fen-action-row" style="margin-top:0;">' +
+                  '<button type="button" class="bookmark-pill" data-edit-id="' + escapeHtml(n.id) + '">Düzenle</button>' +
+                  '<button type="button" class="bookmark-pill" data-del-id="' + escapeHtml(n.id) + '">Sil</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('[data-edit-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const note = all.find(function (x) { return x.id === btn.getAttribute('data-edit-id'); });
+            if (!note) return;
+            idInput.value = note.id;
+            titleInput.value = note.title || '';
+            unitInput.value = (note.meta && note.meta.unit) || 'Genel';
+            tagInput.value = (note.meta && note.meta.tag) || 'Neden-Sonuç';
+            contentInput.value = note.content || '';
+            heading.textContent = 'Notu Düzenle';
+            saveBtn.textContent = 'Güncelle';
+            cancelBtn.style.display = 'inline-flex';
+            titleInput.focus();
+          });
+        });
+
+        listEl.querySelectorAll('[data-del-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const noteId = btn.getAttribute('data-del-id');
+            window.AsiesDB.notes.remove('fen', noteId);
+            if (idInput.value === noteId) resetForm();
+            renderNotes();
+            showToast('Not silindi.');
+          });
+        });
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!window.AsiesDB) return;
+        const payload = {
+          title: titleInput.value.trim(),
+          content: contentInput.value.trim(),
+          meta: {
+            unit: unitInput.value,
+            tag: tagInput.value
+          }
+        };
+        if (idInput.value) payload.id = idInput.value;
+        window.AsiesDB.notes.save('fen', payload);
+        resetForm();
+        renderNotes();
+        showToast('Fen notu kaydedildi!');
+      });
+
+      cancelBtn.addEventListener('click', resetForm);
+      searchEl.addEventListener('input', renderNotes);
+      filterEl.addEventListener('change', renderNotes);
+
+      renderNotes();
+    });
+  </script>
+</body>
+</html>

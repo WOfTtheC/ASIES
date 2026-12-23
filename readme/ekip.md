@@ -9,7 +9,7 @@
 | 1 | **Egemen Gülaçar** | Ekip Başkanı | Ana Web Sitesi & GitHub Yönetimi | `web_sitesi/`, `readme/`, `scripts/`, `.github/`, `.githooks/` | `feature/ana-site` | `@WOfTtheC` | ✅ Kayıtlı |
 | 2 | **Ömer Can Akçay** | Ders Geliştiricisi | Türkçe | `library/tr/` | `ders/tr` | `@omercanakcy` | ✅ Kayıtlı |
 | 3 | **İsmail Hakkı Çamlıbel** | Ders Geliştiricisi | Matematik | `library/math/` | `ders/math` | `@77hakkibaba77-maker` | ✅ Kayıtlı |
-| 4 | *(Kayıt Bekleniyor)* | Ders Geliştiricisi | Fen Bilimleri | `library/fen/` | `ders/fen` | *(eklenecek)* | ⏳ Boş |
+| 4 | **Mehmet Davut Demiray** | Ders Geliştiricisi | Fen Bilimleri | `library/fen/` | `ders/fen` | `@mehmetdavutdemiray` | ✅ Kayıtlı |
 | 5 | **Berat Şen** | Ders Geliştiricisi | Sosyal Bilgiler | `library/sosyal/` | `ders/sosyal` | `@BAYBOZ91` | ✅ Kayıtlı |
 | 6 | *(Kayıt Bekleniyor)* | Ders Geliştiricisi | İngilizce | `library/eng/` | `ders/eng` | *(eklenecek)* | ⏳ Boş |
 
