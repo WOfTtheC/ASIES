@@ -1,0 +1,768 @@
+/* ==========================================================================
+   ASIES — 6. Sınıf Fen Bilimleri (36 Haftalık Plan) Arayüz Stilleri
+   Ortak web_sitesi/css/theme.css (Aydınlık + Karanlık Orman) ile uyumludur.
+   ========================================================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+/* İlerleme & Başarı Paneli (3 Gösterge) */
+.fen-dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.fen-dash-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+}
+
+.fen-dash-card.is-warning {
+  border-color: #C45D3E;
+  background: rgba(223, 201, 123, 0.24);
+}
+
+.fen-dash-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.fen-dash-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.fen-dash-badge {
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--nature-meadow-soft);
+  color: var(--nature-moss);
+}
+
+.fen-dash-value {
+  font-family: var(--font-book);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.fen-dash-value--sm {
+  font-size: 0.96rem;
+  line-height: 1.35;
+}
+
+.fen-dash-sub {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.fen-smart-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 6px 13px;
+  font-size: 0.82rem;
+}
+
+.fen-progress-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(143, 166, 104, 0.22);
+  overflow: hidden;
+}
+
+.fen-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
+  transition: width 0.35s ease;
+}
+
+/* Ana Çalışma Düzeni */
+.fen-workspace {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.fen-sidebar {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+}
+
+.fen-sidebar__head {
+  margin-bottom: 10px;
+}
+
+.fen-sidebar__title {
+  margin: 0 0 8px;
+  font-family: var(--font-book);
+  font-size: 1.02rem;
+  color: var(--ink-primary);
+}
+
+.fen-term-filter {
+  display: flex;
+  gap: 6px;
+}
+
+.fen-term-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--paper-border);
+  background: rgba(244, 238, 219, 0.65);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fen-term-btn.is-active {
+  background: var(--nature-sage);
+  color: #FCF9EE;
+  border-color: transparent;
+}
+
+.fen-unit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 640px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.fen-unit-btn {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--paper-border);
+  background: rgba(244, 238, 219, 0.55);
+  color: var(--ink-primary);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.fen-unit-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--nature-sage);
+}
+
+.fen-unit-btn.is-active {
+  background: var(--nature-meadow-soft);
+  border-color: var(--nature-olive);
+  box-shadow: 0 3px 10px rgba(86, 106, 58, 0.14);
+}
+
+.fen-unit-btn.is-done {
+  border-left: 4px solid var(--nature-olive);
+}
+
+.fen-unit-btn__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.fen-unit-btn__num {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--nature-moss);
+}
+
+.fen-unit-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--nature-sun-soft);
+  color: var(--ink-primary);
+}
+
+.fen-unit-badge--ready {
+  background: var(--nature-meadow);
+  color: #2B361C;
+}
+
+.fen-unit-btn__name {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fen-unit-btn__sub {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.fen-holiday-pill {
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--nature-sage);
+  background: rgba(223, 201, 123, 0.22);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  text-align: center;
+}
+
+/* Sekmeler */
+.fen-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.fen-tab-btn {
+  padding: 9px 15px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--paper-border);
+  background: var(--paper-card);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fen-tab-btn.is-active {
+  background: linear-gradient(135deg, var(--nature-sage) 0%, var(--nature-olive) 100%);
+  color: #FCF9EE;
+  border-color: transparent;
+}
+
+/* Ana Panel Kartları */
+.fen-card {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 16px;
+}
+
+.fen-unit-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.fen-unit-header h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-book);
+  font-size: 1.3rem;
+  color: var(--ink-primary);
+}
+
+.fen-unit-header p {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
+}
+
+/* Kazanım Kutuları */
+.fen-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(199, 211, 155, 0.2);
+  border: 1px solid var(--paper-crease);
+}
+
+.fen-outcome-item {
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+}
+
+.fen-outcome-code {
+  display: inline-block;
+  padding: 1px 7px;
+  margin-right: 6px;
+  border-radius: 6px;
+  background: var(--nature-sage);
+  color: #FCF9EE;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+/* Neden-Sonuç Zinciri */
+.fen-cause-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+
+.fen-cause-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1.15fr;
+  gap: 10px;
+  align-items: stretch;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(244, 238, 219, 0.65);
+  border: 1px solid var(--paper-crease);
+}
+
+.fen-cause-step {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  font-size: 0.88rem;
+}
+
+.fen-cause-step strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--nature-moss);
+  margin-bottom: 3px;
+}
+
+.fen-cause-arrow {
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: var(--nature-olive);
+  font-size: 1.1rem;
+}
+
+/* SVG Şema Kutusu */
+.fen-diagram-box {
+  margin: 16px 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(244, 238, 219, 0.5);
+  border: 1px solid var(--paper-border);
+}
+
+.fen-diagram-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.fen-diagram-caption {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  text-align: center;
+  font-weight: 600;
+}
+
+.svg-space-bg { fill: #18232E; }
+.svg-paper-bg { fill: #F4EEDB; stroke: #D8CAA6; }
+.svg-zone-inner { fill: rgba(223, 201, 123, 0.12); stroke: rgba(223, 201, 123, 0.4); }
+.svg-zone-outer { fill: rgba(143, 166, 104, 0.12); stroke: rgba(143, 166, 104, 0.4); }
+.svg-zone-title { fill: #E9D97E; font-size: 12px; font-weight: 700; font-family: var(--font-ui); }
+.svg-paper-bg ~ .svg-zone-title { fill: #566A3A; }
+.svg-label { fill: #F4EEDB; font-size: 11px; font-weight: 600; font-family: var(--font-ui); }
+.svg-label-strong { fill: #FFF3B0; font-size: 12px; font-weight: 700; font-family: var(--font-ui); }
+.svg-label-muted { fill: #B8C2CC; font-size: 11px; font-weight: 600; font-family: var(--font-ui); }
+.svg-label-dark { fill: #3A3428; font-size: 12px; font-weight: 600; font-family: var(--font-ui); }
+.svg-label-strong-dark { fill: #566A3A; font-size: 13px; font-weight: 700; font-family: var(--font-ui); }
+.svg-asteroids circle { fill: #CBBBA0; }
+
+/* Soru-Cevap (Merak Kutusu) */
+.fen-qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.fen-qa-item {
+  border-radius: 12px;
+  border: 1px solid var(--paper-border);
+  background: rgba(244, 238, 219, 0.5);
+  padding: 10px 14px;
+}
+
+.fen-qa-item summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--ink-primary);
+}
+
+.fen-qa-item p {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.fen-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* Etkileşimli Test */
+.fen-quiz-q {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(244, 238, 219, 0.55);
+  border: 1px solid var(--paper-border);
+  margin-bottom: 12px;
+}
+
+.fen-quiz-q h4 {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  color: var(--ink-primary);
+}
+
+.fen-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fen-opt-btn {
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--paper-border);
+  background: var(--paper-card);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fen-opt-btn.is-correct {
+  background: rgba(143, 166, 104, 0.28);
+  border-color: var(--nature-olive);
+}
+
+.fen-opt-btn.is-wrong {
+  background: rgba(196, 93, 62, 0.2);
+  border-color: #C45D3E;
+}
+
+.fen-quiz-explain {
+  margin-top: 9px;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--paper-card);
+}
+
+/* Mini Laboratuvar */
+.fen-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fen-lab-box {
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(244, 238, 219, 0.55);
+  border: 1px solid var(--paper-border);
+}
+
+.fen-lab-box h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-book);
+  font-size: 1.05rem;
+}
+
+.fen-lab-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.fen-lab-controls label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.fen-lab-result {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--nature-meadow-soft);
+  border: 1px solid var(--nature-sage);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* Notlarım Sayfası */
+.notes-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.notes-panel-card {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-card);
+}
+
+.notes-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notes-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.notes-form input,
+.notes-form select,
+.notes-form textarea,
+.fen-input {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--paper-border);
+  background: var(--paper-base);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+}
+
+.notes-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.notes-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.notes-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.note-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(244, 238, 219, 0.55);
+  border: 1px solid var(--paper-border);
+}
+
+.note-item__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.note-item__title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.02rem;
+}
+
+.note-item__content {
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+.note-item__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* Toast */
+.fen-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--nature-moss);
+  color: #FCF9EE;
+  font-weight: 700;
+  font-size: 0.88rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fen-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Karanlık Orman (Dark Mode) Uyumları */
+body.theme-dark-forest .fen-dash-card,
+body.theme-dark-forest .fen-sidebar,
+body.theme-dark-forest .fen-card,
+body.theme-dark-forest .fen-tab-btn,
+body.theme-dark-forest .notes-panel-card {
+  background: var(--forest-card);
+  border-color: var(--forest-border);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .fen-dash-card.is-warning {
+  background: rgba(196, 93, 62, 0.18);
+  border-color: #E07A5F;
+}
+
+body.theme-dark-forest .fen-dash-badge {
+  background: rgba(183, 212, 122, 0.18);
+  color: var(--forest-lime);
+}
+
+body.theme-dark-forest .fen-unit-btn,
+body.theme-dark-forest .fen-term-btn,
+body.theme-dark-forest .fen-outcomes,
+body.theme-dark-forest .fen-cause-row,
+body.theme-dark-forest .fen-cause-step,
+body.theme-dark-forest .fen-diagram-box,
+body.theme-dark-forest .fen-qa-item,
+body.theme-dark-forest .fen-quiz-q,
+body.theme-dark-forest .fen-opt-btn,
+body.theme-dark-forest .fen-quiz-explain,
+body.theme-dark-forest .fen-lab-box,
+body.theme-dark-forest .note-item,
+body.theme-dark-forest .notes-form input,
+body.theme-dark-forest .notes-form select,
+body.theme-dark-forest .notes-form textarea,
+body.theme-dark-forest .fen-input {
+  background: rgba(14, 30, 23, 0.82);
+  border-color: var(--forest-border);
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .fen-dash-value,
+body.theme-dark-forest .fen-sidebar__title,
+body.theme-dark-forest .fen-unit-header h2,
+body.theme-dark-forest .fen-outcome-item,
+body.theme-dark-forest .fen-qa-item summary,
+body.theme-dark-forest .fen-quiz-q h4,
+body.theme-dark-forest .note-item__title {
+  color: var(--forest-ink);
+}
+
+body.theme-dark-forest .fen-dash-label,
+body.theme-dark-forest .fen-dash-sub,
+body.theme-dark-forest .fen-unit-header p,
+body.theme-dark-forest .fen-unit-btn__sub,
+body.theme-dark-forest .fen-holiday-pill,
+body.theme-dark-forest .fen-qa-item p,
+body.theme-dark-forest .fen-quiz-explain,
+body.theme-dark-forest .fen-diagram-caption,
+body.theme-dark-forest .note-item__content {
+  color: var(--forest-muted);
+}
+
+body.theme-dark-forest .fen-unit-btn__num,
+body.theme-dark-forest .fen-cause-step strong {
+  color: var(--forest-lime);
+}
+
+body.theme-dark-forest .fen-unit-btn.is-active {
+  background: rgba(183, 212, 122, 0.2);
+  border-color: var(--forest-lime);
+}
+
+body.theme-dark-forest .fen-tab-btn.is-active,
+body.theme-dark-forest .fen-term-btn.is-active {
+  background: linear-gradient(135deg, #6F854C 0%, #566A3A 100%);
+  color: #FCF9EE;
+}
+
+@media (max-width: 920px) {
+  .fen-dashboard,
+  .fen-workspace,
+  .notes-layout,
+  .fen-lab-grid {
+    grid-template-columns: 1fr;
+  }
+  .fen-unit-list {
+    max-height: 280px;
+  }
+  .fen-cause-row {
+    grid-template-columns: 1fr;
+  }
+  .fen-cause-arrow {
+    transform: rotate(90deg);
+  }
+  .fen-quiz-options {
+    grid-template-columns: 1fr;
+  }
+}
