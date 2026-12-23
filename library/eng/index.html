@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İngilizce — ASIES 6. Sınıf Etkileşimli Çalışma Kitabı</title>
+  <meta name="description" content="ASIES 6. Sınıf İngilizce etkileşimli konu anlatımı, tıklanabilir paragraflar, sıralı etkinlikler, süreli bomba testleri ve bağlantılı not defteri.">
+  <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
+  <link rel="stylesheet" href="css/eng.css">
+  <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/asies-db.js" defer></script>
+  <script src="js/data-part1.js" defer></script>
+  <script src="js/data-part2.js" defer></script>
+  <script src="js/eng-weeks-data.js" defer></script>
+  <script src="js/eng-app.js" defer></script>
+</head>
+<body>
+  <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sol Kenar: Şık Figürler ve Dönen İngilizce Kelimeler -->
+  <aside class="eng-side-rail eng-side-rail--left" id="side-rail-left" aria-label="İngilizce kelime ve figür kenarı"></aside>
+
+  <!-- Sağ Kenar: Şık Figürler ve Dönen İngilizce Kelimeler -->
+  <aside class="eng-side-rail eng-side-rail--right" id="side-rail-right" aria-label="İngilizce kelime ve figür kenarı"></aside>
+
+  <div class="book-shell">
+    <!-- Üst Gezinme, Arama, Karanlık/Aydınlık Mod ve Not Defteri -->
+    <header class="eng-header">
+      <div class="eng-header__left">
+        <a class="book-brand" href="../../web_sitesi/index.html" aria-label="ASIES Ana Kitaba Dön">
+          <div class="book-emblem" aria-hidden="true">E</div>
+          <div class="book-title-group">
+            <h1>ASIES • İngilizce</h1>
+            <p class="book-subtitle">V. Bölüm • 6. Sınıf Etkileşimli Çalışma Alanı</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Konulara ve Sitelere Ulaşım İçin Arama Çubuğu -->
+      <div class="eng-search-wrap" role="search">
+        <svg class="eng-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="search"
+          id="eng-search-input"
+          class="eng-search-input"
+          placeholder="Tema, konu, kelime veya ASIES sitesi ara..."
+          autocomplete="off"
+          aria-label="Konu, kelime veya site ara"
+        >
+        <button type="button" id="eng-search-clear" class="eng-search-clear" hidden aria-label="Aramayı temizle">&times;</button>
+        <div id="eng-search-dropdown" class="eng-search-dropdown" hidden></div>
+      </div>
+
+      <nav class="eng-header__actions" aria-label="Hızlı araçlar">
+        <a class="eng-icon-btn" href="../../web_sitesi/index.html" title="ASIES Ana Menü">
+          <span>&larr; Ana Kitap</span>
+        </a>
+        <button type="button" class="eng-icon-btn" id="theme-toggle-btn" aria-pressed="false" title="Aydınlık / Karanlık Mod">
+          <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+          <span id="theme-toggle-label">Karanlık</span>
+        </button>
+        <button type="button" class="eng-icon-btn" id="open-notes-drawer-btn" title="İngilizce Not Defterim">
+          <span aria-hidden="true">📓</span>
+          <span>Notlarım</span>
+          <span class="eng-badge-count" id="eng-notes-count">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Orta / Küçük Ekranlar İçin Kompakt Dönen Kelime Şeridi -->
+    <div class="eng-mini-ticker" id="eng-mini-ticker" aria-live="polite">
+      <div>
+        <span>✨ Günün Kelimesi: </span>
+        <strong class="eng-mini-ticker__word" id="mini-ticker-en">responsibility</strong>
+        <span> — </span>
+        <span id="mini-ticker-tr">sorumluluk</span>
+      </div>
+      <button type="button" class="mini-action-btn" id="mini-ticker-next">Sonraki &rarr;</button>
+    </div>
+
+    <!-- Sade Dashboard: Hoş Geldin + İlerleme Barı + 8 Tema Seçici -->
+    <section class="eng-dashboard" aria-label="Çalışma Özeti ve İlerleme">
+      <div class="eng-dashboard__top">
+        <div class="eng-dashboard__hello">
+          <h2 id="eng-student-greeting">Hoş geldin! 6. Sınıf İngilizce seni bekliyor.</h2>
+          <p>Bir tema seç, konu anlatımını oku, etkinlikleri sırayla bitir ve süreli testi geç!</p>
+        </div>
+
+        <div class="eng-progress-box" aria-label="Genel İlerleme">
+          <div class="eng-progress-box__row">
+            <span id="global-progress-detail">Genel İlerleme (0 / 48 adım)</span>
+            <span class="eng-progress-box__pct" id="global-progress-pct">%0</span>
+          </div>
+          <div class="eng-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="global-progress-bar">
+            <div class="eng-progress-fill" id="global-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="eng-theme-strip" id="eng-theme-strip" role="tablist" aria-label="İngilizce Temaları">
+        <!-- JS ile 8 Tema doldurulur -->
+      </div>
+    </section>
+
+    <!-- Aktif Ünite Özeti -->
+    <section class="unit-hero" id="unit-hero" aria-live="polite">
+      <div>
+        <div class="unit-hero__meta">
+          <span class="unit-badge" id="unit-code">THEME 1</span>
+          <span class="unit-badge unit-badge--gold" id="unit-source-badge">MEB + ÇKÇKL</span>
+        </div>
+        <h2 id="unit-title">School Life &amp; Education</h2>
+        <p id="unit-desc">Okulda roller ve sorumluluklar, okul rutinleri ve millî bayramlar.</p>
+      </div>
+      <div class="unit-hero__progress">
+        <strong id="unit-progress-pct">%0 Tamamlandı</strong>
+        <span id="unit-progress-steps">0 / 6 görev bitti</span>
+      </div>
+    </section>
+
+    <!-- 6 Sade Çalışma Sekmesi -->
+    <nav class="eng-tabs" id="eng-tabs" aria-label="Ünite bölümleri">
+      <button type="button" class="eng-tab is-active" data-tab="lesson">
+        <span class="eng-tab__dot" id="dot-lesson"></span>
+        <span>1. Konu Anlatımı &amp; Kontrol</span>
+      </button>
+      <button type="button" class="eng-tab" data-tab="summary">
+        <span>2. Özet &amp; Anahtar Kelimeler</span>
+      </button>
+      <button type="button" class="eng-tab" data-tab="paragraph">
+        <span>3. Paragraf &amp; İnteraktif Hikâye</span>
+      </button>
+      <button type="button" class="eng-tab" data-tab="activities">
+        <span class="eng-tab__dot" id="dot-activities"></span>
+        <span>4. Sıralı Etkinlikler (4)</span>
+      </button>
+      <button type="button" class="eng-tab" data-tab="test">
+        <span class="eng-tab__dot" id="dot-test"></span>
+        <span>5. Konu Sonu Testi (10 Soru)</span>
+      </button>
+      <button type="button" class="eng-tab" data-tab="roadmap">
+        <span class="eng-tab__dot" id="dot-roadmap"></span>
+        <span>6. 36 Haftalık Plan</span>
+      </button>
+    </nav>
+
+    <!-- Aktif Çalışma Alanı -->
+    <main id="eng-workspace" aria-live="polite">
+      <!-- eng-app.js tarafından seçili sekme çizilir -->
+    </main>
+
+    <footer class="book-footer">
+      <span>ASIES İngilizce • 2026–2027 MEB 6. Sınıf + ÇKÇKL + Downtown Müfredatı</span>
+      <span class="book-footer__page-num">
+        <a href="engnotes.html" style="color:inherit;font-weight:700;">İngilizce Not Defterini Tam Sayfa Aç &rarr;</a>
+      </span>
+    </footer>
+  </div>
+
+  <!-- Tıklanabilir Kelime Sözlük Popover'ı -->
+  <div id="word-popover" class="word-popover" hidden role="dialog" aria-label="Kelime anlamı"></div>
+
+  <!-- Bağlantılı Not Defteri Yan Çekmecesi -->
+  <div id="notes-drawer-backdrop" class="notes-drawer-backdrop" hidden></div>
+  <aside id="notes-drawer" class="notes-drawer" hidden aria-label="İngilizce Not Defterim">
+    <div class="notes-drawer__head">
+      <div>
+        <h3>📓 İngilizce Not Defterim</h3>
+        <p style="margin:3px 0 0;font-size:0.83rem;color:var(--ink-secondary);">
+          Ana menüdeki <strong>Notlarım &rarr; İngilizce</strong> defteriyle otomatik senkronizedir.
+        </p>
+      </div>
+      <button type="button" class="notes-dialog__close" id="close-notes-drawer-btn" aria-label="Not defterini kapat">&times;</button>
+    </div>
+
+    <form id="drawer-note-form" class="notes-drawer__form">
+      <input type="text" id="drawer-note-title" placeholder="Not başlığı (örn. Theme 1 — Sıklık Zarfları)" required>
+      <select id="drawer-note-unit" aria-label="İlgili tema"></select>
+      <textarea id="drawer-note-content" rows="3" placeholder="Önemli kelimeleri, kuralları veya kendi cümlelerini buraya not al..." required></textarea>
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;">
+        <button type="submit" class="bookmark-pill bookmark-pill--accent" style="padding:8px 15px;font-size:0.86rem;">Notu Kaydet</button>
+        <a href="engnotes.html" class="mini-action-btn" style="text-decoration:none;padding:7px 10px;">Tam Sayfa Aç &rarr;</a>
+      </div>
+    </form>
+
+    <div id="drawer-notes-list"></div>
+  </aside>
+
+  <div id="eng-toast" class="eng-toast" hidden role="status"></div>
+</body>
+</html>

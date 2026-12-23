@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İngilizce Notlarım — ASIES</title>
+  <meta name="description" content="ASIES 6. Sınıf İngilizce not defteri — ana menü ve İngilizce ders sayfasıyla tam bağlantılı.">
+  <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
+  <link rel="stylesheet" href="css/eng.css">
+  <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
+  <script src="../../web_sitesi/js/asies-db.js" defer></script>
+  <style>
+    .notes-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 370px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .notes-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .notes-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .notes-toolbar input,
+    .notes-toolbar select {
+      flex: 1 1 180px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--eng-border);
+      background: var(--eng-surface-strong);
+      color: var(--ink-primary);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+    }
+    .notes-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .note-full-card {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--eng-surface-strong);
+      border: 1.5px solid var(--eng-border);
+      box-shadow: var(--shadow-card);
+    }
+    .note-full-card__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .note-full-card__title {
+      margin: 0;
+      font-family: var(--font-book);
+      font-size: 1.12rem;
+      color: var(--ink-primary);
+    }
+    .note-full-card__badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .note-full-card__content {
+      margin: 0 0 10px;
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+    .note-full-card__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--eng-border);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
+
+  <div class="book-shell">
+    <header class="eng-header">
+      <div class="eng-header__left">
+        <a class="book-brand" href="../../web_sitesi/index.html" aria-label="ASIES Ana Kitap">
+          <div class="book-emblem" aria-hidden="true">📓</div>
+          <div class="book-title-group">
+            <h1>İngilizce Notlarım</h1>
+            <p class="book-subtitle">V. Bölüm • Ana Menü &amp; İngilizce Sayfası ile Ortak Not Defteri</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="eng-header__actions" aria-label="Üst bağlantılar">
+        <a class="eng-icon-btn" href="../../web_sitesi/index.html">&larr; Ana Kitap</a>
+        <a class="eng-icon-btn" href="index.html">İngilizce Dersi &rarr;</a>
+        <button type="button" class="eng-icon-btn" id="notes-theme-btn" aria-pressed="false">
+          <span id="notes-theme-icon" aria-hidden="true">🌙</span>
+          <span id="notes-theme-label">Karanlık</span>
+        </button>
+      </nav>
+    </header>
+
+    <section class="book-intro">
+      <p class="book-intro__text" id="notes-welcome">
+        İngilizce dersinde paragraftan veya kelime kartlarından eklediğin tüm notlar burada <strong>AsiesDB</strong> ile otomatik saklanır.
+      </p>
+      <div class="book-intro__meta" id="notes-counter-meta">0 Kayıtlı Not</div>
+    </section>
+
+    <main class="notes-layout">
+      <!-- Sol Panel: Yeni Not / Düzenleme Formu -->
+      <section class="eng-card" aria-labelledby="note-editor-heading">
+        <h3 id="note-editor-heading">✍️ Yeni İngilizce Notu Ekle</h3>
+        <form id="full-note-form" class="notes-drawer__form" style="margin-bottom:0;">
+          <input type="hidden" id="edit-note-id" value="">
+
+          <div class="form-field" style="margin-bottom:0;">
+            <label for="note-title">Not Başlığı</label>
+            <input type="text" id="note-title" placeholder="Örn: Theme 5 — Prepositions of Place" required>
+          </div>
+
+          <div class="form-field" style="margin-bottom:0;">
+            <label for="note-unit">İlgili Tema</label>
+            <select id="note-unit">
+              <option value="THEME 1: Okul Hayatı ve Eğitim">THEME 1: Okul Hayatı ve Eğitim</option>
+              <option value="THEME 2: Sınıf Hayatı ve Öğrenme">THEME 2: Sınıf Hayatı ve Öğrenme</option>
+              <option value="THEME 3: Kişisel Yaşam ve İyi Oluş">THEME 3: Kişisel Yaşam ve İyi Oluş</option>
+              <option value="THEME 4: Aile Hayatı ve Ev">THEME 4: Aile Hayatı ve Ev</option>
+              <option value="THEME 5: Mahalle, Şehir ve Sosyal Yaşam">THEME 5: Mahalle, Şehir ve Sosyal Yaşam</option>
+              <option value="THEME 6: Dünyada Yaşam ve Kültür">THEME 6: Dünyada Yaşam ve Kültür</option>
+              <option value="THEME 7: Doğada Yaşam ve Küresel Sorunlar">THEME 7: Doğada Yaşam ve Küresel Sorunlar</option>
+              <option value="THEME 8: Evrende Yaşam ve Gelecek">THEME 8: Evrende Yaşam ve Gelecek</option>
+              <option value="Genel İngilizce">Genel İngilizce</option>
+            </select>
+          </div>
+
+          <div class="form-field" style="margin-bottom:0;">
+            <label for="note-type">Not Türü</label>
+            <select id="note-type">
+              <option value="Ders Notu">Ders Notu</option>
+              <option value="Kelime">Kelime</option>
+              <option value="Gramer İpucu">Gramer İpucu</option>
+              <option value="Paragraf">Paragraf</option>
+            </select>
+          </div>
+
+          <div class="form-field" style="margin-bottom:0;">
+            <label for="note-content">Not İçeriği</label>
+            <textarea id="note-content" rows="5" placeholder="Kelime anlamları, örnek cümleler veya kendi notlarını buraya yaz..." required></textarea>
+          </div>
+
+          <div class="eng-btn-row" style="margin-top:4px;">
+            <button type="submit" class="bookmark-pill bookmark-pill--accent" id="save-note-btn">Notu Kaydet</button>
+            <button type="button" class="bookmark-pill" id="cancel-edit-btn" hidden>İptal</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Sağ Panel: Kayıtlı Notlar Listesi -->
+      <section class="eng-card" aria-labelledby="notes-list-heading">
+        <h3 id="notes-list-heading">📚 Kayıtlı Notların</h3>
+        <div class="notes-toolbar">
+          <input type="search" id="filter-notes-search" placeholder="Notlarında ara..." aria-label="Notlarda ara">
+          <select id="filter-notes-unit" aria-label="Temaya göre filtrele">
+            <option value="">Tüm Temalar</option>
+            <option value="THEME 1">THEME 1</option>
+            <option value="THEME 2">THEME 2</option>
+            <option value="THEME 3">THEME 3</option>
+            <option value="THEME 4">THEME 4</option>
+            <option value="THEME 5">THEME 5</option>
+            <option value="THEME 6">THEME 6</option>
+            <option value="THEME 7">THEME 7</option>
+            <option value="THEME 8">THEME 8</option>
+            <option value="Genel">Genel İngilizce</option>
+          </select>
+        </div>
+
+        <div id="full-notes-list" class="notes-grid"></div>
+      </section>
+    </main>
+
+    <footer class="book-footer">
+      <span>ASIES — İngilizce Ortak Not Defteri (`AsiesDB.notes('eng')`)</span>
+      <span class="book-footer__page-num">— V. Bölüm Notları —</span>
+    </footer>
+  </div>
+
+  <div id="eng-toast" class="eng-toast" hidden role="status"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const THEME_KEY = 'asies_v1_eng_theme';
+      const db = window.AsiesDB;
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById('eng-toast');
+        el.textContent = msg;
+        el.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
+      }
+
+      // Karanlık / Aydınlık Mod Senkronizasyonu
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+        document.getElementById('notes-theme-btn').setAttribute('aria-pressed', String(isDark));
+        document.getElementById('notes-theme-icon').textContent = isDark ? '☀️' : '🌙';
+        document.getElementById('notes-theme-label').textContent = isDark ? 'Aydınlık' : 'Karanlık';
+      }
+
+      applyTheme((function () { try { return localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { return 'light'; } })());
+      document.getElementById('notes-theme-btn').addEventListener('click', function () {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      if (!db) return;
+
+      const student = db.student.get();
+      if (student && student.name) {
+        document.getElementById('notes-welcome').innerHTML =
+          'Hoş geldin <strong>' + escapeHtml(student.name) + '</strong>! İngilizce notların ana menüdeki <strong>Notlarım</strong> penceresiyle anlık bağlantılıdır.';
+      }
+
+      const form = document.getElementById('full-note-form');
+      const editIdEl = document.getElementById('edit-note-id');
+      const titleEl = document.getElementById('note-title');
+      const unitEl = document.getElementById('note-unit');
+      const typeEl = document.getElementById('note-type');
+      const contentEl = document.getElementById('note-content');
+      const saveBtn = document.getElementById('save-note-btn');
+      const cancelBtn = document.getElementById('cancel-edit-btn');
+      const editorHeading = document.getElementById('note-editor-heading');
+      const searchEl = document.getElementById('filter-notes-search');
+      const unitFilterEl = document.getElementById('filter-notes-unit');
+      const listEl = document.getElementById('full-notes-list');
+      const metaEl = document.getElementById('notes-counter-meta');
+
+      function resetForm() {
+        editIdEl.value = '';
+        titleEl.value = '';
+        contentEl.value = '';
+        editorHeading.textContent = '✍️ Yeni İngilizce Notu Ekle';
+        saveBtn.textContent = 'Notu Kaydet';
+        cancelBtn.hidden = true;
+      }
+
+      function renderNotes() {
+        const all = db.notes.list('eng');
+        metaEl.textContent = all.length + ' Kayıtlı Not';
+
+        const q = searchEl.value.trim().toLowerCase();
+        const uFilter = unitFilterEl.value;
+        const filtered = all.filter(function (n) {
+          const uText = (n.meta && n.meta.unit) ? n.meta.unit : '';
+          if (uFilter && !uText.includes(uFilter)) return false;
+          if (q) {
+            const hay = ((n.title || '') + ' ' + (n.content || '') + ' ' + uText).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML =
+            '<div style="padding:28px 16px;text-align:center;color:var(--ink-muted);border:1.5px dashed var(--eng-border);border-radius:14px;">' +
+              (all.length === 0
+                ? 'Henüz İngilizce notun yok. Soldaki formdan ilk notunu oluşturabilir veya İngilizce ders sayfasındaki kelimelere tıklayarak tek tıkla not ekleyebilirsin!'
+                : 'Arama veya filtre kriterine uyan not bulunamadı.') +
+            '</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (n) {
+          const unit = (n.meta && n.meta.unit) || 'Genel İngilizce';
+          const type = (n.meta && n.meta.type) || 'Ders Notu';
+          const dt = n.updatedAt ? new Date(n.updatedAt).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+          return (
+            '<article class="note-full-card">' +
+              '<div class="note-full-card__head">' +
+                '<h4 class="note-full-card__title">' + escapeHtml(n.title || 'Başlıksız Not') + '</h4>' +
+              '</div>' +
+              '<div class="note-full-card__badges">' +
+                '<span class="unit-badge">' + escapeHtml(unit) + '</span>' +
+                '<span class="unit-badge unit-badge--gold">' + escapeHtml(type) + '</span>' +
+              '</div>' +
+              '<p class="note-full-card__content">' + escapeHtml(n.content || '') + '</p>' +
+              '<div class="note-full-card__foot">' +
+                '<span>Son güncelleme: ' + escapeHtml(dt) + '</span>' +
+                '<div style="display:flex;gap:6px;">' +
+                  '<button type="button" class="mini-action-btn" data-edit="' + escapeHtml(n.id) + '">✏️ Düzenle</button>' +
+                  '<button type="button" class="mini-action-btn" data-del="' + escapeHtml(n.id) + '">🗑️ Sil</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('[data-edit]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-edit');
+            const target = all.find(function (x) { return x.id === id; });
+            if (!target) return;
+            editIdEl.value = target.id;
+            titleEl.value = target.title || '';
+            contentEl.value = target.content || '';
+            if (target.meta && target.meta.unit) unitEl.value = target.meta.unit;
+            if (target.meta && target.meta.type) typeEl.value = target.meta.type;
+            editorHeading.textContent = '✏️ Notu Düzenle';
+            saveBtn.textContent = 'Değişiklikleri Kaydet';
+            cancelBtn.hidden = false;
+            titleEl.focus();
+          });
+        });
+
+        listEl.querySelectorAll('[data-del]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-del');
+            db.notes.remove('eng', id);
+            if (editIdEl.value === id) resetForm();
+            renderNotes();
+            showToast('Not silindi.');
+          });
+        });
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const payload = {
+          title: titleEl.value.trim(),
+          content: contentEl.value.trim(),
+          meta: {
+            unit: unitEl.value,
+            type: typeEl.value
+          }
+        };
+        if (editIdEl.value) {
+          payload.id = editIdEl.value;
+        }
+        db.notes.save('eng', payload);
+        resetForm();
+        renderNotes();
+        showToast('İngilizce notun kaydedildi! 📓');
+      });
+
+      cancelBtn.addEventListener('click', resetForm);
+      searchEl.addEventListener('input', renderNotes);
+      unitFilterEl.addEventListener('change', renderNotes);
+      window.addEventListener('storage', renderNotes);
+
+      renderNotes();
+    });
+  </script>
+</body>
+</html>
