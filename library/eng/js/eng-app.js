@@ -16,6 +16,7 @@
   'use strict';
 
   const PROGRESS_KEY = 'asies_v1_eng_progress';
+  const WEEKS_KEY = 'asies_v1_eng_weeks';
   const THEME_MODE_KEY = 'asies_v1_eng_theme';
   const MILESTONES = ['quickCheck', 'act1', 'act2', 'act3', 'act4', 'timedTest'];
 
@@ -48,10 +49,16 @@
 
   const state = {
     themes: [],
+    weeks: [],
+    seals: [],
     activeThemeIdx: 0,
     activeTab: 'lesson',
     activeSummaryIdx: 0,
     activeActivityStep: 1, // 1..4
+    activeWeek: 1,         // 1..36
+    weekFilter: 'all',     // 'all' | 'term1' | 'term2' | 'theme' | 'special'
+    weekQuizState: {},     // { [weekNum]: { answers: {}, submitted: false } }
+    weeksDone: {},         // { [weekNum]: true }
     storyChoices: {},      // { [themeId]: [optIdx, optIdx, optIdx] }
     quickAnswers: {},      // { [themeId]: { answers: {}, submitted: false } }
     activityState: {},     // transient per-session input state
@@ -82,6 +89,12 @@
     } catch (e) {
       state.progress = {};
     }
+    try {
+      const rawW = localStorage.getItem(WEEKS_KEY);
+      state.weeksDone = rawW ? JSON.parse(rawW) : {};
+    } catch (e) {
+      state.weeksDone = {};
+    }
   }
 
   function saveProgress() {
@@ -90,6 +103,18 @@
     } catch (e) {
       // yoksay
     }
+  }
+
+  function saveWeeksDone() {
+    try {
+      localStorage.setItem(WEEKS_KEY, JSON.stringify(state.weeksDone));
+    } catch (e) {
+      // yoksay
+    }
+  }
+
+  function countWeeksDone() {
+    return state.weeks.filter(function (w) { return Boolean(state.weeksDone[w.week]); }).length;
   }
 
   function getThemeProgress(themeId) {
@@ -351,6 +376,7 @@
 
       const themeHits = [];
       const wordHits = [];
+      const weekHits = [];
       const siteHits = [];
 
       state.themes.forEach(function (t, idx) {
@@ -373,6 +399,13 @@
             wordHits.push({ title: kw.word + ' — ' + kw.tr, sub: t.code + ' • ' + kw.ex, themeIdx: idx, tab: 'summary', tag: 'Kelime' });
           }
         });
+      });
+
+      state.weeks.forEach(function (w) {
+        const wHay = ('hafta ' + w.week + ' ' + w.week + '. hafta ' + w.title + ' ' + w.focus + ' ' + w.badge + ' ' + (w.term === 1 ? '1. dönem' : '2. dönem')).toLowerCase();
+        if (wHay.includes(q)) {
+          weekHits.push(w);
+        }
       });
 
       ASIES_SITES.forEach(function (s) {
@@ -400,6 +433,16 @@
             '<button type="button" class="eng-search-item" data-jump-theme="' + item.themeIdx + '" data-jump-tab="summary">' +
               '<span><strong>' + escapeHtml(item.title) + '</strong><span class="eng-search-item__sub">' + escapeHtml(item.sub) + '</span></span>' +
               '<span class="eng-search-item__tag">Kelime</span>' +
+            '</button>';
+        });
+      }
+      if (weekHits.length) {
+        html += '<div class="eng-search-group-title">36 Haftalık Çalışma Planı</div>';
+        weekHits.slice(0, 5).forEach(function (w) {
+          html +=
+            '<button type="button" class="eng-search-item" data-jump-week="' + w.week + '">' +
+              '<span><strong>' + w.week + '. Hafta: ' + escapeHtml(w.title) + '</strong><span class="eng-search-item__sub">' + w.term + '. Dönem • ' + escapeHtml(w.focus) + '</span></span>' +
+              '<span class="eng-search-item__tag">' + escapeHtml(w.badge) + '</span>' +
             '</button>';
         });
       }
@@ -431,6 +474,20 @@
           state.activeTab = tab;
           state.activeSummaryIdx = sIdx != null ? Number(sIdx) : 0;
           state.activeActivityStep = getFirstUnlockedActivityStep(state.themes[tIdx].id);
+          dropdown.hidden = true;
+          input.value = '';
+          clearBtn.hidden = true;
+          renderAll();
+        });
+      });
+
+      dropdown.querySelectorAll('button[data-jump-week]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const wNum = Number(btn.getAttribute('data-jump-week'));
+          stopActiveQuizTimer();
+          state.activeWeek = wNum;
+          state.weekFilter = 'all';
+          state.activeTab = 'roadmap';
           dropdown.hidden = true;
           input.value = '';
           clearBtn.hidden = true;
@@ -493,9 +550,11 @@
       const tabLesson = document.querySelector('.eng-tab[data-tab="lesson"]');
       const tabAct = document.querySelector('.eng-tab[data-tab="activities"]');
       const tabTest = document.querySelector('.eng-tab[data-tab="test"]');
+      const tabRoadmap = document.querySelector('.eng-tab[data-tab="roadmap"]');
       if (tabLesson) tabLesson.classList.toggle('is-done', Boolean(tp.quickCheck));
       if (tabAct) tabAct.classList.toggle('is-done', Boolean(tp.act1 && tp.act2 && tp.act3 && tp.act4));
       if (tabTest) tabTest.classList.toggle('is-done', Boolean(tp.timedTest));
+      if (tabRoadmap) tabRoadmap.classList.toggle('is-done', state.weeks.length > 0 && countWeeksDone() === state.weeks.length);
     }
   }
 
@@ -1872,18 +1931,30 @@
         if (active) unitSelect.value = active.code + ': ' + active.trTitle;
       }
       refreshNotesUI();
-      backdrop.hidden = false;
-      drawer.hidden = false;
+      if (backdrop) backdrop.hidden = false;
+      if (drawer) drawer.hidden = false;
     }
 
     function closeDrawer() {
-      backdrop.hidden = true;
-      drawer.hidden = true;
+      if (backdrop) backdrop.hidden = true;
+      if (drawer) drawer.hidden = true;
     }
 
     if (openBtn) openBtn.addEventListener('click', openDrawer);
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
     if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (drawer && !drawer.hidden) {
+          closeDrawer();
+        }
+        const pop = document.getElementById('word-popover');
+        if (pop && !pop.hidden) {
+          pop.hidden = true;
+        }
+      }
+    });
 
     if (form) {
       form.addEventListener('submit', function (e) {
@@ -1910,6 +1981,368 @@
   }
 
   /* ========================================================================
+     SEKME 6: 36 HAFTALIK DERS VE ÇALIŞMA PLANI (ROADMAP)
+     ======================================================================== */
+
+  function isSealEarned(seal) {
+    const themeWeeks = state.weeks.filter(function (w) { return w.themeId === seal.themeId; });
+    if (!themeWeeks.length) return false;
+    return Boolean(state.weeksDone[seal.sealWeek]) || themeWeeks.every(function (w) { return Boolean(state.weeksDone[w.week]); });
+  }
+
+  function renderRoadmapTab(ws) {
+    if (!state.weeks.length) {
+      ws.innerHTML = '<section class="eng-card"><p>36 haftalık çalışma planı verisi yüklenemedi.</p></section>';
+      return;
+    }
+
+    const totalWeeks = state.weeks.length;
+    const doneWeeks = countWeeksDone();
+    const pct = Math.round((doneWeeks / totalWeeks) * 100);
+    const activeTheme = getActiveTheme();
+
+    const filteredWeeks = state.weeks.filter(function (w) {
+      if (state.weekFilter === 'term1') return w.term === 1;
+      if (state.weekFilter === 'term2') return w.term === 2;
+      if (state.weekFilter === 'theme' && activeTheme) return w.themeId === activeTheme.id;
+      if (state.weekFilter === 'special') return w.badgeType !== 'normal';
+      return true;
+    });
+
+    const curWeek = state.weeks.find(function (w) { return w.week === state.activeWeek; }) || filteredWeeks[0] || state.weeks[0];
+    state.activeWeek = curWeek.week;
+    const curWeekDone = Boolean(state.weeksDone[curWeek.week]);
+    const linkedThemeIdx = state.themes.findIndex(function (t) { return t.id === curWeek.themeId; });
+    const linkedTheme = linkedThemeIdx >= 0 ? state.themes[linkedThemeIdx] : null;
+
+    if (!state.weekQuizState[curWeek.week]) {
+      state.weekQuizState[curWeek.week] = { answers: {}, submitted: false };
+    }
+    const wqState = state.weekQuizState[curWeek.week];
+
+    const sealsHtml = state.seals.map(function (s) {
+      const earned = isSealEarned(s);
+      return (
+        '<div class="roadmap-seal' + (earned ? ' is-earned' : '') + '" title="' + escapeHtml(s.motto) + '">' +
+          '<span class="roadmap-seal__icon" aria-hidden="true">' + s.icon + '</span>' +
+          '<div>' +
+            '<span class="roadmap-seal__name">' + escapeHtml(s.name) + '</span>' +
+            '<span class="roadmap-seal__meta">' + (earned ? '✅ Kazanıldı' : s.sealWeek + '. Hafta Hedefi') + '</span>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    const filters = [
+      { id: 'all', label: 'Tümü (36 Hafta)' },
+      { id: 'term1', label: '1. Dönem (1–18)' },
+      { id: 'term2', label: '2. Dönem (19–36)' },
+      { id: 'theme', label: activeTheme ? ('Aktif Tema (' + activeTheme.code + ')') : 'Aktif Tema' },
+      { id: 'special', label: '⭐ Yazılı, Ara Tatil & Mühürler' }
+    ];
+
+    const filtersHtml = filters.map(function (f) {
+      return '<button type="button" class="summary-pill' + (state.weekFilter === f.id ? ' is-active' : '') + '" data-week-filter="' + f.id + '">' + escapeHtml(f.label) + '</button>';
+    }).join('');
+
+    const gridHtml = filteredWeeks.map(function (w) {
+      const isDone = Boolean(state.weeksDone[w.week]);
+      const isActive = w.week === curWeek.week;
+      const typeCls = w.badgeType === 'exam' ? ' is-exam' : (w.badgeType === 'seal' ? ' is-seal' : '');
+      const statusIcon = isDone ? '✅' : (w.badgeType === 'exam' ? '📝' : (w.badgeType === 'seal' ? '🏅' : (w.badgeType === 'break' ? '🌿' : '•')));
+      return (
+        '<button type="button" class="week-tile' + (isActive ? ' is-active' : '') + (isDone ? ' is-done' : '') + typeCls + '" data-select-week="' + w.week + '">' +
+          '<span class="week-tile__top"><span>' + w.week + '. Hafta</span><span>' + statusIcon + '</span></span>' +
+          '<span class="week-tile__title">' + escapeHtml(w.title) + '</span>' +
+          '<span class="week-tile__tag">T' + w.themeNumber + ' • ' + escapeHtml(w.badge) + '</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    const badgeExtraCls = curWeek.badgeType === 'exam'
+      ? ' week-badge--exam'
+      : (curWeek.badgeType === 'seal' ? ' week-badge--seal' : (curWeek.badgeType === 'break' ? ' week-badge--break' : ''));
+
+    const goalsHtml = (curWeek.goals || []).map(function (g) {
+      return '<li>' + escapeHtml(g) + '</li>';
+    }).join('');
+
+    const wordsHtml = (curWeek.words || []).map(function (item, idx) {
+      return (
+        '<div class="week-word-pill">' +
+          '<strong>' + escapeHtml(item.word) + '</strong>' +
+          '<span>— ' + escapeHtml(item.tr) + '</span>' +
+          '<button type="button" class="mini-action-btn" data-w-speak="' + idx + '" title="Dinle">🔊</button>' +
+          '<button type="button" class="mini-action-btn" data-w-note="' + idx + '" title="Not Defterine Ekle">📓</button>' +
+        '</div>'
+      );
+    }).join('');
+
+    const letters = ['A', 'B', 'C', 'D'];
+    const quizHtml = (curWeek.miniCheck || []).map(function (qItem, qIdx) {
+      const chosen = wqState.answers[qIdx];
+      const optsHtml = qItem.options.map(function (opt, oIdx) {
+        let cls = 'q-opt';
+        if (wqState.submitted) {
+          if (oIdx === qItem.answer) cls += ' is-correct';
+          else if (chosen === oIdx) cls += ' is-wrong';
+        } else if (chosen === oIdx) {
+          cls += ' is-selected';
+        }
+        return (
+          '<button type="button" class="' + cls + '" data-wq="' + qIdx + '" data-wo="' + oIdx + '"' + (wqState.submitted ? ' disabled' : '') + '>' +
+            '<span class="q-opt__letter">' + letters[oIdx] + '</span>' +
+            '<span>' + escapeHtml(opt) + '</span>' +
+          '</button>'
+        );
+      }).join('');
+
+      return (
+        '<div class="q-item">' +
+          '<p class="q-item__text">' + (qIdx + 1) + '. ' + escapeHtml(qItem.q) + '</p>' +
+          '<div class="q-options">' + optsHtml + '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    let reviewHtml = '';
+    if (wqState.submitted) {
+      let correctCount = 0;
+      const itemsHtml = curWeek.miniCheck.map(function (qItem, qIdx) {
+        const ok = wqState.answers[qIdx] === qItem.answer;
+        if (ok) correctCount += 1;
+        return (
+          '<div class="review-item' + (ok ? ' review-item--ok' : '') + '">' +
+            '<strong>' + (ok ? '✅ Doğru' : '❌ Yanlış') + ' — Soru ' + (qIdx + 1) + ':</strong> ' +
+            'Doğru cevap: <strong>' + letters[qItem.answer] + ') ' + escapeHtml(qItem.options[qItem.answer]) + '</strong>. ' +
+            escapeHtml(qItem.explain) +
+          '</div>'
+        );
+      }).join('');
+      const allOk = correctCount === curWeek.miniCheck.length;
+      reviewHtml =
+        '<div class="review-box ' + (allOk ? 'review-box--success' : 'review-box--warn') + '">' +
+          '<strong>' + (allOk
+            ? '🎉 Mükemmel! ' + curWeek.week + '. Hafta kontrolünü 3/3 geçtin ve hafta tamamlandı olarak işaretlendi!'
+            : 'Sonuç: ' + correctCount + ' / ' + curWeek.miniCheck.length + ' doğru. Çözümleri inceleyip tekrar deneyebilirsin.') +
+          '</strong>' +
+          itemsHtml +
+        '</div>';
+    }
+
+    const tabNames = {
+      lesson: 'Konu Anlatımına Git',
+      summary: 'Özet & Kelimelere Git',
+      paragraph: 'Paragraf & Hikâyeye Git',
+      activities: 'Sıralı Etkinliklere Git',
+      test: '10 Soruluk Süreli Teste Git'
+    };
+
+    ws.innerHTML =
+      '<section class="eng-card">' +
+        '<div class="roadmap-head">' +
+          '<div>' +
+            '<h3>📅 6. Sınıf İngilizce — 36 Haftalık Ders &amp; Çalışma Planı</h3>' +
+            '<p class="eng-card__lead" style="margin-bottom:0;">1. Dönem (Hafta 1–18: Theme 1–4) ve 2. Dönem (Hafta 19–36: Theme 5–8) boyunca adım adım ilerle, yazılılara hazırlan ve 8 mührü topla!</p>' +
+          '</div>' +
+          '<div class="roadmap-progress-wrap">' +
+            '<div class="eng-progress-box__row">' +
+              '<span>Haftalık Plan (' + doneWeeks + ' / ' + totalWeeks + ' hafta)</span>' +
+              '<span class="eng-progress-box__pct">%' + pct + '</span>' +
+            '</div>' +
+            '<div class="eng-progress-track">' +
+              '<div class="eng-progress-fill" style="width:' + pct + '%"></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="roadmap-seals">' + sealsHtml + '</div>' +
+        '<div class="roadmap-filters">' + filtersHtml + '</div>' +
+        '<div class="roadmap-grid">' + gridHtml + '</div>' +
+      '</section>' +
+
+      '<section class="eng-card" id="week-detail-card">' +
+        '<div class="week-detail__top">' +
+          '<div>' +
+            '<div class="unit-hero__meta">' +
+              '<span class="unit-badge">' + curWeek.week + '. HAFTA • ' + curWeek.term + '. DÖNEM</span>' +
+              '<span class="unit-badge' + badgeExtraCls + '">' + escapeHtml(curWeek.badge) + '</span>' +
+              '<span class="unit-badge unit-badge--gold">⏱️ ' + escapeHtml(curWeek.duration) + '</span>' +
+              (curWeekDone ? '<span class="unit-badge" style="background:var(--eng-success-soft);border-color:var(--eng-success);color:var(--eng-success);">✅ Tamamlandı</span>' : '') +
+            '</div>' +
+            '<h3 style="margin-top:6px;">' + (linkedTheme ? linkedTheme.icon + ' ' : '') + escapeHtml(curWeek.title) + '</h3>' +
+            '<p class="eng-card__lead" style="margin-bottom:0;"><strong>Odak Konu:</strong> ' + escapeHtml(curWeek.focus) + (linkedTheme ? (' • <em>' + escapeHtml(linkedTheme.code + ': ' + linkedTheme.trTitle) + '</em>') : '') + '</p>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="mini-action-btn" id="week-prev-btn"' + (curWeek.week <= 1 ? ' disabled' : '') + '>&larr; Önceki Hafta</button>' +
+            '<button type="button" class="mini-action-btn" id="week-next-btn"' + (curWeek.week >= totalWeeks ? ' disabled' : '') + '>Sonraki Hafta &rarr;</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="grammar-tip" style="margin-bottom:16px;">💡 <strong>Altın Hatırlatma:</strong> ' + escapeHtml(curWeek.remember) + '</div>' +
+
+        '<h4 style="margin:0 0 8px;font-family:var(--font-book);color:var(--nature-moss);">🎯 Bu Haftanın Çalışma Görevleri</h4>' +
+        '<ol class="week-goals">' + goalsHtml + '</ol>' +
+
+        '<h4 style="margin:0 0 6px;font-family:var(--font-book);color:var(--nature-moss);">🔤 Haftanın Hedef Kelimeleri</h4>' +
+        '<div class="week-word-chips">' + wordsHtml + '</div>' +
+
+        '<div class="eng-btn-row" style="margin-top:4px;margin-bottom:20px;">' +
+          (linkedThemeIdx >= 0
+            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="week-jump-theme-btn">📖 ' + escapeHtml(linkedTheme.code) + ' — ' + escapeHtml(tabNames[curWeek.actionTab] || 'Derse Git') + ' &rarr;</button>'
+            : '') +
+          '<button type="button" class="bookmark-pill" id="week-toggle-done-btn">' + (curWeekDone ? '↩️ Tamamlandı İşaretini Kaldır' : '✅ Bu Haftayı Tamamlandı İşaretle') + '</button>' +
+        '</div>' +
+
+        '<div style="padding-top:16px;border-top:1.5px dashed var(--eng-border);">' +
+          '<h3>⚡ ' + curWeek.week + '. Hafta Hızlı Kontrol (3 Soru)</h3>' +
+          '<p class="eng-card__lead">3 soruyu doğru yanıtla; haftan otomatik tamamlandı olarak kaydedilsin!</p>' +
+          quizHtml +
+          '<div class="eng-btn-row">' +
+            (!wqState.submitted
+              ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="week-quiz-submit">Cevapları Kontrol Et</button>'
+              : '<button type="button" class="bookmark-pill" id="week-quiz-retry">Tekrar Çöz</button>') +
+          '</div>' +
+          reviewHtml +
+        '</div>' +
+      '</section>';
+
+    // Filtre düğmeleri
+    ws.querySelectorAll('[data-week-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.weekFilter = btn.getAttribute('data-week-filter');
+        const nextList = state.weeks.filter(function (w) {
+          if (state.weekFilter === 'term1') return w.term === 1;
+          if (state.weekFilter === 'term2') return w.term === 2;
+          if (state.weekFilter === 'theme' && activeTheme) return w.themeId === activeTheme.id;
+          if (state.weekFilter === 'special') return w.badgeType !== 'normal';
+          return true;
+        });
+        if (nextList.length && !nextList.some(function (w) { return w.week === state.activeWeek; })) {
+          state.activeWeek = nextList[0].week;
+        }
+        renderWorkspace();
+      });
+    });
+
+    // Hafta seçimi
+    ws.querySelectorAll('[data-select-week]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.activeWeek = Number(btn.getAttribute('data-select-week'));
+        renderWorkspace();
+        const detail = document.getElementById('week-detail-card');
+        if (detail) detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+
+    const prevBtn = document.getElementById('week-prev-btn');
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        if (state.activeWeek > 1) {
+          state.activeWeek -= 1;
+          renderWorkspace();
+        }
+      });
+    }
+    const nextBtn = document.getElementById('week-next-btn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        if (state.activeWeek < totalWeeks) {
+          state.activeWeek += 1;
+          renderWorkspace();
+        }
+      });
+    }
+
+    // Haftanın kelimelerini dinle / not defterine ekle
+    ws.querySelectorAll('[data-w-speak]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const wObj = curWeek.words[Number(btn.getAttribute('data-w-speak'))];
+        if (wObj) speakEnglish(wObj.word);
+      });
+    });
+    ws.querySelectorAll('[data-w-note]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const wObj = curWeek.words[Number(btn.getAttribute('data-w-note'))];
+        if (wObj) quickSaveWordToNotes(wObj.word, wObj.tr, curWeek.week + '. Hafta Hedef Kelimesi — ' + curWeek.title);
+      });
+    });
+
+    // İlgili temaya hızlı geçiş
+    const jumpThemeBtn = document.getElementById('week-jump-theme-btn');
+    if (jumpThemeBtn && linkedThemeIdx >= 0) {
+      jumpThemeBtn.addEventListener('click', function () {
+        stopActiveQuizTimer();
+        state.activeThemeIdx = linkedThemeIdx;
+        state.activeTab = curWeek.actionTab || 'lesson';
+        state.activeSummaryIdx = 0;
+        state.activeActivityStep = getFirstUnlockedActivityStep(state.themes[linkedThemeIdx].id);
+        renderAll();
+      });
+    }
+
+    // Manuel tamamlandı aç/kapat
+    const toggleDoneBtn = document.getElementById('week-toggle-done-btn');
+    if (toggleDoneBtn) {
+      toggleDoneBtn.addEventListener('click', function () {
+        if (state.weeksDone[curWeek.week]) {
+          delete state.weeksDone[curWeek.week];
+          showToast(curWeek.week + '. hafta tamamlandı işareti kaldırıldı.');
+        } else {
+          state.weeksDone[curWeek.week] = true;
+          playSfx('ok');
+          showToast(curWeek.week + '. hafta tamamlandı olarak işaretlendi! 🎉');
+        }
+        saveWeeksDone();
+        renderProgressUI();
+        renderWorkspace();
+      });
+    }
+
+    // Haftalık 3 soruluk hızlı kontrol
+    ws.querySelectorAll('[data-wq]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (wqState.submitted) return;
+        const qi = Number(btn.getAttribute('data-wq'));
+        const oi = Number(btn.getAttribute('data-wo'));
+        wqState.answers[qi] = oi;
+        renderWorkspace();
+      });
+    });
+
+    const wSubmit = document.getElementById('week-quiz-submit');
+    if (wSubmit) {
+      wSubmit.addEventListener('click', function () {
+        if (Object.keys(wqState.answers).length < curWeek.miniCheck.length) {
+          showToast('Lütfen önce tüm 3 soruyu işaretle.');
+          return;
+        }
+        wqState.submitted = true;
+        const allRight = curWeek.miniCheck.every(function (qItem, qIdx) {
+          return wqState.answers[qIdx] === qItem.answer;
+        });
+        if (allRight) {
+          state.weeksDone[curWeek.week] = true;
+          saveWeeksDone();
+          playSfx('ok');
+          renderProgressUI();
+          showToast('Harika! ' + curWeek.week + '. Hafta tamamlandı! 🎉');
+        } else {
+          playSfx('wrong');
+        }
+        renderWorkspace();
+      });
+    }
+
+    const wRetry = document.getElementById('week-quiz-retry');
+    if (wRetry) {
+      wRetry.addEventListener('click', function () {
+        state.weekQuizState[curWeek.week] = { answers: {}, submitted: false };
+        renderWorkspace();
+      });
+    }
+  }
+
+  /* ========================================================================
      ANA ÇİZİM VE BAŞLATMA
      ======================================================================== */
 
@@ -1925,6 +2358,7 @@
     else if (state.activeTab === 'paragraph') renderParagraphTab(ws, theme);
     else if (state.activeTab === 'activities') renderActivitiesTab(ws, theme);
     else if (state.activeTab === 'test') renderTestTab(ws, theme);
+    else if (state.activeTab === 'roadmap') renderRoadmapTab(ws);
   }
 
   function renderAll() {
@@ -1939,6 +2373,10 @@
     state.themes = (window.ENG_THEMES || []).slice().sort(function (a, b) {
       return a.number - b.number;
     });
+    state.weeks = (window.ENG_WEEKS || []).slice().sort(function (a, b) {
+      return a.week - b.week;
+    });
+    state.seals = (window.ENG_WEEK_SEALS || []).slice();
     if (!state.themes.length) return;
 
     loadProgress();
@@ -1990,11 +2428,19 @@
       }
     });
 
-    // URL hash ile doğrudan tema seçme desteği (#theme-5 vb.)
+    // URL hash ile doğrudan tema veya hafta seçme desteği (#theme-5, #week-12 vb.)
     const hash = window.location.hash.replace('#', '');
     if (hash) {
-      const idx = state.themes.findIndex(function (t) { return t.id === hash; });
-      if (idx >= 0) state.activeThemeIdx = idx;
+      if (hash.startsWith('week-')) {
+        const wNum = Number(hash.replace('week-', ''));
+        if (wNum >= 1 && wNum <= state.weeks.length) {
+          state.activeWeek = wNum;
+          state.activeTab = 'roadmap';
+        }
+      } else {
+        const idx = state.themes.findIndex(function (t) { return t.id === hash; });
+        if (idx >= 0) state.activeThemeIdx = idx;
+      }
     }
 
     state.activeActivityStep = getFirstUnlockedActivityStep(getActiveTheme().id);
