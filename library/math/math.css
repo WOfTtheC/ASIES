@@ -1,7 +1,7 @@
 /* ==========================================================================
    ASIES — 6. Sınıf Matematik (II. Bölüm) Özel Stilleri (math.css)
-   Türkçe modülünün ferah, kitap-uyumlu düzeni baz alınarak web_sitesi/css/theme.css
-   üzerine kurulmuştur. Aydınlık ve Karanlık Orman modlarıyla tam uyumludur.
+   Ferah, kitap-uyumlu düzenle web_sitesi/css/theme.css üzerine kurulmuştur.
+   Aydınlık ve Karanlık Orman modlarıyla tam uyumludur.
    ========================================================================== */
 
 [hidden] { display: none !important; }
@@ -255,7 +255,7 @@
 }
 
 /* ==========================================================================
-   36 Haftalık Tema Yol Haritası (Türkçe ile Aynı Ferah Kart + Düğüm Akışı)
+   36 Haftalık Tema Yol Haritası (Ferah Kart + Düğüm Akışı)
    ========================================================================== */
 .roadmap-themes {
   display: flex;

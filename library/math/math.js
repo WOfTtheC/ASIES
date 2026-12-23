@@ -1,8 +1,8 @@
 /**
  * ASIES — 6. Sınıf Matematik (II. Bölüm) Ana Uygulama Motoru
- * Türkçe modülünün ferah 5 sekmeli + kompakt HUD + mühür + sertifika düzenine tam uyumlu,
- * 36 haftalık interaktif görevler, 4 canlı atölye, 4 oyun, analiz/hata defteri, bilgi kartları
- * ve ödül mağazası ile zenginleştirilmiş motor.
+ * Ferah 5 sekmeli + kompakt HUD + 7 Tema Mührü + sertifika düzeni,
+ * 36 haftalık interaktif görevler, 4 canlı atölye, 4 oyun, analiz/hata defteri,
+ * bilgi kartları ve ödül mağazası motoru.
  */
 (function () {
   'use strict';
