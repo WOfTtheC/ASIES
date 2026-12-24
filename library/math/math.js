@@ -92,11 +92,11 @@
   }
 
   function getRank(xp) {
-    if (xp >= 900) return 'Sayfa V • Matematik Baş Bilgesi';
-    if (xp >= 550) return 'Sayfa IV • Problem Ustası';
-    if (xp >= 300) return 'Sayfa III • Formül Kâşifi';
-    if (xp >= 120) return 'Sayfa II • Sayı Gezgini';
-    return 'Sayfa I • Sayı Çırağı';
+    if (xp >= 900) return 'Seviye 5 • 6. Sınıf Matematik Efsanesi';
+    if (xp >= 550) return 'Seviye 4 • Geometri & Problem Ustası';
+    if (xp >= 300) return 'Seviye 3 • Formül Mühendisi';
+    if (xp >= 120) return 'Seviye 2 • Sayı Stratejisti';
+    return 'Seviye 1 • Çırak Kâşif';
   }
 
   function getWeekObj(n) { return DATA.weeks.find(function (w) { return w.week === n; }) || DATA.weeks[0]; }
@@ -204,6 +204,10 @@
     }
 
     document.getElementById('math-rank-badge').textContent = getRank(state.xp);
+    const mascotEl = document.getElementById('math-mascot');
+    if (mascotEl) {
+      mascotEl.textContent = state.xp >= 900 ? '👑' : (state.xp >= 550 ? '🦁' : (state.xp >= 300 ? '🦅' : (state.xp >= 120 ? '🦊' : '🦉')));
+    }
     document.getElementById('stat-xp').textContent = state.xp + ' XP';
     document.getElementById('stat-coins').textContent = '🪙 ' + state.coins;
     document.getElementById('stat-streak').textContent = '🔥 ' + state.streak + ' Gün';
@@ -271,17 +275,29 @@
     wrap.innerHTML = themes.map(function (t, tIdx) {
       const weeks = DATA.weeks.filter(function (w) { return w.themeId === t.id; });
       const doneInTheme = weeks.filter(function (w) { return state.completedWeeks.includes(w.week); }).length;
-      const nodesHtml = weeks.map(function (w) {
+      const sealed = isThemeSealed(t);
+
+      const nodesHtml = weeks.map(function (w, idx) {
         const done = state.completedWeeks.includes(w.week);
         const unlocked = isWeekUnlocked(w.week);
         const isAct = w.week === nextW && !done;
         const iaDone = state.solvedInteractive.includes(w.week);
+        const side = idx % 2 === 0 ? 'trail-row--left' : 'trail-row--right';
+        const rowState = done ? ' is-done' : (isAct ? ' is-active' : '');
+        const badgeText = done ? '✓ Tamamlandı' : (isAct ? '📍 Sıradaki Görev' : (!unlocked ? '🔒 Kilitli' : (iaDone ? '🎮 Etkinlik ✓' : 'Görevi Aç →')));
+        const medText = done ? '✓' : (!unlocked ? '🔒' : w.week);
+
         return (
-          '<button type="button" class="roadmap-node' + (done ? ' is-done' : '') + (isAct ? ' is-active' : '') + (!unlocked ? ' is-locked' : '') + '" data-open-week="' + w.week + '"' + (!unlocked ? ' disabled' : '') + '>' +
-            '<span class="roadmap-node__top"><span>' + w.week + '. Hafta</span><span>' + (done ? '✓ Tamam' : (!unlocked ? '🔒' : (iaDone ? '🎮 ✓' : 'Aç →'))) + '</span></span>' +
-            '<span class="roadmap-node__title">' + esc(w.title) + '</span>' +
-            '<span class="roadmap-node__meta">' + esc(w.bookPages + ' • ' + w.duration) + '</span>' +
-          '</button>'
+          '<div class="trail-row ' + side + rowState + '">' +
+            '<button type="button" class="roadmap-node' + (done ? ' is-done' : '') + (isAct ? ' is-active' : '') + (!unlocked ? ' is-locked' : '') + '" data-open-week="' + w.week + '"' + (!unlocked ? ' disabled' : '') + '>' +
+              '<span class="node-medallion">' + medText + '</span>' +
+              '<span class="node-info">' +
+                '<span class="roadmap-node__top"><span>' + w.week + '. Hafta</span><span>' + badgeText + '</span></span>' +
+                '<span class="roadmap-node__title">' + esc(w.title) + '</span>' +
+                '<span class="roadmap-node__meta">' + esc(w.bookPages + ' • ' + w.duration + ' • İnteraktif + Quiz') + '</span>' +
+              '</span>' +
+            '</button>' +
+          '</div>'
         );
       }).join('');
 
@@ -292,9 +308,12 @@
               '<span class="math-unit-badge" style="background:' + t.color + ';color:#FCF9EE;">' + SEAL_ICONS[tIdx % SEAL_ICONS.length] + ' ' + esc(t.badge + ' • ' + t.term + '. Dönem') + '</span>' +
               '<h3 style="margin:6px 0 0;font-family:var(--font-book);">' + esc(t.title) + '</h3>' +
             '</div>' +
-            '<span class="math-unit-badge">' + doneInTheme + ' / ' + weeks.length + ' Hafta</span>' +
+            '<span class="math-unit-badge">' + doneInTheme + ' / ' + weeks.length + ' Durak</span>' +
           '</div>' +
-          '<div class="roadmap-nodes-grid">' + nodesHtml + '</div>' +
+          '<div class="trail-canvas">' + nodesHtml + '</div>' +
+          '<div class="trail-finish-flag' + (sealed ? ' is-sealed' : '') + '">' +
+            (sealed ? '🏆 ' + esc(t.badge) + ' Mührü Kazanıldı!' : '🏁 ' + esc(t.badge) + ' Mührü için tüm durakları tamamla (' + doneInTheme + '/' + weeks.length + ')') +
+          '</div>' +
         '</div>'
       );
     }).join('');
@@ -324,21 +343,48 @@
       '</div>' +
       '<h2 class="lesson-title">' + w.week + '. Hafta: ' + esc(w.title) + '</h2>' +
       '<p class="lesson-summary">' + esc(w.summary) + '</p>' +
-      '<ul class="micro-bullets">' + w.microBullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
-      '<div class="math-formula-box"><strong>MEB Bilgi Kutusu:</strong> ' + esc(w.infoBox) + '</div>' +
-      '<div class="math-example-card">' +
-        '<h3 style="margin:0 0 6px;font-family:var(--font-book);">Adım Adım Çözümlü Örnek</h3>' +
-        '<p style="margin:0 0 6px;font-weight:700;">' + esc(w.example.q) + '</p>' +
-        '<ol style="margin:0 0 8px;padding-left:18px;">' + w.example.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
-        '<span class="math-unit-badge">Sonuç: ' + esc(w.example.ans) + '</span>' +
+      '<div class="lesson-stepper" role="tablist" aria-label="Ders adımları">' +
+        '<button type="button" class="step-pill is-active" data-step="1">1. 📖 Keşfet (Mikro-Ders)</button>' +
+        '<button type="button" class="step-pill" data-step="2">2. 🎮 Uygula (İnteraktif)</button>' +
+        '<button type="button" class="step-pill" data-step="3">3. ✅ Pekiştir (Sorular)</button>' +
       '</div>' +
-      '<div class="math-tip-box"><strong>Altın İpucu:</strong> ' + esc(w.tip) + '</div>' +
-      '<div class="math-action-group"><button type="button" class="bookmark-pill" id="btn-week-note">📝 Bu Konuyu Notlarıma Kaydet</button></div>' +
-      '<div id="week-interactive-slot"></div>' +
-      '<div class="mini-quiz-section">' +
-        '<h3 style="margin:0 0 10px;font-family:var(--font-book);">Hafta Kilit Açma &amp; Pekiştirme Testi (' + w.quiz.length + ' Soru)</h3>' +
+      '<div id="step-panel-1">' +
+        '<ul class="micro-bullets">' + w.microBullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
+        '<div class="math-formula-box"><strong>MEB Bilgi Kutusu:</strong> ' + esc(w.infoBox) + '</div>' +
+        '<div class="math-example-card">' +
+          '<h3 style="margin:0 0 6px;font-family:var(--font-book);">Adım Adım Çözümlü Örnek</h3>' +
+          '<p style="margin:0 0 6px;font-weight:700;">' + esc(w.example.q) + '</p>' +
+          '<ol style="margin:0 0 8px;padding-left:18px;">' + w.example.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+          '<span class="math-unit-badge">Sonuç: ' + esc(w.example.ans) + '</span>' +
+        '</div>' +
+        '<div class="math-tip-box"><strong>Altın İpucu:</strong> ' + esc(w.tip) + '</div>' +
+        '<div class="math-action-group">' +
+          '<button type="button" class="bookmark-pill" id="btn-week-note">📝 Notlarıma Kaydet</button>' +
+          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-goto-step2">Adım 2’ye Geç: İnteraktif Etkinlik →</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="step-panel-2" hidden>' +
+        '<div id="week-interactive-slot"></div>' +
+        '<div class="math-action-group" style="margin-top:12px;">' +
+          '<button type="button" class="bookmark-pill" id="btn-back-step1">← Adım 1 (Ders)</button>' +
+          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-goto-step3">Adım 3’e Geç: Soruları Çöz →</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="step-panel-3" hidden>' +
         '<div id="mini-quiz-container"></div>' +
       '</div>';
+
+    function setLessonStep(n) {
+      if (window.AsiesAudio) window.AsiesAudio.playPageFlip();
+      box.querySelectorAll('[data-step]').forEach(function (b) { b.classList.toggle('is-active', Number(b.getAttribute('data-step')) === n); });
+      [1, 2, 3].forEach(function (k) { document.getElementById('step-panel-' + k).hidden = (k !== n); });
+    }
+    box.querySelectorAll('[data-step]').forEach(function (b) {
+      b.addEventListener('click', function () { setLessonStep(Number(b.getAttribute('data-step'))); });
+    });
+    document.getElementById('btn-goto-step2').addEventListener('click', function () { setLessonStep(2); });
+    document.getElementById('btn-back-step1').addEventListener('click', function () { setLessonStep(1); });
+    document.getElementById('btn-goto-step3').addEventListener('click', function () { setLessonStep(3); });
 
     const pBtn = document.getElementById('w-prev'), nBtn = document.getElementById('w-next');
     if (pBtn) pBtn.addEventListener('click', function () { openWeekDetail(w.week - 1); });
@@ -357,6 +403,7 @@
 
     EXTRAS.renderInteractiveWidget(document.getElementById('week-interactive-slot'), w.week, state.solvedInteractive.includes(w.week), function (sw) {
       state.dailyMissionInteractive += 1;
+      ACTS.burstConfetti();
       if (!state.solvedInteractive.includes(sw)) {
         state.solvedInteractive.push(sw);
         grantReward(25, 15, 'İnteraktif Görev Tamamlandı!');
@@ -417,15 +464,15 @@
     const q = w.quiz[quizSession.index];
     renderQuestionCard(box, q, 'Soru ' + (quizSession.index + 1) + '/' + w.quiz.length, function (ok) {
       recordAnswer(w, q, ok);
-      if (ok) grantReward(15, 10, 'Doğru Cevap!');
+      if (ok) { ACTS.burstConfetti(); grantReward(15, 10, 'Doğru Cevap!'); }
       else { quizSession.hadError = true; saveState(); renderHud(); }
     }, function () {
       quizSession.index += 1; quizSession.hintLevel = 0; quizSession.answered = false;
       renderMiniQuiz();
-    }, quizSession.index + 1 < w.quiz.length ? 'Sonraki Soru →' : 'Haftayı Bitir 🎉');
+    }, quizSession.index + 1 < w.quiz.length ? 'Sonraki Soru →' : 'Haftayı Bitir 🎉', w.themeId);
   }
 
-  function renderQuestionCard(container, q, label, onAnswer, onNext, nextText) {
+  function renderQuestionCard(container, q, label, onAnswer, onNext, nextText, themeId) {
     let hintLvl = 0, answered = false;
     const typeLbl = { mcq: 'Çoktan Seçmeli', tf: 'Doğru / Yanlış', fill: 'Boşluk Doldurma', match: 'Eşleştirme' }[q.type] || 'Soru';
     let body = '';
@@ -451,10 +498,13 @@
           (q.hints && q.hints.length ? '<button type="button" class="bookmark-pill" id="q-hint-btn">💡 İpucu Al</button>' : '') +
         '</div>' +
         '<p style="margin:0 0 12px;font-family:var(--font-book);font-size:1.06rem;">' + esc(q.prompt) + '</p>' +
+        '<div id="q-addon-slot"></div>' +
         body +
         '<div id="q-hint-area"></div>' +
         '<div id="q-fb-area"></div>' +
       '</div>';
+
+    ACTS.attachQuestionAddon(document.getElementById('q-addon-slot'), themeId || 't1');
 
     const hBtn = document.getElementById('q-hint-btn');
     if (hBtn) {
@@ -636,6 +686,7 @@
       recordAnswer(item.week, item.q, ok);
       if (ok) {
         themeQuiz.score++;
+        ACTS.burstConfetti();
         if (themeQuiz.isMistakeMode) {
           delete state.mistakes[item.q.id];
           unlockBadge('bug-hunter');
@@ -647,7 +698,7 @@
     }, function () {
       themeQuiz.idx++;
       renderCustomQuizStep();
-    }, themeQuiz.idx + 1 < themeQuiz.items.length ? 'Sonraki Soru →' : 'Sonucu Gör');
+    }, themeQuiz.idx + 1 < themeQuiz.items.length ? 'Sonraki Soru →' : 'Sonucu Gör', item.week.themeId);
   }
 
   /* ========================================================================
