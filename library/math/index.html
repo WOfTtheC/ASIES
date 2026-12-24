@@ -58,22 +58,25 @@
       </nav>
     </header>
 
-    <!-- Tek Kompakt İlerleme, XP/Altın/Seri & 7 Tema Mührü Şeridi -->
+    <!-- Tek Kompakt İlerleme, Maskot, XP/Altın/Seri & 7 Tema Mührü Şeridi -->
     <section class="math-compact-hud" aria-label="Sayı Seyyahı ilerleme özeti">
-      <div>
-        <div class="math-compact-hud__top">
-          <span class="math-compact-hud__hello" id="math-greeting">Hoş geldin <strong>Sayı Seyyahı</strong>!</span>
-          <span class="math-rank-chip" id="math-rank-badge">Sayfa I • Sayı Çırağı</span>
-          <span class="math-hud-pill" id="stat-xp">0 XP</span>
-          <span class="math-hud-pill" id="stat-coins">🪙 30</span>
-          <span class="math-hud-pill" id="stat-streak">🔥 1 Gün</span>
-        </div>
-        <div class="math-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="math-progress-track">
-          <div class="math-progress-fill" id="math-progress-fill"></div>
-        </div>
-        <div class="math-compact-hud__meta">
-          <span id="math-progress-text">0 / 36 Hafta (%0)</span>
-          <span id="math-terms-summary">1. Dönem: 0/18 • 2. Dönem: 0/18</span>
+      <div class="math-mascot-row">
+        <div class="mascot-avatar" id="math-mascot" title="Rütben arttıkça maskotun gelişir!">🦉</div>
+        <div style="flex:1;min-width:0;">
+          <div class="math-compact-hud__top">
+            <span class="math-compact-hud__hello" id="math-greeting">Hoş geldin <strong>Sayı Seyyahı</strong>!</span>
+            <span class="math-rank-chip" id="math-rank-badge">Sayfa I • Sayı Çırağı</span>
+            <span class="math-hud-pill" id="stat-xp">0 XP</span>
+            <span class="math-hud-pill" id="stat-coins">🪙 30</span>
+            <span class="math-hud-pill" id="stat-streak">🔥 1 Gün</span>
+          </div>
+          <div class="math-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="math-progress-track">
+            <div class="math-progress-fill" id="math-progress-fill"></div>
+          </div>
+          <div class="math-compact-hud__meta">
+            <span id="math-progress-text">0 / 36 Hafta (%0)</span>
+            <span id="math-terms-summary">1. Dönem: 0/18 • 2. Dönem: 0/18</span>
+          </div>
         </div>
       </div>
 
@@ -122,6 +125,12 @@
       <!-- 1. SEKME: 36 HAFTALIK PLAN -->
       <section id="panel-roadmap" role="tabpanel">
         <div id="roadmap-overview-view">
+          <div class="guide-strip" aria-label="Nasıl çalışılır">
+            <div class="guide-step"><span class="guide-step__num">1</span><span><strong>Haftanı Seç:</strong> Aşağıdan istediğin haftaya tıkla.</span></div>
+            <div class="guide-step"><span class="guide-step__num">2</span><span><strong>Görsel Uygula:</strong> Pasta kes, terazi dengele, oyna!</span></div>
+            <div class="guide-step"><span class="guide-step__num">3</span><span><strong>Ödül Topla:</strong> Soruları çöz, mühür ve altın 🪙 kazan!</span></div>
+          </div>
+
           <div class="math-section-bar">
             <div class="math-filter-group" role="group" aria-label="Dönem filtresi">
               <button type="button" class="math-chip is-active" data-term-filter="all">Tüm Yıl (36 Hafta)</button>
@@ -174,19 +183,21 @@
         <div id="math-lab-stage"></div>
       </section>
 
-      <!-- 3. SEKME: OYUNLAR (4 Eğlenceli Oyun) -->
+      <!-- 3. SEKME: OYUNLAR (6 Görsel Mini Oyun) -->
       <section id="panel-games" role="tabpanel" hidden>
         <div class="math-section-bar">
           <div>
-            <h2 class="math-section-title">Matematik Oyun Masası</h2>
-            <p class="math-section-desc">Pasta kes, zamana karşı yarış, cebir terazisini dengele ve formülleri eşleştirerek XP &amp; Altın kazan!</p>
+            <h2 class="math-section-title">Matematik Oyun Masası (6 Mini Oyun)</h2>
+            <p class="math-section-desc">Pasta kes, balon patlat, açı okçuluğu yap, zamana karşı yarış ve cebir terazisini dengeleyerek XP &amp; Altın kazan!</p>
           </div>
         </div>
         <div class="math-subtabs" role="tablist">
           <button type="button" class="math-chip is-active" data-game="piechef">1. 🍰 Pasta &amp; Oran Şefi</button>
-          <button type="button" class="math-chip" data-game="speed">2. ⚡ 60 Sn Hızlı İşlem &amp; BOM</button>
-          <button type="button" class="math-chip" data-game="balance">3. ⚖️ Cebir Terazi Ustası</button>
-          <button type="button" class="math-chip" data-game="match">4. 🧩 Formül Eşleştirme</button>
+          <button type="button" class="math-chip" data-game="balloons">2. 🎈 Asal Balon Patlatma</button>
+          <button type="button" class="math-chip" data-game="target">3. 🎯 Açı Okçusu</button>
+          <button type="button" class="math-chip" data-game="speed">4. ⚡ 60 Sn Hızlı İşlem</button>
+          <button type="button" class="math-chip" data-game="balance">5. ⚖️ Cebir Terazi Ustası</button>
+          <button type="button" class="math-chip" data-game="match">6. 🧩 Formül Eşleştirme</button>
         </div>
         <div id="math-game-stage"></div>
       </section>
