@@ -30,7 +30,7 @@
 - **Son Güncelleme:** 2026-12-24
 - **Durum:** 3 Adımlı Ders Akışı, İnteraktif Soru Eklentileri ve 6 Mini Oyunlu Sürüm Tamamlandı
 - **Yapılanlar:**
-  - Matematik (`library/math/`) arayüzü daha anlaşılır 3 adımlı ders akışına (**1. Keşfet → 2. Uygula → 3. Pekiştir**), üstte rütbeyle gelişen **Sayı Seyyahı Maskotu** (`🦉 → 🦊 → 🦅 → 🦁 → 👑`) ve **3 Adımlı Hızlı Kullanım Şeridi** ile yükseltildi.
+  - Matematik (`library/math/`) arayüzü 12 yaş (6. sınıf) kitlesine uygun **36 haftalık kıvrılan macera yol haritası** (sağ-sol patika durakları, nabız efektli aktif durak madalyonu, tema sonu mühür bayrağı), 3 adımlı ders akışı (**1. Keşfet → 2. Uygula → 3. Pekiştir**) ve rütbeyle gelişen **Sayı Seyyahı Maskotu** (`🦉 → 🦊 → 🦅 → 🦁 → 👑`) ile yenilendi.
   - **Sorulara İnteraktif Eklentiler:** Her sorunun içine tek tıkla açılan **🎨 Konuya Özel Görsel Yardımcı** (Bölen/Asal bulucu, Olasılık spektrumu, Tıklanabilir kesir çubuğu, Tam sayı doğrusu, Açı hesaplayıcı) ve **✏️ Mini Karalama Tahtası** (fare/dokunmatik çizim) eklendi.
   - **6 Görsel Mini Oyun:** *Pasta & Oran Şefi*, *🎈 Asal & Bölünebilme Balon Patlatma*, *🎯 Açı Okçusu*, *⚡ 60 Sn Hızlı İşlem*, *⚖️ Cebir Terazi Ustası* ve *🧩 Formül Eşleştirme* + her başarıda görsel **konfeti kutlaması**.
   - 36 haftalık yol haritası, 4 canlı atölye, doğru–yanlış analiz & hata defteri, 21 bilgi kartı, 12 hızlı tekrar kartı, Altın (`🪙`) Ödül Mağazası, 7 Tema Mührü, Günün Görevi, yazdırılabilir sertifika ve ortak `book-audio.js` müzikleri tam entegre edildi.

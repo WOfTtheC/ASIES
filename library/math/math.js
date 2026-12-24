@@ -92,11 +92,11 @@
   }
 
   function getRank(xp) {
-    if (xp >= 900) return 'Sayfa V • Matematik Baş Bilgesi';
-    if (xp >= 550) return 'Sayfa IV • Problem Ustası';
-    if (xp >= 300) return 'Sayfa III • Formül Kâşifi';
-    if (xp >= 120) return 'Sayfa II • Sayı Gezgini';
-    return 'Sayfa I • Sayı Çırağı';
+    if (xp >= 900) return 'Seviye 5 • 6. Sınıf Matematik Efsanesi';
+    if (xp >= 550) return 'Seviye 4 • Geometri & Problem Ustası';
+    if (xp >= 300) return 'Seviye 3 • Formül Mühendisi';
+    if (xp >= 120) return 'Seviye 2 • Sayı Stratejisti';
+    return 'Seviye 1 • Çırak Kâşif';
   }
 
   function getWeekObj(n) { return DATA.weeks.find(function (w) { return w.week === n; }) || DATA.weeks[0]; }
@@ -275,17 +275,29 @@
     wrap.innerHTML = themes.map(function (t, tIdx) {
       const weeks = DATA.weeks.filter(function (w) { return w.themeId === t.id; });
       const doneInTheme = weeks.filter(function (w) { return state.completedWeeks.includes(w.week); }).length;
-      const nodesHtml = weeks.map(function (w) {
+      const sealed = isThemeSealed(t);
+
+      const nodesHtml = weeks.map(function (w, idx) {
         const done = state.completedWeeks.includes(w.week);
         const unlocked = isWeekUnlocked(w.week);
         const isAct = w.week === nextW && !done;
         const iaDone = state.solvedInteractive.includes(w.week);
+        const side = idx % 2 === 0 ? 'trail-row--left' : 'trail-row--right';
+        const rowState = done ? ' is-done' : (isAct ? ' is-active' : '');
+        const badgeText = done ? '✓ Tamamlandı' : (isAct ? '📍 Sıradaki Görev' : (!unlocked ? '🔒 Kilitli' : (iaDone ? '🎮 Etkinlik ✓' : 'Görevi Aç →')));
+        const medText = done ? '✓' : (!unlocked ? '🔒' : w.week);
+
         return (
-          '<button type="button" class="roadmap-node' + (done ? ' is-done' : '') + (isAct ? ' is-active' : '') + (!unlocked ? ' is-locked' : '') + '" data-open-week="' + w.week + '"' + (!unlocked ? ' disabled' : '') + '>' +
-            '<span class="roadmap-node__top"><span>' + w.week + '. Hafta</span><span>' + (done ? '✓ Tamam' : (!unlocked ? '🔒' : (iaDone ? '🎮 ✓' : 'Aç →'))) + '</span></span>' +
-            '<span class="roadmap-node__title">' + esc(w.title) + '</span>' +
-            '<span class="roadmap-node__meta">' + esc(w.bookPages + ' • ' + w.duration) + '</span>' +
-          '</button>'
+          '<div class="trail-row ' + side + rowState + '">' +
+            '<button type="button" class="roadmap-node' + (done ? ' is-done' : '') + (isAct ? ' is-active' : '') + (!unlocked ? ' is-locked' : '') + '" data-open-week="' + w.week + '"' + (!unlocked ? ' disabled' : '') + '>' +
+              '<span class="node-medallion">' + medText + '</span>' +
+              '<span class="node-info">' +
+                '<span class="roadmap-node__top"><span>' + w.week + '. Hafta</span><span>' + badgeText + '</span></span>' +
+                '<span class="roadmap-node__title">' + esc(w.title) + '</span>' +
+                '<span class="roadmap-node__meta">' + esc(w.bookPages + ' • ' + w.duration + ' • İnteraktif + Quiz') + '</span>' +
+              '</span>' +
+            '</button>' +
+          '</div>'
         );
       }).join('');
 
@@ -296,9 +308,12 @@
               '<span class="math-unit-badge" style="background:' + t.color + ';color:#FCF9EE;">' + SEAL_ICONS[tIdx % SEAL_ICONS.length] + ' ' + esc(t.badge + ' • ' + t.term + '. Dönem') + '</span>' +
               '<h3 style="margin:6px 0 0;font-family:var(--font-book);">' + esc(t.title) + '</h3>' +
             '</div>' +
-            '<span class="math-unit-badge">' + doneInTheme + ' / ' + weeks.length + ' Hafta</span>' +
+            '<span class="math-unit-badge">' + doneInTheme + ' / ' + weeks.length + ' Durak</span>' +
           '</div>' +
-          '<div class="roadmap-nodes-grid">' + nodesHtml + '</div>' +
+          '<div class="trail-canvas">' + nodesHtml + '</div>' +
+          '<div class="trail-finish-flag' + (sealed ? ' is-sealed' : '') + '">' +
+            (sealed ? '🏆 ' + esc(t.badge) + ' Mührü Kazanıldı!' : '🏁 ' + esc(t.badge) + ' Mührü için tüm durakları tamamla (' + doneInTheme + '/' + weeks.length + ')') +
+          '</div>' +
         '</div>'
       );
     }).join('');

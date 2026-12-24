@@ -255,20 +255,22 @@
 }
 
 /* ==========================================================================
-   36 Haftalık Tema Yol Haritası (Ferah Kart + Düğüm Akışı)
+   36 Haftalık Kıvrılan Yol Haritası (12 Yaş Macera & Beceri Patikası)
    ========================================================================== */
 .roadmap-themes {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
 }
 
 .roadmap-theme-card {
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--paper-card);
-  border: 1px solid var(--paper-border);
+  border: 1.5px solid var(--paper-border);
   box-shadow: var(--shadow-card);
-  padding: 18px 20px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
 }
 
 .roadmap-theme-head {
@@ -277,27 +279,87 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(143, 166, 104, 0.45);
 }
 
-.roadmap-nodes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 10px;
+.trail-canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 6px 12px;
+}
+
+.trail-canvas::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  bottom: 22px;
+  width: 4px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--nature-sage) 0px,
+    var(--nature-sage) 10px,
+    transparent 10px,
+    transparent 18px
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.trail-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.trail-row--left { justify-content: flex-start; padding-right: 52%; }
+.trail-row--right { justify-content: flex-end; padding-left: 52%; }
+
+.trail-row::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--paper-card);
+  border: 3px solid var(--nature-sage);
+  z-index: 1;
+}
+
+.trail-row.is-done::after {
+  background: var(--nature-olive);
+  border-color: var(--nature-moss);
+}
+
+.trail-row.is-active::after {
+  background: #DFC97B;
+  border-color: #B9922F;
+  box-shadow: 0 0 0 5px rgba(223, 201, 123, 0.45);
 }
 
 .roadmap-node {
+  position: relative;
+  width: 100%;
   text-align: left;
-  padding: 12px 13px;
-  border-radius: 13px;
+  padding: 13px 15px;
+  border-radius: 15px;
   border: 1.5px solid var(--paper-border);
-  background: rgba(244, 238, 219, 0.65);
+  background: rgba(244, 238, 219, 0.78);
   color: var(--ink-primary);
   font-family: var(--font-ui);
   cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  align-items: center;
+  gap: 12px;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -308,28 +370,79 @@
 }
 
 .roadmap-node.is-done {
-  background: linear-gradient(145deg, rgba(199, 211, 155, 0.36), rgba(249, 245, 231, 0.9));
+  background: linear-gradient(145deg, rgba(199, 211, 155, 0.36), rgba(249, 245, 231, 0.92));
   border-color: var(--nature-sage);
 }
 
 .roadmap-node.is-active {
   border-color: #B9922F;
+  background: linear-gradient(145deg, rgba(223, 201, 123, 0.32), rgba(249, 245, 231, 0.96));
   box-shadow: 0 0 0 3px rgba(223, 201, 123, 0.45);
 }
 
 .roadmap-node.is-locked { opacity: 0.52; cursor: not-allowed; }
 
-.roadmap-node__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.76rem;
+.node-medallion {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-book);
+  font-size: 1rem;
   font-weight: 800;
+  flex-shrink: 0;
+  border: 2.5px solid var(--nature-sage);
+  background: var(--paper-card);
+  color: var(--ink-primary);
+}
+
+.roadmap-node.is-done .node-medallion {
+  background: var(--nature-olive);
+  border-color: var(--nature-moss);
+  color: #FCF9EE;
+}
+
+.roadmap-node.is-active .node-medallion {
+  background: #DFC97B;
+  border-color: #B9922F;
+  color: #3A3428;
+  animation: pulseNode 2s ease-in-out infinite;
+}
+
+@keyframes pulseNode {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(185, 146, 47, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(185, 146, 47, 0); }
+}
+
+.node-info { flex: 1; min-width: 0; }
+.roadmap-node__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.74rem; font-weight: 800; color: var(--nature-moss); margin-bottom: 2px; }
+.roadmap-node__title { display: block; font-size: 0.91rem; font-weight: 700; line-height: 1.28; }
+.roadmap-node__meta { display: block; font-size: 0.74rem; color: var(--ink-muted); margin-top: 2px; }
+
+.trail-finish-flag {
+  margin-top: 10px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+  background: rgba(199, 211, 155, 0.22);
+  border: 1px dashed var(--nature-sage);
   color: var(--nature-moss);
 }
 
-.roadmap-node__title { font-size: 0.88rem; font-weight: 700; line-height: 1.3; }
-.roadmap-node__meta { font-size: 0.74rem; color: var(--ink-muted); }
+.trail-finish-flag.is-sealed {
+  background: linear-gradient(135deg, rgba(199, 211, 155, 0.48), rgba(223, 201, 123, 0.4));
+  border-style: solid;
+  border-color: var(--nature-olive);
+}
+
+@media (max-width: 760px) {
+  .trail-canvas::before { left: 22px; transform: none; }
+  .trail-row--left, .trail-row--right { padding: 0 0 0 42px; justify-content: flex-start; }
+  .trail-row::after { left: 22px; }
+}
 
 /* Hafta Detay Ekranı */
 .math-breadcrumb {
@@ -477,7 +590,10 @@
 
 body.theme-dark-forest .guide-step,
 body.theme-dark-forest .q-addon-panel,
-body.theme-dark-forest .step-pill { background: rgba(16,35,27,0.88); border-color: rgba(183,212,122,0.32); color: var(--forest-ink); }
+body.theme-dark-forest .step-pill,
+body.theme-dark-forest .node-medallion,
+body.theme-dark-forest .trail-finish-flag { background: rgba(16,35,27,0.88); border-color: rgba(183,212,122,0.32); color: var(--forest-ink); }
+body.theme-dark-forest .trail-row::after { background: #13281F; border-color: rgba(183,212,122,0.55); }
 body.theme-dark-forest .scratch-canvas { background: #0C1B14; border-color: rgba(183,212,122,0.35); }
 body.theme-dark-forest .speech-bubble { background: rgba(233,217,126,0.14); border-color: rgba(233,217,126,0.4); color: #F4F2E1; }
 
