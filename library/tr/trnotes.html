@@ -134,33 +134,33 @@
       color: var(--ink-secondary);
     }
 
-    body.theme-dark-forest .tr-note-composer,
-    body.theme-dark-forest .tr-notes-board {
+    html.theme-dark-forest .tr-note-composer,
+    html.theme-dark-forest .tr-notes-board {
       background: rgba(19, 39, 30, 0.88);
       border-color: rgba(183, 212, 122, 0.3);
       color: var(--forest-ink);
     }
 
-    body.theme-dark-forest .tr-note-composer h2,
-    body.theme-dark-forest .tr-notes-board h2,
-    body.theme-dark-forest .tr-note-item__title {
+    html.theme-dark-forest .tr-note-composer h2,
+    html.theme-dark-forest .tr-notes-board h2,
+    html.theme-dark-forest .tr-note-item__title {
       color: var(--forest-glow);
     }
 
-    body.theme-dark-forest .tr-note-textarea {
+    html.theme-dark-forest .tr-note-textarea {
       background: rgba(9, 20, 15, 0.88);
       border-color: rgba(183, 212, 122, 0.35);
       color: #F4F5EA;
     }
 
-    body.theme-dark-forest .tr-note-item,
-    body.theme-dark-forest .tr-empty-notes {
+    html.theme-dark-forest .tr-note-item,
+    html.theme-dark-forest .tr-empty-notes {
       background: rgba(11, 24, 18, 0.78);
       border-color: rgba(183, 212, 122, 0.28);
       color: var(--forest-ink);
     }
 
-    body.theme-dark-forest .tr-note-item__foot {
+    html.theme-dark-forest .tr-note-item__foot {
       color: var(--forest-muted);
     }
 
@@ -181,7 +181,7 @@
         <div class="book-emblem" aria-hidden="true">T</div>
         <div class="book-title-group">
           <h1>Türkçe Notlarım <span class="tr-chapter-tag">I. Bölüm</span></h1>
-          <p class="book-subtitle">Kelime Hazinesi, Dil Bilgisi Kuralları ve Tema Özet Defterin</p>
+          <p class="book-subtitle">Kelime Hazinesi, Dil Bilgisi ve Tema Notların</p>
         </div>
       </a>
 
@@ -207,21 +207,14 @@
       </nav>
     </header>
 
-    <section class="book-intro" aria-label="Not defteri özeti">
-      <p class="book-intro__text" id="notes-greeting">
-        <strong>Türkçe Not Defterin:</strong> Ders modüllerinden, Hazine Sandığı’ndan ve testlerden kaydettiğin tüm notlar burada güvenle saklanır.
-      </p>
-      <div class="book-intro__meta" id="notes-count-meta">0 Kayıtlı Not</div>
-    </section>
-
     <main class="tr-notes-layout">
       <!-- Sol: Yeni Not Oluştur / Düzenle -->
       <section class="tr-note-composer" aria-labelledby="composer-title">
-        <h2 id="composer-title">Yeni Türkçe Notu Ekle</h2>
-        <p class="tr-section-desc">Kendi notunu yazabilir veya aşağıdaki hazır şablonlardan birini seçerek hızla başlayabilirsin.</p>
+        <h2 id="composer-title">Yeni Not Ekle</h2>
+        <p class="tr-section-desc">Kendi notunu yaz veya hazır şablon seç.</p>
 
         <div class="tr-note-templates" aria-label="Hızlı not şablonları">
-          <button type="button" class="tr-mini-btn" data-tpl="kelime">+ Kelime / Deyim Kartı</button>
+          <button type="button" class="tr-mini-btn" data-tpl="kelime">+ Kelime / Deyim</button>
           <button type="button" class="tr-mini-btn" data-tpl="kural">+ Dil Bilgisi Kuralı</button>
           <button type="button" class="tr-mini-btn" data-tpl="ozet">+ Metin Özeti</button>
         </div>
@@ -274,10 +267,11 @@
       <!-- Sağ: Kayıtlı Notlar Listesi -->
       <section class="tr-notes-board" aria-labelledby="board-title">
         <div class="tr-section-bar" style="margin-bottom:12px;">
-          <div>
-            <h2 id="board-title">Kayıtlı Türkçe Notlarım</h2>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2 id="board-title" style="margin:0;">Kayıtlı Notlarım</h2>
+            <span class="tr-badge" id="notes-count-meta">0 not</span>
           </div>
-          <button type="button" class="tr-mini-btn" id="export-notes-btn">Notları .txt İndir</button>
+          <button type="button" class="tr-mini-btn" id="export-notes-btn">.txt İndir</button>
         </div>
 
         <div class="tr-vocab-controls">
@@ -437,10 +431,9 @@
         if (!db) return;
 
         const student = db.student.get();
-        const greetEl = document.getElementById('notes-greeting');
-        if (student && student.name && greetEl) {
-          greetEl.innerHTML =
-            '<strong>' + escapeHtml(student.name) + ' — Türkçe Not Defteri:</strong> Derslerden, Hazine Sandığı’ndan ve kendi çalışmalarından kaydettiğin tüm Türkçe notların burada.';
+        const subtitleEl = document.querySelector('.book-subtitle');
+        if (student && student.name && subtitleEl) {
+          subtitleEl.textContent = student.name + ' • Kelime Hazinesi, Dil Bilgisi ve Tema Notları';
         }
 
         const form = document.getElementById('tr-note-form');
@@ -494,7 +487,7 @@
           editIdEl.value = '';
           form.reset();
           submitBtn.textContent = 'Notu Kaydet';
-          composerTitle.textContent = 'Yeni Türkçe Notu Ekle';
+          composerTitle.textContent = 'Yeni Not Ekle';
           cancelEditBtn.hidden = true;
         }
 
@@ -514,7 +507,7 @@
 
         function renderNotes() {
           const all = db.notes.list('tr');
-          countMeta.textContent = all.length + ' Kayıtlı Not';
+          countMeta.textContent = all.length + ' not';
 
           const q = (searchEl.value || '').trim().toLocaleLowerCase('tr');
           const cf = catFilterEl.value;
@@ -532,8 +525,8 @@
           if (!filtered.length) {
             listEl.innerHTML =
               '<div class="tr-empty-notes">' +
-                '<p style="margin:0 0 6px; font-weight:700;">Henüz burada gösterilecek not yok.</p>' +
-                '<p style="margin:0; font-size:0.88rem;">Sol taraftan yeni bir Türkçe notu ekleyebilir veya ders sayfalarındaki <strong>“+ Notlarıma Ekle”</strong> butonlarını kullanabilirsin.</p>' +
+                '<p style="margin:0 0 6px; font-weight:700;">Henüz kayıtlı not yok.</p>' +
+                '<p style="margin:0; font-size:0.88rem;">Soldan yeni not ekleyebilir veya ders içindeki <strong>“+ Notlara Ekle”</strong> butonlarını kullanabilirsin.</p>' +
               '</div>';
             return;
           }

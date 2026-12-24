@@ -29,13 +29,14 @@
 
 ## 2. Dosya Mimarisi (`library/tr/`)
 
-- `library/tr/index.html` — Sadeleştirilmiş 5 ana sekmeli (`36 Haftalık Plan`, `Dil Atölyeleri`, `Oyunlar`, `Testler`, `Sözlük & Hızlı Tekrar`) ve tek kompakt üst ilerleme/mühür şeritli 6. sınıf Türkçe çalışma kitabı.
+- `library/tr/index.html` — 5 ana sekmeli (`36 Haftalık Plan`, `Dil Atölyeleri`, `Oyunlar`, `Testler`, `Sözlük & Hızlı Tekrar`), tek kompakt üst ilerleme/mühür şeritli, isteğe bağlı **Serbest Gezinme** anahtarlı ve konfeti katmanlı 6. sınıf Türkçe çalışma kitabı.
 - `library/tr/trnotes.html` — `AsiesDB.notes` (`'tr'`) ile tam entegre Türkçe öğrenci not defteri (ekleme, düzenleme, silme, tema/kategori ve renk etiketi, arama, hazır Türkçe şablonları, `.txt` dışa aktarma).
-- `library/tr/tr.css` — Ortak `web_sitesi/css/theme.css` değişkenlerinin üzerine kurulu Türkçe modül, kompakt HUD, SVG patika, Tema Mührü, hafta kısayolları ve Baş Bilge sertifikası stilleri (Aydınlık ve Karanlık Orman modu tam kontrast uyumlu).
-- `library/tr/tr-weeks-data.js` — 36 haftalık (1. Dönem 1–18, 2. Dönem 19–36) mikro konu anlatımları, 36 özel özet tablo, her haftaya özel atölye/oyun/test kısayolları, MEB metin/sayfa referansları, 6 Tema Mührü ve 144 özgün kilit açma sorusu (36 × 4 soru, geçme şartı en az 3/4 = %75).
-- `library/tr/tr-data.js` — 6 tema meta bilgisi, 4 canlı dil atölyesi veri seti, 4 oyun veri seti, 54 kartlık Kelime Hazine Sandığı ve 12 hızlı tekrar hap bilgi kartı.
-- `library/tr/tr-quiz-data.js` — 6 tema × 15 soru = 90 soruluk, her soruda kademeli ipucu ve çözümlü açıklaması bulunan ölçme-değerlendirme bankası.
-- `library/tr/tr.js` — 5 ana sekme yönetimi, sıkı sıralı 36 haftalık kilit motoru, hafta içi kısayol yönlendirici, ilerleme (`asies_v1_tr_state`), 6 Tema Mührü, 36/36 sertifika, rütbe/XP sistemi, laboratuvarlar, oyunlar, test + hata defteri motoru, tema/ses kontrolü ve `AsiesDB` bağlantıları.
+- `library/tr/tr.css` — Ortak `web_sitesi/css/theme.css` değişkenlerinin üzerine kurulu Türkçe modül, kompakt HUD, SVG patika, Serbest Gezinme önizleme durumu, paragraf/boşluk doldurma, konfeti ve A4 `@media print` Baş Bilge sertifikası stilleri (`html.theme-dark-forest` FOUC önlemeli tam kontrast uyumlu).
+- `library/tr/tr-weeks-data.js` — 36 haftalık (1. Dönem 1–18, 2. Dönem 19–36) mikro konu anlatımları, 36 özel özet tablo, her haftaya özel atölye/oyun/test kısayolları, MEB metin/sayfa referansları, 6 Tema Mührü ve 144 özgün kilit açma sorusu (36 × 4 soru, geçme şartı en az 3/4 = %75; yanlışlar otomatik Hata Defteri'ne işlenir).
+- `library/tr/tr-data.js` — 6 tema meta bilgisi, 4 canlı dil atölyesi veri seti (kısaltmalarda TDK uyumlu, tekil ID'li), **6 MEB uyumlu oyun** veri seti (*Türkçe Karşılığını Bul*, *Hızlı Yazım & BOM Avı*, *Ses Olayı Avcısı*, *Deyim & Kavram Eşleştirme*, *Noktalama Ustası*, *Metin Dedektifi*), 54 kartlık Kelime Hazine Sandığı ve 12 hızlı tekrar hap bilgi kartı.
+- `library/tr/tr-quiz-data.js` — 6 tema × 18 soru = **108 soruluk**, çoktan seçmeli + MEB *"Haydi, Bitirelim!"* paragraf anlama, Doğru/Yanlış (`tf`) ve Boşluk Doldurma (`fill`) tiplerini içeren ipuçlu-çözümlü ölçme-değerlendirme bankası.
+- `library/tr/tr.js` — 5 ana sekme yönetimi, sıralı 36 haftalık kilit + Serbest Gezinme motoru, hafta içi kısayol yönlendirici, ilerleme (`asies_v1_tr_state`), tek seferlik XP korumalı 4 dil atölyesi, rekor takipli 6 oyun, çoklu soru tipli test + **252 soruluk birleşik Hata Defteri** (144 hafta + 108 tema sorusu), 6 Tema Mührü, konfeti kutlaması, 36/36 sertifika, tema/ses kontrolü, `AsiesTrBridge` köprüsü ve `AsiesDB` bağlantıları.
+- `library/tr/tr-teacher.js` — Öğrenci görünümünü ve verilerini bozmadan çalışan PIN korumalı (varsayılan `1923`, değiştirilebilir) **Öğretmen & Veli Modu** motoru: canlı Cevap Anahtarı görünümü, Akıllı Tahta Sunum Modu ve 4 sekmeli yönetim paneli (Gelişim & Veli Raporu + PDF/TXT çıktı, 252 soruluk MEB Müfredat & Cevap Anahtarı, A4 Çalışma Kâğıdı Üreticisi, Sınıf Hafta Eşitleme / PIN / JSON Yedekleme).
 - `library/tr/tragentcore.md` — Bu mimari ve müfredat rehberi.
 
 ---
@@ -45,4 +46,4 @@
 - **Ortak Tema & Kanvaslar:** `../../web_sitesi/css/theme.css`, `theme-mode.js`, `paper-canvas.js`, `forest-canvas.js`.
 - **Ortak Ses Motoru:** `../../web_sitesi/js/book-audio.js` (`#audio-menu` popover menüsü tüm Türkçe sayfalarında aktiftir).
 - **Ortak Veri Katmanı:** `../../web_sitesi/js/asies-db.js` (`AsiesDB.progress.recordVisit('tr')`, `AsiesDB.student.get()`, `AsiesDB.notes.*('tr', ...)`).
-- **Kişisel İlerleme Anahtarı:** `localStorage` üzerinde `asies_v1_tr_state` (tamamlanan dersler, çözülen test skorları, hata defteri, oyun en yüksek skorları ve Kelime Seyyahı XP/rütbesi).
+- **Kişisel İlerleme Anahtarı:** `localStorage` üzerinde `asies_v1_tr_state` (tamamlanan haftalar, mühürler, `Serbest Gezinme` tercihi, çözülen atölye kalemleri, oyun rekorları, test skorları, 252 soruluk birleşik hata defteri ve Kelime Seyyahı XP/rütbesi).

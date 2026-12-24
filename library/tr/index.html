@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Türkçe (I. Bölüm) — ASIES 6. Sınıf Çalışma Kitabı</title>
-  <meta name="description" content="MEB 6. sınıf Türkçe 1. ve 2. ders kitaplarına uygun 36 haftalık Kelime Seyyahı yol haritası, dil atölyeleri, oyunlar, 90 soruluk test bankası ve sözlük.">
+  <meta name="description" content="MEB 6. sınıf Türkçe 1. ve 2. ders kitaplarına uygun 36 haftalık çalışma planı, dil atölyeleri, 6 oyun, 108 soruluk test bankası ve sözlük.">
   <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
   <link rel="stylesheet" href="tr.css">
   <script>
@@ -21,6 +21,7 @@
   <script src="tr-weeks-data.js" defer></script>
   <script src="tr-quiz-data.js" defer></script>
   <script src="tr.js" defer></script>
+  <script src="tr-teacher.js" defer></script>
 </head>
 <body>
   <canvas id="asies-paper-canvas" aria-hidden="true"></canvas>
@@ -33,7 +34,7 @@
         <div class="book-emblem" aria-hidden="true">T</div>
         <div class="book-title-group">
           <h1>Türkçe <span class="tr-chapter-tag">I. Bölüm</span></h1>
-          <p class="book-subtitle">MEB 6. Sınıf 1. ve 2. Ders Kitabı • 36 Haftalık Kelime Seyyahı Kitabı</p>
+          <p class="book-subtitle">MEB 6. Sınıf • 1. ve 2. Ders Kitabı</p>
         </div>
       </a>
 
@@ -66,35 +67,59 @@
       </nav>
     </header>
 
-    <!-- Tek Kompakt İlerleme & 6 Tema Mührü Şeridi -->
-    <section class="tr-compact-hud" aria-label="Kelime Seyyahı ilerleme özeti">
-      <div class="tr-compact-hud__progress">
-        <div class="tr-compact-hud__top">
-          <span class="tr-compact-hud__hello" id="tr-greeting">Hoş geldin <strong>Kelime Seyyahı</strong>!</span>
+    <!-- Zarif, Düşük Profilli Çalışma Durum Şeridi -->
+    <section class="tr-status-ribbon" aria-label="Türkçe çalışma özeti">
+      <div class="tr-status-ribbon__inner">
+        <div class="tr-status-ribbon__identity">
+          <span class="tr-status-ribbon__mark" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+            </svg>
+          </span>
+          <span class="tr-status-ribbon__name" id="tr-greeting">6. Sınıf Türkçe</span>
           <span class="tr-rank-chip" id="tr-rank-badge">Sayfa I • Çırak Okur</span>
-          <span class="tr-compact-hud__xp" id="stat-xp">0 XP</span>
+          <span class="tr-status-ribbon__xp" id="stat-xp">0 XP</span>
         </div>
-        <div class="tr-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tr-progress-track">
-          <div class="tr-progress-fill" id="tr-progress-fill"></div>
-        </div>
-        <div class="tr-compact-hud__meta">
-          <span id="tr-progress-text">0 / 36 Hafta (%0)</span>
-          <span id="tr-terms-summary">1. Dönem: 0/18 • 2. Dönem: 0/18</span>
-        </div>
-      </div>
 
-      <div class="tr-compact-hud__seals">
-        <div class="tr-compact-seals-head">
-          <span>6 Tema Mührü (<strong id="stat-seals">0/6</strong>)</span>
-          <button type="button" class="tr-mini-btn" id="hud-mistakes-shortcut" title="Yanlış yaptığın test sorularını tekrar çöz">
+        <div class="tr-status-ribbon__metrics">
+          <div class="tr-ribbon-seals" aria-label="Kazanılan 6 Tema Mührü">
+            <span class="tr-ribbon-seals__label">Mühürler <strong id="stat-seals">0/6</strong></span>
+            <div class="tr-ribbon-seals__pips" id="tr-compact-seals">
+              <!-- tr.js doldurur -->
+            </div>
+          </div>
+          <button type="button" class="tr-mini-btn" id="hud-mistakes-shortcut" title="Yanlış yaptığın hafta ve tema sorularını tekrar çöz">
             Hata Defteri: <strong id="stat-mistakes">0</strong>
           </button>
-        </div>
-        <div class="tr-compact-seals-row" id="tr-compact-seals" aria-label="Kazanılan Tema Mühürleri">
-          <!-- tr.js doldurur -->
+          <button type="button" class="tr-mini-btn tr-teacher-trigger" id="teacher-mode-trigger" title="Öğretmen veya Veli Moduna geçiş yap (PIN korumalı)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+            <span>Öğretmen / Veli</span>
+          </button>
         </div>
       </div>
+      <div class="tr-status-ribbon__bar" aria-hidden="true">
+        <div class="tr-status-ribbon__bar-fill" id="tr-ribbon-fill"></div>
+      </div>
     </section>
+
+    <!-- Öğretmen / Veli Modu Aktif Şeridi (Öğrenci Görünümünde Gizlidir) -->
+    <div class="tr-teacher-bar" id="tr-teacher-bar" hidden role="region" aria-label="Öğretmen ve Veli Modu kontrolleri">
+      <div class="tr-teacher-bar__left">
+        <span class="tr-teacher-bar__dot" aria-hidden="true"></span>
+        <strong>Öğretmen / Veli Modu</strong>
+        <span class="tr-teacher-bar__hint">Önizleme açık</span>
+      </div>
+      <div class="tr-teacher-bar__actions">
+        <button type="button" class="tr-mini-btn tr-teacher-btn--primary" id="teacher-open-panel-btn">Yönetim Paneli</button>
+        <button type="button" class="tr-mini-btn" id="teacher-keys-toggle" aria-pressed="false">Cevap Anahtarı: Kapalı</button>
+        <button type="button" class="tr-mini-btn" id="teacher-board-toggle" aria-pressed="false">Tahta Modu: Kapalı</button>
+        <button type="button" class="tr-mini-btn" id="teacher-exit-btn">Çıkış</button>
+      </div>
+    </div>
 
     <!-- 5 Ferah Ana Sekme -->
     <nav class="tr-tabs" role="tablist" aria-label="Türkçe çalışma bölümleri">
@@ -126,15 +151,61 @@
            ================================================================ -->
       <section class="tr-panel" id="panel-roadmap" role="tabpanel">
         <div id="roadmap-overview-view">
+          <!-- ANA ODAK: Haftalık İlerleyiş & Sıradaki Durak Merkezi -->
+          <section class="tr-weekly-focus" aria-label="Haftalık ilerleyiş ve aktif durak">
+            <div class="tr-weekly-focus__spot">
+              <span class="tr-weekly-focus__eyebrow" id="wf-eyebrow">1. Dönem • 1. Tema</span>
+              <h2 class="tr-weekly-focus__title" id="wf-title">1. Hafta: Tahmin Stratejisi ve Sözlük Kültürü</h2>
+              <p class="tr-weekly-focus__meta" id="wf-meta">1. Kitap, s. 10–17 • Bir Kelime Seyyahı • 6 dk</p>
+
+              <div class="tr-weekly-focus__progress">
+                <div class="tr-weekly-focus__prog-head">
+                  <span>Yıllık İlerleyiş</span>
+                  <strong id="tr-progress-text">0 / 36 hafta (%0)</strong>
+                </div>
+                <div class="tr-progress-track tr-progress-track--hero" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tr-progress-track">
+                  <div class="tr-progress-fill" id="tr-progress-fill"></div>
+                </div>
+                <div class="tr-weekly-focus__terms">
+                  <div class="tr-term-mini">
+                    <div class="tr-term-mini__head">
+                      <span>1. Dönem</span>
+                      <strong id="wf-term1-text">0 / 18</strong>
+                    </div>
+                    <div class="tr-term-mini__track">
+                      <div class="tr-term-mini__fill" id="wf-term1-fill"></div>
+                    </div>
+                  </div>
+                  <div class="tr-term-mini">
+                    <div class="tr-term-mini__head">
+                      <span>2. Dönem</span>
+                      <strong id="wf-term2-text">0 / 18</strong>
+                    </div>
+                    <div class="tr-term-mini__track">
+                      <div class="tr-term-mini__fill tr-term-mini__fill--t2" id="wf-term2-fill"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tr-weekly-focus__action">
+              <div class="tr-weekly-focus__milestone" id="wf-milestone">
+                Sonraki mühür: <strong>6. Hafta — Dil Mührü</strong>
+              </div>
+              <button type="button" class="bookmark-pill bookmark-pill--accent tr-weekly-focus__cta" id="roadmap-continue-btn">1. haftaya başla &rarr;</button>
+              <button type="button" class="bookmark-pill tr-weekly-focus__cert" id="open-certificate-btn" hidden>★ Başarı Belgesini Gör</button>
+            </div>
+          </section>
+
           <div class="tr-section-bar tr-roadmap-toolbar">
             <div class="tr-filter-group" role="group" aria-label="Dönem filtresi">
-              <button type="button" class="tr-chip is-active" data-term-filter="all">Tüm Yıl (36 Hafta)</button>
-              <button type="button" class="tr-chip" data-term-filter="1">1. Dönem (Hafta 1–18)</button>
-              <button type="button" class="tr-chip" data-term-filter="2">2. Dönem (Hafta 19–36)</button>
+              <button type="button" class="tr-chip is-active" data-term-filter="all">Tüm Yıl</button>
+              <button type="button" class="tr-chip" data-term-filter="1">1. Dönem (1–18)</button>
+              <button type="button" class="tr-chip" data-term-filter="2">2. Dönem (19–36)</button>
             </div>
             <div class="tr-filter-group">
-              <button type="button" class="bookmark-pill bookmark-pill--accent" id="roadmap-continue-btn">Aktif Haftaya Git (1. Hafta) &rarr;</button>
-              <button type="button" class="bookmark-pill" id="open-certificate-btn" hidden>★ Baş Bilge Belgeni Gör</button>
+              <button type="button" class="tr-chip" id="free-browse-toggle" aria-pressed="false" title="Tüm 36 haftayı kilit beklemeden incele">Serbest Gezinme: Kapalı</button>
             </div>
           </div>
 
@@ -147,7 +218,7 @@
         <!-- Seçilen Haftanın Mikro Konu + Tablo + Kısayollar + Kilit Açma Testi -->
         <div id="week-detail-view" hidden>
           <div class="tr-breadcrumb">
-            <button type="button" class="bookmark-pill" id="back-to-roadmap-btn">&larr; 36 Haftalık Yol Haritasına Dön</button>
+            <button type="button" class="bookmark-pill" id="back-to-roadmap-btn">&larr; Yol Haritasına Dön</button>
             <span class="tr-breadcrumb__crumb" id="week-detail-crumb"></span>
           </div>
           <article id="week-detail-content" class="tr-lesson-article"></article>
@@ -156,8 +227,8 @@
         <!-- 36/36 Türkçe Baş Bilgesi Başarı Belgesi & Kutlama Ekranı -->
         <div id="certificate-view" hidden>
           <div class="tr-breadcrumb">
-            <button type="button" class="bookmark-pill" id="back-from-cert-btn">&larr; 36 Haftalık Yol Haritasına Dön</button>
-            <span class="tr-breadcrumb__crumb">36/36 Yolculuk Finali • Başarı Belgesi</span>
+            <button type="button" class="bookmark-pill" id="back-from-cert-btn">&larr; Yol Haritasına Dön</button>
+            <span class="tr-breadcrumb__crumb">Başarı Belgesi</span>
           </div>
           <div id="certificate-content"></div>
         </div>
@@ -169,55 +240,57 @@
       <section class="tr-panel" id="panel-labs" role="tabpanel" hidden>
         <div class="tr-section-bar">
           <div>
-            <h2 class="tr-section-title">Canlı Dil Bilgisi &amp; Yazım Atölyeleri</h2>
-            <p class="tr-section-desc">Ses olayları, kök–ek, kısaltmalar ve söz sanatlarını deneyerek pekiştir.</p>
+            <h2 class="tr-section-title">Dil Bilgisi ve Yazım Atölyeleri</h2>
+            <p class="tr-section-desc">Ses olayları, kök–ek, kısaltmalar ve söz sanatlarını uygulamalı çalış.</p>
           </div>
         </div>
 
         <div class="tr-subtabs" role="tablist" aria-label="Atölye seçimi">
-          <button type="button" class="tr-chip is-active" data-lab="sound">1. Ses Olayları Dedektörü</button>
-          <button type="button" class="tr-chip" data-lab="root">2. Kök &amp; Ek Çözümleyici</button>
-          <button type="button" class="tr-chip" data-lab="abbr">3. Kısaltma Ek Makinesi</button>
-          <button type="button" class="tr-chip" data-lab="rhetoric">4. Söz Sanatları &amp; Düşünce Analizörü</button>
+          <button type="button" class="tr-chip is-active" data-lab="sound">1. Ses Olayları</button>
+          <button type="button" class="tr-chip" data-lab="root">2. Kök ve Ek</button>
+          <button type="button" class="tr-chip" data-lab="abbr">3. Kısaltma Ekleri</button>
+          <button type="button" class="tr-chip" data-lab="rhetoric">4. Söz Sanatları</button>
         </div>
 
         <div id="tr-lab-stage" class="tr-lab-stage"></div>
       </section>
 
       <!-- ================================================================
-           3. SEKME: OYUNLAR (4 Etkileşimli Türkçe Oyunu)
+           3. SEKME: OYUNLAR (6 Etkileşimli Türkçe Oyunu)
            ================================================================ -->
       <section class="tr-panel" id="panel-games" role="tabpanel" hidden>
         <div class="tr-section-bar">
           <div>
-            <h2 class="tr-section-title">Türkçe Oyun Masası</h2>
-            <p class="tr-section-desc">Doğru cevaplarla seri oluştur ve Kelime Seyyahı XP puanını artır.</p>
+            <h2 class="tr-section-title">Oyunlar</h2>
+            <p class="tr-section-desc">MEB müfredatına uygun 6 etkileşimli Türkçe oyunu.</p>
           </div>
         </div>
 
         <div class="tr-subtabs" role="tablist" aria-label="Oyun seçimi">
-          <button type="button" class="tr-chip is-active" data-game="equiv">1. Türkçe Karşılığını Bul</button>
-          <button type="button" class="tr-chip" data-game="bom">2. Hızlı Yazım &amp; BOM Avı</button>
-          <button type="button" class="tr-chip" data-game="sound">3. Ses Olayı Avcısı</button>
-          <button type="button" class="tr-chip" data-game="match">4. Deyim &amp; Kavram Eşleştirme</button>
+          <button type="button" class="tr-chip is-active" data-game="equiv">1. Türkçe Karşılık</button>
+          <button type="button" class="tr-chip" data-game="bom">2. Yazım ve BOM</button>
+          <button type="button" class="tr-chip" data-game="sound">3. Ses Olayı Avı</button>
+          <button type="button" class="tr-chip" data-game="match">4. Eşleştirme</button>
+          <button type="button" class="tr-chip" data-game="punct">5. Noktalama Ustası</button>
+          <button type="button" class="tr-chip" data-game="detective">6. Metin Dedektifi</button>
         </div>
 
         <div id="tr-game-stage" class="tr-game-stage"></div>
       </section>
 
       <!-- ================================================================
-           4. SEKME: TESTLER (90 Soruluk Tema Testleri + Karma + Hata Defteri)
+           4. SEKME: TESTLER (108 Soruluk Tema Testleri + Karma + Hata Defteri)
            ================================================================ -->
       <section class="tr-panel" id="panel-quiz" role="tabpanel" hidden>
         <div id="quiz-hub-view">
           <div class="tr-section-bar">
             <div>
-              <h2 class="tr-section-title">Tema Testleri (90 Soru) &amp; Hata Defteri</h2>
-              <p class="tr-section-desc">Her tema için 15 soruluk ipuçlu-çözümlü testler, 18 soruluk karma deneme ve yanlış yaptığın soruları tekrar çözebileceğin akıllı Hata Defteri.</p>
+              <h2 class="tr-section-title">Tema Testleri ve Hata Defteri</h2>
+              <p class="tr-section-desc">6 tema için 18’er soruluk testler, karma deneme ve yanlışlarının toplandığı hata defteri.</p>
             </div>
             <div class="tr-filter-group">
-              <button type="button" class="bookmark-pill bookmark-pill--accent" id="start-mixed-quiz-btn">Karma 18 Soruluk Deneme</button>
-              <button type="button" class="bookmark-pill" id="start-mistakes-quiz-btn">Hata Defterini Çöz (<span id="mistakes-btn-count">0</span>)</button>
+              <button type="button" class="bookmark-pill bookmark-pill--accent" id="start-mixed-quiz-btn">Karma Deneme (18 Soru)</button>
+              <button type="button" class="bookmark-pill" id="start-mistakes-quiz-btn">Hata Defteri (<span id="mistakes-btn-count">0</span>)</button>
             </div>
           </div>
 
@@ -234,12 +307,12 @@
       <section class="tr-panel" id="panel-reference" role="tabpanel" hidden>
         <div class="tr-section-bar">
           <div>
-            <h2 class="tr-section-title">Sözlük &amp; Sınav Öncesi Hızlı Tekrar</h2>
-            <p class="tr-section-desc">Kaşgarlı Mahmut’un 54 kartlık Hazine Sandığı veya 12 hap bilgi kartıyla tek bakışta tekrar yap.</p>
+            <h2 class="tr-section-title">Sözlük ve Hızlı Tekrar</h2>
+            <p class="tr-section-desc">54 söz varlığı kartı ve 12 özet bilgi kartı.</p>
           </div>
           <div class="tr-filter-group" role="tablist" aria-label="Sözlük ve Hızlı Tekrar geçişi">
-            <button type="button" class="tr-chip is-active" data-ref-view="vocab">Hazine Sandığı (54 Kart)</button>
-            <button type="button" class="tr-chip" data-ref-view="quick">Hızlı Tekrar (12 Hap Kart)</button>
+            <button type="button" class="tr-chip is-active" data-ref-view="vocab">Sözlük (54)</button>
+            <button type="button" class="tr-chip" data-ref-view="quick">Hızlı Tekrar (12)</button>
           </div>
         </div>
 
@@ -282,7 +355,65 @@
     </footer>
   </div>
 
-  <!-- Toast Bildirimi -->
+  <!-- Yazdırma / PDF Özel Alanı (Rapor & Çalışma Kâğıdı) -->
+  <div id="tr-print-sheet" class="tr-print-sheet" aria-hidden="true"></div>
+
+  <!-- Öğretmen / Veli PIN Giriş Penceresi -->
+  <dialog id="tr-teacher-pin-dialog" class="tr-modal tr-modal--pin" aria-labelledby="tr-pin-title">
+    <div class="tr-modal__inner">
+      <div class="tr-modal__header">
+        <div>
+          <span class="tr-badge tr-badge--sun">Erişim Doğrulaması</span>
+          <h2 id="tr-pin-title" class="tr-modal__title">Öğretmen / Veli Modu</h2>
+        </div>
+        <button type="button" class="notes-dialog__close" id="tr-pin-close-btn" aria-label="Kapat">&times;</button>
+      </div>
+      <p class="tr-section-desc" style="margin-bottom:14px;">
+        Gelişim raporu, cevap anahtarı, tahta modu ve yazdırılabilir çalışma kâğıtları için PIN kodunu girin.
+      </p>
+      <form id="tr-pin-form">
+        <div class="form-field">
+          <label for="tr-pin-input">PIN Kodu</label>
+          <input type="password" id="tr-pin-input" class="tr-search-input" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" required style="width:100%; font-size:1.15rem; letter-spacing:0.25em; text-align:center;">
+        </div>
+        <p class="tr-example-card__note" id="tr-pin-default-hint" style="margin:-6px 0 12px;">
+          Varsayılan PIN: <strong>1923</strong> (Yönetim sekmesinden değiştirilebilir.)
+        </p>
+        <div id="tr-pin-error" class="tr-feedback tr-feedback--err" hidden style="margin-bottom:12px;"></div>
+        <div class="tr-filter-group" style="justify-content:flex-end;">
+          <button type="button" class="bookmark-pill" id="tr-pin-cancel-btn">Vazgeç</button>
+          <button type="submit" class="bookmark-pill bookmark-pill--accent">Giriş Yap &rarr;</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Öğretmen / Veli Yönetim & Raporlama Paneli -->
+  <dialog id="tr-teacher-dialog" class="tr-modal tr-modal--dashboard" aria-labelledby="tr-teacher-title">
+    <div class="tr-modal__inner">
+      <div class="tr-modal__header">
+        <div>
+          <span class="tr-badge tr-badge--sun">MEB 6. Sınıf Türkçe</span>
+          <h2 id="tr-teacher-title" class="tr-modal__title">Öğretmen ve Veli Paneli</h2>
+        </div>
+        <button type="button" class="notes-dialog__close" id="tr-teacher-close-btn" aria-label="Paneli kapat">&times;</button>
+      </div>
+
+      <div class="tr-subtabs tr-teacher-tabs" role="tablist" aria-label="Öğretmen ve Veli panel sekmeleri">
+        <button type="button" class="tr-chip is-active" role="tab" aria-selected="true" data-tp-tab="report">1. Gelişim Raporu</button>
+        <button type="button" class="tr-chip" role="tab" aria-selected="false" data-tp-tab="answers">2. Cevap Anahtarı</button>
+        <button type="button" class="tr-chip" role="tab" aria-selected="false" data-tp-tab="worksheet">3. Çalışma Kâğıdı (PDF)</button>
+        <button type="button" class="tr-chip" role="tab" aria-selected="false" data-tp-tab="manage">4. Yönetim</button>
+      </div>
+
+      <div id="tr-teacher-stage" class="tr-teacher-stage">
+        <!-- tr-teacher.js doldurur -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Konfeti Kutlama Katmanı & Toast Bildirimi -->
+  <div class="tr-confetti-layer" id="tr-confetti-layer" aria-hidden="true"></div>
   <div class="tr-toast" id="tr-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Ortak Ses & Melodi Kontrol Menüsü (Ana Site ile Birebir) -->
