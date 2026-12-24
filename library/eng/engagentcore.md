@@ -22,16 +22,19 @@ library/eng/
 ```
 
 ## 3. Ortak ASIES Entegrasyonu
-- `../../web_sitesi/css/theme.css`, `../../web_sitesi/js/paper-canvas.js` ve `../../web_sitesi/js/asies-db.js` dosyalarına bağlıdır; `web_sitesi/` ve diğer ders klasörlerine dokunulmamıştır.
+- `../../web_sitesi/css/theme.css`, `../../web_sitesi/js/paper-canvas.js`, `../../web_sitesi/js/asies-db.js` ve `../../web_sitesi/js/book-audio.js` (Ses & Melodi) dosyalarına bağlıdır; `web_sitesi/` ve diğer ders klasörlerine dokunulmamıştır.
 - Not Defteri hem `index.html` içindeki yan çekmecede hem de `engnotes.html` sayfasında `AsiesDB.notes` (`subjectKey = 'eng'`) API'sini kullanır; ana menüdeki **Notlarım** sayacıyla anlık senkronizedir.
-- İlerleme verisi `localStorage` üzerinde `asies_v1_eng_progress` anahtarıyla (8 tema × 6 görev = 48 adım), 36 haftalık plan ilerlemesi `asies_v1_eng_weeks` anahtarıyla, tema tercihi `asies_v1_eng_theme` anahtarıyla saklanır.
+- İlerleme verisi `localStorage` üzerinde `asies_v1_eng_progress` (8 tema × 6 görev = 48 adım), 36 haftalık plan `asies_v1_eng_weeks`, Hata Kutusu `asies_v1_eng_mistakes`, Günlük Seri `asies_v1_eng_streak` ve tema tercihi `asies_v1_eng_theme` anahtarlarıyla saklanır.
 
 ## 4. Özellik Listesi
 - **8 Tema:** School Life, Classroom Life, Personal Life, Family Life, Neighbourhood & City (+Downtown), World & Culture, Nature & Global Problems, Universe & Future.
-- **Konu Anlatımı + "Konuyu Öğrendim mi?" (3 Çoktan Seçmeli Soru + Çözümler)**
+- **Konu Anlatımı + "Konuyu Öğrendim mi?" (Her Temada 10 Çoktan Seçmeli Soru + Çözümler = 80 Soru)**
+- **Hata Kutusu (Üst Bar):** Konu öğrenme, seçenekli etkinlik, süreli test ve haftalık kontrollerde yanlış yapılan sorular otomatik kaydedilir; öğrenci istediği zaman tekrar çözebilir veya listeden kaldırabilir.
+- **Günlük Seri & 8 Kademeli Ünvan Sistemi:** Günlük aktif çalışma serisi (`🔥`) ve 36 haftalık plan ilerlemesine göre yükselen 8 İngilizce ünvanı (`🌱 Kelime Kâşifi` → `👑 İngilizce Baş Bilgesi`).
+- **Ana Site Ses & Melodi Entegrasyonu:** `book-audio.js` ile 5 çalışma melodisi, ses yüksekliği ayarı, müzik ve sayfa sesi kontrolleri.
 - **Özet Bilgi (Konu Seçmeli) & Anahtar Kelimeler** (sesli telaffuz + tek tıkla not alma)
 - **Tıklanabilir Kelimeli Ünite Paragrafı** + **İnteraktif Cümle-Seçmeli Paragraf Oluşturucu**
 - **Sıralı Kilitli 4 Etkinlik:** 1) Boşluk Doldurma → 2) Kelime Sürükleme (Drag & Drop + Tıkla-Yerleştir) → 3) Seçenekli → 4) Açık Uçlu Yazma (her etkinlik sonunda doğru cevap & çözümler)
 - **Konu Sonu 10 Soruluk Süreli Test:** 5:00 geri sayım + 3 can — 3. yanlışta veya süre bitiminde bomba patlama animasyonu + çözümler + baştan başlama
 - **36 Haftalık Ders & Çalışma Planı:** 1. Dönem (Hafta 1–18) ve 2. Dönem (Hafta 19–36) yazılı hazırlık, ara tatil tekrarı, 8 Tema Mührü, haftalık görevler, hedef kelimeler ve 3 soruluk haftalık kontrol testleri
-- **Aydınlık / Karanlık Mod**, **Global Arama Çubuğu (Konular, Kelimeler, 36 Haftalık Plan ve ASIES Siteleri)** ve **Animasyonlu Yan Kenar Figürleri & Dönen İngilizce Kelimeler**
+- **Aydınlık / Karanlık Mod**, **Global Arama Çubuğu (Konular, Kelimeler, 36 Haftalık Plan ve ASIES Siteleri)** ve **Aşağıdan Yukarı Akan Animasyonlu Yan Kenar Figürleri & Farklı İngilizce Kelimeler**

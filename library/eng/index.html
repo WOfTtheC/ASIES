@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/eng.css">
   <script src="../../web_sitesi/js/paper-canvas.js" defer></script>
   <script src="../../web_sitesi/js/asies-db.js" defer></script>
+  <script src="../../web_sitesi/js/book-audio.js" defer></script>
   <script src="js/data-part1.js" defer></script>
   <script src="js/data-part2.js" defer></script>
   <script src="js/eng-weeks-data.js" defer></script>
@@ -58,6 +59,15 @@
         <a class="eng-icon-btn" href="../../web_sitesi/index.html" title="ASIES Ana Menü">
           <span>&larr; Ana Kitap</span>
         </a>
+        <button type="button" class="eng-icon-btn" id="audio-menu-btn" popovertarget="audio-menu" title="Ses ve Melodi Ayarları">
+          <span aria-hidden="true">🎵</span>
+          <span>Ses &amp; Melodi</span>
+        </button>
+        <button type="button" class="eng-icon-btn eng-icon-btn--mistake" id="open-mistakes-btn" title="Yanlış Yaptığım Sorular (Hata Kutusu)">
+          <span aria-hidden="true">⚠️</span>
+          <span>Hata Kutusu</span>
+          <span class="eng-badge-count eng-badge-count--danger" id="eng-mistakes-count">0</span>
+        </button>
         <button type="button" class="eng-icon-btn" id="theme-toggle-btn" aria-pressed="false" title="Aydınlık / Karanlık Mod">
           <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
           <span id="theme-toggle-label">Karanlık</span>
@@ -97,6 +107,34 @@
           <div class="eng-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="global-progress-bar">
             <div class="eng-progress-fill" id="global-progress-fill"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Günlük Seri & Haftalık İlerlemeye Bağlı Ünvan Şeridi -->
+      <div class="eng-gamify-bar" aria-label="Günlük seri ve öğrenci ünvanı">
+        <div class="gamify-streak-card" id="eng-streak-card" title="Her gün giriş yapıp çalışarak günlük serini büyüt!">
+          <span class="gamify-streak-card__flame" aria-hidden="true">🔥</span>
+          <div>
+            <strong id="eng-streak-days">1 Günlük Seri</strong>
+            <span id="eng-streak-best">En iyi seri: 1 gün • Bugün aktif</span>
+          </div>
+        </div>
+
+        <div class="gamify-rank-card">
+          <div class="gamify-rank-card__top">
+            <div class="gamify-rank-card__id">
+              <span class="gamify-rank-card__icon" id="eng-rank-icon" aria-hidden="true">🌱</span>
+              <div>
+                <strong id="eng-rank-title">Kelime Kâşifi (Word Seeker)</strong>
+                <span id="eng-rank-sub">0/36 hafta • 1 gün seri • 5 Ünvan Puanı</span>
+              </div>
+            </div>
+            <button type="button" class="mini-action-btn" id="open-ranks-btn">🏅 Ünvanlar</button>
+          </div>
+          <div class="gamify-rank-track" aria-hidden="true">
+            <div class="gamify-rank-fill" id="eng-rank-fill" style="width:0%"></div>
+          </div>
+          <span class="gamify-rank-card__next" id="eng-rank-next">Sonraki ünvan için çalışmaya devam et!</span>
         </div>
       </div>
 
@@ -188,6 +226,82 @@
 
     <div id="drawer-notes-list"></div>
   </aside>
+
+  <!-- Hata Kutusu Yan Paneli (Yanlış Yapılan Soruları Tekrar Çöz & Kaldır) -->
+  <div id="mistakes-backdrop" class="notes-drawer-backdrop" hidden></div>
+  <aside id="mistakes-drawer" class="notes-drawer mistakes-drawer" hidden aria-label="Hata Kutusu">
+    <div class="notes-drawer__head">
+      <div>
+        <h3>⚠️ Hata Kutusu</h3>
+        <p style="margin:3px 0 0;font-size:0.83rem;color:var(--ink-secondary);">
+          Yanlış yaptığın sorular otomatik burada toplanır. İstediğin zaman tekrar çözebilir veya listeden kaldırabilirsin.
+        </p>
+      </div>
+      <button type="button" class="notes-dialog__close" id="close-mistakes-btn" aria-label="Hata kutusunu kapat">&times;</button>
+    </div>
+
+    <div class="mistakes-toolbar">
+      <span id="mistakes-summary-text" style="font-size:0.84rem;font-weight:700;color:var(--ink-secondary);">0 kayıtlı hata</span>
+      <button type="button" class="mini-action-btn" id="clear-all-mistakes-btn">🗑️ Tümünü Temizle</button>
+    </div>
+
+    <div id="mistakes-list"></div>
+  </aside>
+
+  <!-- Ünvan Yolculuğu Penceresi -->
+  <div id="ranks-backdrop" class="notes-drawer-backdrop" hidden></div>
+  <section id="ranks-modal" class="ranks-modal" hidden role="dialog" aria-label="İngilizce Ünvan Yolculuğu">
+    <div class="notes-drawer__head">
+      <div>
+        <h3>🏅 İngilizce Ünvan Yolculuğu</h3>
+        <p style="margin:3px 0 0;font-size:0.83rem;color:var(--ink-secondary);">
+          36 Haftalık Plan ilerlemen (her hafta +10 puan) ve Günlük Serin (her gün +5 puan) arttıkça yeni ünvanlar kazanırsın!
+        </p>
+      </div>
+      <button type="button" class="notes-dialog__close" id="close-ranks-btn" aria-label="Ünvan penceresini kapat">&times;</button>
+    </div>
+    <div id="ranks-modal-body"></div>
+  </section>
+
+  <!-- Ana Sitedeki Ses & Melodi Kontrol Menüsü (Native Popover — book-audio.js) -->
+  <div id="audio-menu" popover class="audio-popover" aria-label="Ses ve Melodi Kontrolü">
+    <div class="audio-popover__header">
+      <div>
+        <h2 class="audio-popover__title">Ses &amp; Melodi</h2>
+        <p class="audio-popover__now" id="current-track-label">Çalan: Ihlamur Kütüphanesi</p>
+      </div>
+      <button type="button" class="notes-dialog__close" popovertarget="audio-menu" popovertargetaction="hide" aria-label="Menüyü kapat">&times;</button>
+    </div>
+
+    <div class="audio-popover__group">
+      <div class="audio-popover__row">
+        <label for="music-volume-slider" class="audio-popover__label">Melodi Ses Yüksekliği</label>
+        <span class="audio-popover__value" id="music-volume-value">%10</span>
+      </div>
+      <input type="range" id="music-volume-slider" class="audio-slider" min="0" max="100" value="10">
+    </div>
+
+    <div class="audio-popover__group">
+      <span class="audio-popover__label">Melodi Seçimi</span>
+      <div class="audio-mode-list" role="group" aria-label="Melodi modu">
+        <button type="button" class="audio-mode-btn" data-music-mode="auto">Otomatik Sırayla</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="linden">1. Ihlamur Kütüphanesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="garden">2. Sabah Bahçesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="dance">3. Orman Şenliği (Dans)</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="forest">4. Karanlık Orman Gecesi</button>
+        <button type="button" class="audio-mode-btn" data-music-mode="jungle">5. Tropik Ada Macerası (Jungle)</button>
+      </div>
+    </div>
+
+    <div class="audio-popover__toggles">
+      <button type="button" class="bookmark-pill" id="music-toggle-btn">
+        <span id="music-toggle-label">Müzik: Açık</span>
+      </button>
+      <button type="button" class="bookmark-pill" id="sound-toggle-btn">
+        <span id="sound-toggle-label">Sayfa Sesi: Açık</span>
+      </button>
+    </div>
+  </div>
 
   <div id="eng-toast" class="eng-toast" hidden role="status"></div>
 </body>

@@ -200,6 +200,48 @@
           options: ['wasn\'t they', 'were they', 'weren\'t they', 'aren\'t they'],
           answer: 2,
           explanation: '"were" ile kurulan olumlu cümlenin soru eki "weren\'t they?" olur.'
+        },
+        {
+          q: 'Where ______ you and your cousins last Sunday afternoon?',
+          options: ['was', 'were', 'did', 'are'],
+          answer: 1,
+          explanation: '"You and your cousins" çoğul olduğu için geçmiş zamanda "were" kullanılır.'
+        },
+        {
+          q: 'My sister really enjoys ______ around the peaceful village.',
+          options: ['cycle', 'to cycle', 'cycling', 'cycled'],
+          answer: 2,
+          explanation: '"Enjoy" fiilinden sonra gelen fiil -ing (Gerund) alır: enjoys cycling.'
+        },
+        {
+          q: 'We decided ______ the underground because downtown was too crowded.',
+          options: ['take', 'to take', 'taking', 'took'],
+          answer: 1,
+          explanation: '"Decide" fiilinden sonra "to + V1" (Infinitive) kullanılır: decided to take.'
+        },
+        {
+          q: 'Passengers are waiting on ______ 3 for the morning tram.',
+          options: ['platform', 'audience', 'lorry', 'festival'],
+          answer: 0,
+          explanation: 'Tren veya tramvay beklenen yer "platform" (peron) demektir.'
+        },
+        {
+          q: 'Living in a village is usually more ______ than living downtown.',
+          options: ['crowded', 'traffic jam', 'peaceful', 'noisy'],
+          answer: 2,
+          explanation: 'Köy yaşamı şehir merkezine göre daha "peaceful" (huzurlu/sakin) olur.'
+        },
+        {
+          q: 'The bakery is ______ the pharmacy and the bookshop.',
+          options: ['between', 'under', 'on', 'by'],
+          answer: 0,
+          explanation: 'İki yerin "arasında" demek için "between" yer edatı kullanılır.'
+        },
+        {
+          q: 'My father goes to the city centre ______ train every weekday.',
+          options: ['on', 'in', 'by', 'at'],
+          answer: 2,
+          explanation: 'Ulaşım araçlarıyla "by" edatı kullanılır: by train.'
         }
       ],
       activities: {
@@ -505,6 +547,48 @@
           options: ['did he', 'didn\'t he', 'wasn\'t he', 'doesn\'t he'],
           answer: 1,
           explanation: 'Simple Past olumlu ("cooked") cümlenin soru eki "didn\'t he?" olur.'
+        },
+        {
+          q: 'Tokyo is the ______ city of Japan, and people there speak ______.',
+          options: ['heritage / Japan', 'capital / Japanese', 'cuisine / Japanish', 'recipe / English'],
+          answer: 1,
+          explanation: 'Tokyo Japonya\'nın başkenti (capital) ve dili Japoncadır (Japanese).'
+        },
+        {
+          q: 'We ______ traditional Turkish baklava in Gaziantep last month.',
+          options: ['try', 'tried', 'trying', 'tries'],
+          answer: 1,
+          explanation: '"Last month" geçmiş zamandır; düzenli fiil "try → tried" şeklinde çekimlenir.'
+        },
+        {
+          q: 'She didn\'t ______ the chili peppers because they were too spicy.',
+          options: ['liked', 'likes', 'like', 'liking'],
+          answer: 2,
+          explanation: '"Didn\'t" yardımcı fiilinden sonra ana fiil her zaman yalın (V1) kalır: didn\'t like.'
+        },
+        {
+          q: 'Fresh lemonade tastes ______ when you don\'t add much sugar.',
+          options: ['sour', 'crowded', 'polite', 'independent'],
+          answer: 0,
+          explanation: 'Limonun tadı "sour" (ekşi) sıfatıyla anlatılır.'
+        },
+        {
+          q: 'Flour, olive oil, and tomatoes are the main ______ of this pizza.',
+          options: ['capitals', 'ingredients', 'traditions', 'audiences'],
+          answer: 1,
+          explanation: 'Bir yemeği oluşturan malzemelere "ingredients" denir.'
+        },
+        {
+          q: 'We searched ______ for the ancient recipe book, and found it in the attic!',
+          options: ['everywhere', 'nowhere', 'nothing', 'anyone'],
+          answer: 0,
+          explanation: '"Her yerde aradık" anlamında "everywhere" belgisiz zamiri kullanılır.'
+        },
+        {
+          q: 'Before the ______, the waiter served us warm lentil soup as an appetizer.',
+          options: ['main course', 'heritage', 'platform', 'drought'],
+          answer: 0,
+          explanation: 'Başlangıçtan (appetizer) sonra gelen yemek "main course" (ana yemek) demektir.'
         }
       ],
       activities: {
@@ -807,6 +891,48 @@
           options: ['did they', 'didn\'t they', 'weren\'t they', 'don\'t they'],
           answer: 1,
           explanation: '"went" olumlu geçmiş zaman olduğu için soru eki "didn\'t they?" olur.'
+        },
+        {
+          q: 'Yesterday, our eco-club ______ 30 young pine trees near the river.',
+          options: ['plant', 'planted', 'planting', 'plants'],
+          answer: 1,
+          explanation: '"Yesterday" geçmiş zamandır → planted.'
+        },
+        {
+          q: 'Did Mert ______ his bicycle along the forest trail last Saturday?',
+          options: ['rode', 'rides', 'ride', 'riding'],
+          answer: 2,
+          explanation: '"Did" ile kurulan soruda fiil 1. hâlinde (V1) kalır: Did Mert ride?'
+        },
+        {
+          q: 'We ______ turn off the lights when we leave a room to save energy.',
+          options: ['must', 'mustn\'t', 'didn\'t', 'weren\'t'],
+          answer: 0,
+          explanation: 'Enerji tasarrufu yapmamız gereken güçlü bir sorumluluktur → must.'
+        },
+        {
+          q: 'You ______ buy a ticket for the public park; it is completely free.',
+          options: ['mustn\'t', 'don\'t have to', 'must', 'has to'],
+          answer: 1,
+          explanation: 'Bir şeyin yasak değil, sadece "gerekli olmadığını" söylemek için "don\'t have to" kullanılır.'
+        },
+        {
+          q: 'Factories release ______ smoke into the air and cause air pollution.',
+          options: ['too much', 'many', 'few', 'a'],
+          answer: 0,
+          explanation: '"Smoke" (duman) sayılamayan bir isim olduğu için "too much" kullanılır.'
+        },
+        {
+          q: 'We should use ______ plastic and ______ paper, glass, and metal.',
+          options: ['more / destroy', 'less / recycle', 'many / drop', 'few / pollute'],
+          answer: 1,
+          explanation: 'Daha az plastik (less plastic) kullanıp geri dönüştürmeliyiz (recycle).'
+        },
+        {
+          q: 'Going ______ on fast-flowing rivers is an exciting nature sport.',
+          options: ['rafting', 'curtain', 'appetizer', 'rehearsal'],
+          answer: 0,
+          explanation: 'Hızlı akan nehirlerde yapılan doğa sporu "rafting"dir.'
         }
       ],
       activities: {
@@ -1109,6 +1235,48 @@
           options: ['will it', 'won\'t it', 'isn\'t it', 'doesn\'t it'],
           answer: 1,
           explanation: '"will" ile kurulan olumlu cümlenin soru eki "won\'t it?" olur.'
+        },
+        {
+          q: 'We bought our museum tickets! We ______ see the space exhibition tomorrow.',
+          options: ['are going to', 'is going to', 'will going to', 'went to'],
+          answer: 0,
+          explanation: 'Bilet alınmış kesin gelecek planı → We are going to + V1.'
+        },
+        {
+          q: 'I think robots ______ help astronauts explore distant planets in 2060.',
+          options: ['will', 'are going', 'were', 'did'],
+          answer: 0,
+          explanation: '"I think" ile yapılan uzak gelecek tahminlerinde "will + V1" kullanılır.'
+        },
+        {
+          q: 'Which planet is famous for its bright rings and is the sixth planet from the Sun?',
+          options: ['Mercury', 'Mars', 'Saturn', 'Venus'],
+          answer: 2,
+          explanation: 'Parlak halkalarıyla bilinen Güneş\'ten 6. gezegen Satürn\'dür (Saturn).'
+        },
+        {
+          q: 'When there is no rain for a very long time, farmers suffer from a ______.',
+          options: ['flood', 'drought', 'blizzard', 'hurricane'],
+          answer: 1,
+          explanation: 'Uzun süre yağmur yağmamasıyla oluşan kuraklık "drought" demektir.'
+        },
+        {
+          q: 'Heavy snow and freezing strong winds together create a dangerous ______.',
+          options: ['drought', 'blizzard', 'planet', 'source'],
+          answer: 1,
+          explanation: 'Şiddetli kar fırtınası / tipi "blizzard" olarak adlandırılır.'
+        },
+        {
+          q: 'Scientists ______ that solar energy will be our main power ______.',
+          options: ['predict / source', 'destroy / rubbish', 'rush / platform', 'bake / recipe'],
+          answer: 0,
+          explanation: 'Predict = tahmin etmek, power source = enerji kaynağı.'
+        },
+        {
+          q: 'People ______ waste fresh water in eco-friendly smart cities of the future.',
+          options: ['won\'t', 'wasn\'t', 'aren\'t', 'doesn\'t'],
+          answer: 0,
+          explanation: 'Gelecek zamanda olumsuz tahmin "won\'t + V1" (will not) ile kurulur.'
         }
       ],
       activities: {
