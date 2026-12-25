@@ -179,12 +179,18 @@ html[data-theme="dark"] select {
   border: 1px solid var(--eng-border);
   color: var(--eng-accent);
   box-shadow: var(--shadow-card);
-  animation: engFloatSlow 6s ease-in-out infinite;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  animation: engFigureRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both, engFloatUpward 5.6s ease-in-out 0.65s infinite;
+  transition: transform 0.28s ease, border-color 0.25s ease, opacity 0.35s ease;
+}
+
+.side-figure-card.is-leaving-up {
+  animation: none !important;
+  opacity: 0;
+  transform: translateY(-28px) scale(0.9);
 }
 
 .side-figure-card:nth-child(even) {
-  animation-delay: -2.8s;
+  animation-delay: 0.1s, -2.4s;
   color: #9A8440;
 }
 
@@ -193,7 +199,7 @@ html[data-theme="dark"] .side-figure-card:nth-child(even) {
 }
 
 .side-figure-card:hover {
-  transform: scale(1.08) rotate(-4deg);
+  transform: translateY(-5px) scale(1.08);
   border-color: var(--nature-sage);
 }
 
@@ -203,6 +209,8 @@ html[data-theme="dark"] .side-figure-card:nth-child(even) {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 6px 0;
+  overflow: hidden;
 }
 
 .side-word-chip {
@@ -216,26 +224,28 @@ html[data-theme="dark"] .side-figure-card:nth-child(even) {
   cursor: pointer;
   font-family: var(--font-ui);
   color: var(--ink-primary);
-  transition: transform 0.25s ease, border-color 0.25s ease, opacity 0.35s ease;
-  animation: engGentleSway 7s ease-in-out infinite;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, opacity 0.36s ease;
+  animation: engWordRiseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both, engFloatUpward 6.2s ease-in-out 0.55s infinite;
 }
 
 .side-word-chip:nth-child(2) {
-  animation-delay: -2.2s;
+  animation-delay: 0.08s, -1.9s;
 }
 
 .side-word-chip:nth-child(3) {
-  animation-delay: -4.4s;
+  animation-delay: 0.16s, -3.8s;
 }
 
 .side-word-chip:hover {
-  transform: translateY(-2px) scale(1.03);
+  transform: translateY(-3px) scale(1.03);
   border-color: var(--nature-sage);
 }
 
-.side-word-chip.is-swapping {
+/* Kelime değişirken eskisi YUKARI çıkıp kaybolur, yenisi ALTTAN yukarı gelir */
+.side-word-chip.is-leaving-up {
+  animation: none !important;
   opacity: 0;
-  transform: translateY(6px) scale(0.95);
+  transform: translateY(-34px) scale(0.95);
 }
 
 .side-word-chip__en {
@@ -278,14 +288,20 @@ body.eng-motion-paused .side-word-chip {
   animation: none !important;
 }
 
-@keyframes engFloatSlow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-7px) rotate(3deg); }
+@keyframes engFigureRiseIn {
+  0% { opacity: 0; transform: translateY(34px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes engGentleSway {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+@keyframes engWordRiseIn {
+  0% { opacity: 0; transform: translateY(36px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes engFloatUpward {
+  0% { transform: translateY(6px); }
+  50% { transform: translateY(-7px); }
+  100% { transform: translateY(6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1955,4 +1971,323 @@ html[data-theme="dark"] .eng-toast {
 .week-word-pill strong {
   font-family: var(--font-book);
   color: var(--nature-moss);
+}
+
+/* ==========================================================================
+   Hata Kutusu, Günlük Seri, Ünvanlar & Karanlık Mod Ses Popover Uyumu
+   ========================================================================== */
+
+.eng-icon-btn--mistake {
+  border-color: rgba(184, 74, 57, 0.5);
+}
+
+.eng-icon-btn--mistake:hover {
+  background: var(--eng-danger-soft);
+  border-color: var(--eng-danger);
+}
+
+.eng-badge-count--danger {
+  background: var(--eng-danger);
+  color: #FCF9EE;
+}
+
+.mistakes-drawer {
+  width: min(500px, 95vw);
+}
+
+.mistakes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--eng-surface-soft);
+  border: 1px solid var(--eng-border);
+}
+
+.mistake-card {
+  padding: 14px 15px;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  background: var(--eng-surface);
+  border: 1.5px solid var(--eng-border);
+}
+
+.mistake-card.is-solved {
+  border-color: var(--eng-success);
+  background: var(--eng-success-soft);
+}
+
+.mistake-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mistake-card__source {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--eng-danger-soft);
+  color: var(--eng-danger);
+}
+
+.mistake-card__q {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 0.93rem;
+  color: var(--ink-primary);
+}
+
+.mistake-card .q-options {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.mistake-card .q-opt {
+  padding: 8px 10px;
+  font-size: 0.87rem;
+}
+
+.mistake-card__feedback {
+  margin-top: 9px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--eng-surface-strong);
+  border-left: 3px solid var(--nature-olive);
+  font-size: 0.83rem;
+  color: var(--ink-primary);
+}
+
+.mistake-empty {
+  text-align: center;
+  padding: 30px 14px;
+  border: 1.5px dashed var(--eng-border);
+  border-radius: 14px;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+/* Günlük Seri & Ünvan Şeridi */
+.eng-gamify-bar {
+  display: grid;
+  grid-template-columns: minmax(210px, 270px) minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 780px) {
+  .eng-gamify-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gamify-streak-card,
+.gamify-rank-card {
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--eng-surface);
+  border: 1px solid var(--eng-border);
+}
+
+.gamify-streak-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.gamify-streak-card__flame {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  background: var(--eng-gold-soft);
+  border: 1px solid rgba(212, 138, 37, 0.45);
+  flex-shrink: 0;
+}
+
+.gamify-streak-card strong {
+  display: block;
+  font-family: var(--font-book);
+  font-size: 1rem;
+  color: var(--ink-primary);
+}
+
+.gamify-streak-card span {
+  display: block;
+  font-size: 0.77rem;
+  color: var(--ink-secondary);
+}
+
+.gamify-rank-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.gamify-rank-card__id {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.gamify-rank-card__icon {
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+
+.gamify-rank-card__id strong {
+  display: block;
+  font-family: var(--font-book);
+  font-size: 0.98rem;
+  color: var(--nature-moss);
+  line-height: 1.2;
+}
+
+.gamify-rank-card__id span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.gamify-rank-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(143, 166, 104, 0.2);
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.gamify-rank-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--eng-gold) 0%, var(--nature-sage) 60%, var(--nature-olive) 100%);
+  transition: width 0.5s ease;
+}
+
+.gamify-rank-card__next {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+/* Ünvan Yolculuğu Modalı */
+.ranks-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 70;
+  width: min(560px, 94vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--eng-surface-strong);
+  border: 1.5px solid var(--eng-border-strong);
+  box-shadow: var(--eng-shadow-pop);
+}
+
+.rank-tier-list {
+  display: grid;
+  gap: 9px;
+}
+
+.rank-tier-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--eng-border);
+  background: var(--eng-surface-soft);
+  opacity: 0.72;
+}
+
+.rank-tier-item.is-unlocked {
+  border-style: solid;
+  border-color: var(--nature-sage);
+  background: var(--eng-surface);
+  opacity: 1;
+}
+
+.rank-tier-item.is-current {
+  border-color: var(--nature-olive);
+  background: linear-gradient(135deg, var(--eng-accent-soft) 0%, var(--eng-gold-soft) 100%);
+  box-shadow: 0 5px 14px rgba(111, 133, 76, 0.2);
+}
+
+.rank-tier-item__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rank-tier-item__icon {
+  font-size: 1.5rem;
+}
+
+.rank-tier-item__title {
+  display: block;
+  font-family: var(--font-book);
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--ink-primary);
+}
+
+.rank-tier-item__desc {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+/* İngilizce Karanlık Modunda Ana Site Ses & Melodi Popover Uyumu */
+html[data-theme="dark"] .audio-popover {
+  background: linear-gradient(170deg, #27231B 0%, #1B1813 100%);
+  border-color: var(--eng-border-strong);
+  color: var(--ink-primary);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62);
+}
+
+html[data-theme="dark"] .audio-popover__now {
+  color: var(--eng-gold);
+}
+
+html[data-theme="dark"] .audio-popover__label {
+  color: var(--ink-primary);
+}
+
+html[data-theme="dark"] .audio-popover__value {
+  background: var(--eng-accent-soft);
+  color: var(--eng-accent);
+}
+
+html[data-theme="dark"] .audio-mode-btn {
+  background: #1F1C16;
+  border-color: var(--eng-border);
+  color: var(--ink-primary);
+}
+
+html[data-theme="dark"] .audio-mode-btn:hover,
+html[data-theme="dark"] .audio-mode-btn:focus-visible {
+  background: var(--eng-accent-soft);
+  border-color: var(--nature-sage);
+}
+
+html[data-theme="dark"] .audio-mode-btn.is-active {
+  background: linear-gradient(135deg, var(--eng-accent-soft) 0%, var(--eng-gold-soft) 100%);
+  border-color: var(--eng-gold);
+  color: var(--eng-gold);
 }

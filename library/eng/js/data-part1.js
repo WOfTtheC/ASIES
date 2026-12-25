@@ -206,6 +206,48 @@
           options: ['29 October', '30 August', '19 May', '23 April'],
           answer: 3,
           explanation: '23 Nisan = National Sovereignty and Children\'s Day (Ulusal Egemenlik ve Çocuk Bayramı).'
+        },
+        {
+          q: 'Our headmaster ______ greets students at the school gate every morning.',
+          options: ['always', 'is always', 'never does', 'are usually'],
+          answer: 0,
+          explanation: 'Sıklık zarfı (always) normal fiilden ("greets") hemen ÖNCE gelir.'
+        },
+        {
+          q: '______ your classmates volunteer for the school library club?',
+          options: ['Does', 'Is', 'Do', 'Are'],
+          answer: 2,
+          explanation: '"Your classmates" çoğul (they) olduğu için Simple Present soru cümlesi "Do" ile başlar.'
+        },
+        {
+          q: 'Please raise your hand and ask for ______ before you speak.',
+          options: ['parade', 'permission', 'tournament', 'anthem'],
+          answer: 1,
+          explanation: '"Ask for permission" = izin istemek.'
+        },
+        {
+          q: 'We have ______ English club meeting in ______ school auditorium today.',
+          options: ['a / a', 'an / the', 'the / an', 'an / a'],
+          answer: 1,
+          explanation: '"English" ünlü sesle başladığı için "an", belirli okul salonu olduğu için "the" kullanılır.'
+        },
+        {
+          q: 'Mrs. Demir is our music teacher. We really like ______.',
+          options: ['she', 'her', 'hers', 'him'],
+          answer: 1,
+          explanation: 'Fiilden sonra ("like") nesne zamiri (Object Pronoun) kullanılır: she → her.'
+        },
+        {
+          q: 'A: "______ do we have the morning assembly?" — B: "On Mondays at 8:30."',
+          options: ['Who', 'Where', 'When', 'Whose'],
+          answer: 2,
+          explanation: 'Zaman/gün sorarken "When" (Ne zaman) soru kelimesi kullanılır.'
+        },
+        {
+          q: 'The choir students are very excited because they have a ______ before Republic Day.',
+          options: ['rehearsal', 'headmaster', 'permission', 'desk'],
+          answer: 0,
+          explanation: 'Tören veya konser öncesi yapılan hazırlık çalışması "rehearsal" (prova) demektir.'
         }
       ],
       activities: {
@@ -506,6 +548,48 @@
           options: ['twenty-three', 'twenty-threeth', 'twenty-third', 'twentieth-third'],
           answer: 2,
           explanation: '23. sıra sayısı "twenty-third" (23rd) şeklinde yazılır.'
+        },
+        {
+          q: 'Shh! Be quiet! The sixth graders ______ an English listening exam at the moment.',
+          options: ['take', 'takes', 'are taking', 'took'],
+          answer: 2,
+          explanation: '"At the moment" şu anı gösterir → Present Continuous: are taking.'
+        },
+        {
+          q: 'Kerem ______ a study diary to organize his homework every week.',
+          options: ['keep', 'keeps', 'is keeping', 'keeping'],
+          answer: 1,
+          explanation: '"Every week" düzenli alışkanlıktır; "Kerem" (he) ile fiil -s alır: keeps.'
+        },
+        {
+          q: 'She isn\'t using the touchscreen right now, ______?',
+          options: ['is she', 'isn\'t she', 'does she', 'doesn\'t she'],
+          answer: 0,
+          explanation: 'Olumsuz "isn\'t" cümlesinin onaylama sorusu (Question Tag) olumlu olur: is she?'
+        },
+        {
+          q: 'A: "______ do you revise your vocabulary flashcards?" — B: "Three times a week."',
+          options: ['How many', 'How often', 'What time', 'Who'],
+          answer: 1,
+          explanation: 'Bir işin ne sıklıkla yapıldığını sormak için "How often?" kullanılır.'
+        },
+        {
+          q: 'Which number is "four hundred and seventy-eight"?',
+          options: ['487', '478', '378', '418'],
+          answer: 1,
+          explanation: 'Four hundred (400) + seventy-eight (78) = 478.'
+        },
+        {
+          q: 'Students should read ______ in the library so they don\'t disturb others.',
+          options: ['silent', 'silently', 'noisy', 'regular'],
+          answer: 1,
+          explanation: 'Eylemin nasıl yapıldığını anlatmak için durum zarfı (-ly) kullanılır: read silently.'
+        },
+        {
+          q: 'Our teacher gives us helpful ______ after every presentation so we can improve.',
+          options: ['feedback', 'parade', 'blanket', 'lorry'],
+          answer: 0,
+          explanation: 'Sunum veya ödev sonrası gelişim için verilen değerlendirme "feedback" (geri bildirim) demektir.'
         }
       ],
       activities: {
@@ -806,6 +890,48 @@
           options: ['more organized', 'organizedest', 'the most organized', 'most organized than'],
           answer: 2,
           explanation: 'Tüm okul içindeki "en düzenli" kişi (Superlative) + uzun sıfat → the most organized.'
+        },
+        {
+          q: '______ your twin brother got wavy dark hair and green eyes?',
+          options: ['Have', 'Has', 'Does', 'Is'],
+          answer: 1,
+          explanation: '"Your twin brother" (he) ile sahiplik sorusu "Has ... got" şeklinde kurulur.'
+        },
+        {
+          q: 'A: "What is your best friend like?" — B: "______"',
+          options: ['She is tall and slim.', 'She is wearing red trainers.', 'She is very patient and clever.', 'She has got a silver bracelet.'],
+          answer: 2,
+          explanation: '"What is ... like?" kişilik ve karakter özelliklerini sorar.'
+        },
+        {
+          q: 'My new trainers are ______ than my old boots.',
+          options: ['comfortable', 'comfortabler', 'more comfortable', 'the most comfortable'],
+          answer: 2,
+          explanation: '"Comfortable" uzun sıfattır; iki şeyi karşılaştırırken "more comfortable than" kullanılır.'
+        },
+        {
+          q: 'Today\'s weather is ______ than yesterday, so we can play in the garden!',
+          options: ['gooder', 'more good', 'better', 'best'],
+          answer: 2,
+          explanation: '"Good" düzensiz bir sıfattır; karşılaştırma (Comparative) biçimi "better"dır.'
+        },
+        {
+          q: 'Which word is the OPPOSITE of "polite"?',
+          options: ['clever', 'tidy', 'rude', 'brilliant'],
+          answer: 2,
+          explanation: 'Polite (kibar) kelimesinin zıttı "rude" (kaba) sözcüğüdür.'
+        },
+        {
+          q: 'Ege writes original comics and invents fun games. He is very ______.',
+          options: ['lazy', 'imaginative', 'rude', 'messy'],
+          answer: 1,
+          explanation: 'Hayal gücü geniş ve yaratıcı kişiler için "imaginative" sıfatı kullanılır.'
+        },
+        {
+          q: 'Mount Ağrı is ______ mountain in Türkiye.',
+          options: ['higher', 'the highest', 'most high', 'high than'],
+          answer: 1,
+          explanation: 'Bir grup/ülke içinde en üstünlük (Superlative) tek heceli sıfatta "the + -est" alır: the highest.'
         }
       ],
       activities: {
@@ -1106,6 +1232,48 @@
           options: ['leaves', 'leaving', 'are leaving', 'leave'],
           answer: 0,
           explanation: 'Tren, uçak gibi sabit tarifeli gelecek olayları Simple Present Tense ile ifade edilir: leaves.'
+        },
+        {
+          q: 'My uncle works in a courtroom and defends people\'s rights. He is a ______.',
+          options: ['dentist', 'lawyer', 'journalist', 'professor'],
+          answer: 1,
+          explanation: 'Mahkemede insanları savunan meslek "lawyer" (avukat) demektir.'
+        },
+        {
+          q: 'We live on the fourth floor of a modern ______ in the city.',
+          options: ['apartment', 'detached house', 'curtain', 'blanket'],
+          answer: 0,
+          explanation: 'Çok katlı binadaki daire "apartment" (apartman dairesi) olarak adlandırılır.'
+        },
+        {
+          q: 'Put the cheese and milk back in the ______ so they stay fresh.',
+          options: ['blanket', 'curtain', 'refrigerator', 'upstairs'],
+          answer: 2,
+          explanation: 'Yiyecekleri soğuk tutan ev eşyası "refrigerator" (buzdolabı) demektir.'
+        },
+        {
+          q: 'Did you and your sister bake this chocolate cake all by ______?',
+          options: ['yourself', 'yourselves', 'themselves', 'ourselves'],
+          answer: 1,
+          explanation: '"You and your sister" (siz — çoğul you) için dönüşlü zamir "yourselves" kullanılır.'
+        },
+        {
+          q: 'My grandparents are ______ with us for the holiday this weekend.',
+          options: ['stay', 'stays', 'staying', 'stayed'],
+          answer: 2,
+          explanation: 'Yakın gelecekteki kesinleşmiş aile planı → Present Continuous: are staying.'
+        },
+        {
+          q: 'A ______ interviews people and writes news reports.',
+          options: ['journalist', 'dentist', 'furniture', 'officer'],
+          answer: 0,
+          explanation: 'Haber yazan ve röportaj yapan meslek "journalist" (gazeteci) demektir.'
+        },
+        {
+          q: 'I always wash my hands ______ I eat dinner with my family.',
+          options: ['before', 'because', 'whose', 'during'],
+          answer: 0,
+          explanation: 'Yemekten "önce" anlamında zaman bağlacı "before" kullanılır.'
         }
       ],
       activities: {
