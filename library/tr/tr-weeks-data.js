@@ -65,7 +65,7 @@
         { q: '"Evet, dersler başlıyor." cümlesinde virgülün görevi nedir?', options: ['Sıralı cümle ayırmak', 'Kabul/onay bildiren sözcükten sonra konmak', 'Alıntı cümlesini bitirmek', 'Sayıları ayırmak'], answer: 1, hint: '"Evet, hayır, peki" gibi sözcüklerin grubunu düşün.', explain: 'Ret, kabul ve teşvik sözcüklerinden sonra virgül konur.' },
         { q: '"Her gün sabah erken kalkar, kahvaltısını yapardı." cümlesinde virgül niçin kullanılmıştır?', options: ['Sıralı cümleleri ayırmak için', 'Hitap belirtmek için', 'Soru sormak için', 'Örnek vermek için'], answer: 0, hint: '"kalkar" ve "yapardı" iki ayrı yargıdır.', explain: 'İki yüklemli sıralı cümleleri birbirinden ayırmak için virgül kullanılmıştır.' },
         { q: 'Tekerleme çalışmalarında öncelikle hangisine dikkat edilmelidir?', options: ['Soluk almadan bitirmeye', 'Hızlı değil önce doğru ve net söylemeye', 'Fısıldayarak okumaya', 'Heceleri atlamaya'], answer: 1, hint: '1. Kitap s. 21 tekerleme uyarı kutusunu hatırla.', explain: 'Tekerlemeler önce doğru, yüksek ve net biçimde söylenmelidir.' },
-        { q: '"Umduk, bekledik, düşündük." cümlesinde virgül hangi görevdedir?', options: ['Eş görevli sözcükleri/sıralı yüklemleri ayırmak', 'Kısaltma göstermek', 'Konuşma başlatmak', 'Tarih belirtmek'], answer: 0, hint: 'Arka arkaya sıralanan aynı görevdeki öğelere bak.', explain: 'Aynı görevdeki sıralı sözcükler virgülle ayrılmıştır.' }
+        { q: '"Umduk, bekledik, düşündük." cümlesinde virgül hangi görevdedir?', options: ['Eş görevli sözcükleri/sıralı yüklemleri ayırmak', 'Kısaltma göstermek', 'Konuşma başlatmak', 'Tarih belirtmek'], answer: 0, hint: 'Arka arkaya sıralanan aynı görevdeki ögelere bak.', explain: 'Aynı görevdeki sıralı sözcükler virgülle ayrılmıştır.' }
       ]
     },
     {
@@ -192,7 +192,7 @@
         { q: '"10 Ağustos 1921, Kırıkkale Bedesten Köyü’nde…" ifadesi hikâyenin hangi iki unsurunu verir?', options: ['Olay ve başlık', 'Zaman ve yer (mekân)', 'Ana fikir ve konu', 'Kök ve ek'], answer: 1, hint: 'Tarih neyi, köy adı neyi bildirir?', explain: '10 Ağustos 1921 zamanı, Kırıkkale Bedesten Köyü ise yer unsurunu verir.' },
         { q: '"Cepheye Koşan At" metninde geçen "muvaffak olmak" ifadesinin anlamı nedir?', options: ['Yorulmak', 'Başarılı olmak', 'Geri dönmek', 'Beklemek'], answer: 1, hint: 'Subayın "Göreceksiniz … olacağız!" sözünü hatırla.', explain: 'Muvaffak olmak, başarmak / başarılı olmak demektir.' },
         { q: 'At ve benzeri hayvanların tüylerini tarayıp temizlemeye yarayan araca ne ad verilir?', options: ['Bakraç', 'Kaşağı', 'Burç', 'Avlu'], answer: 1, hint: 'Ahmet’in ahır kapısından alıp Gülcemâl’i taradığı aleti hatırla.', explain: 'Hayvanları tımar etmek için kullanılan dişli araca kaşağı denir.' },
-        { q: 'Aşağıdakilerden hangisi 4 temel hikâye unsurundan biri DEĞİLDİR?', options: ['Şahıs ve varlık kadrosu', 'Yer (mekân)', 'Zaman', 'Kaynakça'], answer: 3, hint: 'Öyküde olan biteni kuran 4 öğeyi say.', explain: 'Hikâye unsurları olay örgüsü, kişi/varlık kadrosu, yer ve zamandır; kaynakça değildir.' }
+        { q: 'Aşağıdakilerden hangisi 4 temel hikâye unsurundan biri DEĞİLDİR?', options: ['Şahıs ve varlık kadrosu', 'Yer (mekân)', 'Zaman', 'Kaynakça'], answer: 3, hint: 'Öyküde olan biteni kuran 4 ögeyi say.', explain: 'Hikâye unsurları olay örgüsü, kişi/varlık kadrosu, yer ve zamandır; kaynakça değildir.' }
       ]
     },
     {

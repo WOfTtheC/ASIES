@@ -1,6 +1,7 @@
 /**
- * ASIES — 6. Sınıf Türkçe 90 Soruluk Test Bankası (tr-quiz-data.js)
- * 6 Tema × 15 Özgün Soru (Her soruda kademeli ipucu ve çözümlü açıklama)
+ * ASIES — 6. Sınıf Türkçe 108 Soruluk Test Bankası (tr-quiz-data.js)
+ * 6 Tema × 18 Özgün Soru (Çoktan Seçmeli + Paragraf Anlama, Doğru/Yanlış, Boşluk Doldurma)
+ * Her soruda kademeli ipucu ve MEB 1. & 2. Ders Kitabı uyumlu çözümlü açıklama bulunur.
  */
 (function (global) {
   'use strict';
@@ -184,6 +185,42 @@
         answer: 1,
         hint: '"Seyahat" sözcüğüyle aynı kökten geldiğini düşün.',
         explain: 'Seyyah; gezen, dolaşan kimse yani gezgin demektir.'
+      },
+      {
+        id: 'q-t1-16',
+        type: 'mcq',
+        topic: 'Paragraf & Deyim',
+        passage: '“Otoparktaki koca arabaların arasında kendi arabamızı bir türlü bulamıyorduk. Kızım elindeki kırmızı uçan balonu antenimize bağlamayı önerdi. Bu pratik fikri duyunca annesi gülümseyerek ona ‘Aklınla bin yaşa!’ dedi.” (1. Kitap s. 63)',
+        q: 'Bu metinde annenin söylediği "Aklınla bin yaşa!" deyimi hangi anlamda kullanılmıştır?',
+        options: [
+          'Çok zekice ve yerinde bir çözüm bulan kişiyi övmek için',
+          'Bir kişinin yaşıyla ilgili tahminde bulunmak için',
+          'Otoparkın çok büyük olduğunu belirtmek için',
+          'Kızına sitem etmek için'
+        ],
+        answer: 0,
+        hint: 'Kızın balonla arabayı kolayca bulma fikri nasıl karşılanmıştır?',
+        explain: '"Aklınla bin yaşa!" akıllıca ve pratik bir çözüm üreten kimseyi takdir etmek için kullanılan bir kalıp ifadedir.'
+      },
+      {
+        id: 'q-t1-17',
+        type: 'tf',
+        topic: 'Doğru / Yanlış — Yazım',
+        q: 'Soru eki "mı / mi / mu / mü", cümleye zaman veya koşul anlamı katsa bile (ör. "Elime kalemi aldım mı...") kendinden önceki sözcükten DAİMA ayrı yazılır.',
+        options: ['Doğru', 'Yanlış'],
+        answer: 0,
+        hint: '1. Kitap s. 64 Yazım Labirenti etkinliğini hatırla.',
+        explain: 'Doğru! "mı/mi/mu/mü" soru dışında zaman ya da pekiştirme anlamı katsa da her zaman ayrı yazılır.'
+      },
+      {
+        id: 'q-t1-18',
+        type: 'fill',
+        topic: 'Boşluk Doldurma — Türkçe Karşılık',
+        q: 'Yabancı kökenli "fotokopi" sözcüğünün TDK tarafından önerilen Türkçe karşılığı "________" sözcüğüdür.',
+        accepted: ['tıpkıçekim'],
+        placeholder: 'Türkçe karşılığı yaz (ör. uçangöz)',
+        hint: '1. Kitap s. 31 "Dilimiz Türkçe" yarışmasını hatırla ("tıpkı..." ile başlar, bitişik yazılır).',
+        explain: '"Fotokopi" sözcüğünün TDK Türkçe karşılığı "tıpkıçekim"dir.'
       }
     ],
 
@@ -365,6 +402,42 @@
         answer: 1,
         hint: 'Bağlaç da/de ayrı yazılır, asla ta/te olmaz ve kesme işareti almaz.',
         explain: '"Sen de bizimle kütüphaneye gel." cümlesinde bağlaç "de" ayrı ve doğru yazılmıştır.'
+      },
+      {
+        id: 'q-t2-16',
+        type: 'mcq',
+        topic: 'Şiirde Ana Duygu',
+        passage: '“Bir çocuksam / Kucaksız, oyuncaksız / Bir delikanlıysam / Atsız, pusatsız olabilirim… / Her şeysiz kalabilirim, her şeysiz olabilirim / Bayraksız olamam, Bayraksız olamam!” (Arif Nihat Asya — 1. Kitap s. 113)',
+        q: 'Bu dizelerde şairin vurguladığı ana duygu aşağıdakilerden hangisidir?',
+        options: [
+          'Bağımsızlık ve bayrak sevgisinin her şeyden üstün olması',
+          'Çocukluk oyuncaklarına duyulan özlem',
+          'Köy yaşamının zorlukları',
+          'Seyahat etme isteği'
+        ],
+        answer: 0,
+        hint: 'Şairin "asla olamam" dediği ve tekrar ettiği simgeye dikkat et.',
+        explain: 'Arif Nihat Asya, "Olamam" şiirinde bayrağın ve bağımsızlığın vazgeçilmez değerini işler.'
+      },
+      {
+        id: 'q-t2-17',
+        type: 'tf',
+        topic: 'Doğru / Yanlış — Millî Kültür',
+        q: 'Mehmet Âkif Ersoy, "o benim değil, milletimindir" düşüncesiyle İstiklâl Marşı’nı bütün şiirlerini topladığı "Safahat" adlı eserine dâhil etmemiştir.',
+        options: ['Doğru', 'Yanlış'],
+        answer: 0,
+        hint: '1. Kitap s. 115 "Haydi, Bitirelim!" 5. etkinliği hatırla.',
+        explain: 'Doğru! Mehmet Âkif Ersoy, İstiklâl Marşı’nı Türk milletine armağan ettiği için Safahat’a koymamıştır.'
+      },
+      {
+        id: 'q-t2-18',
+        type: 'fill',
+        topic: 'Boşluk Doldurma — Zıt Anlam',
+        q: '1. Kitap s. 114’teki "Karın şiddeti iyice azalmıştı." cümlesinde "azalmıştı" sözcüğünün karşıt (zıt) anlamlısı "________" sözcüğüdür.',
+        accepted: ['artmıştı', 'çoğalmıştı'],
+        placeholder: 'Zıt anlamlı sözcüğü yaz',
+        hint: '"Azalmak" fiilinin karşıtını ("art..." veya "çoğal...") aynı zaman ekiyle yaz.',
+        explain: '"Azalmıştı" sözcüğünün bağlama uygun karşıt anlamlısı "artmıştı" (veya "çoğalmıştı") şeklindedir.'
       }
     ],
 
@@ -526,6 +599,42 @@
         answer: 2,
         hint: 'Öyküleyici metnin üç aşaması: Serim, Düğüm, …',
         explain: 'Öyküleyici metnin son bölümü "Çözüm"dür.'
+      },
+      {
+        id: 'q-t3-16',
+        type: 'mcq',
+        topic: 'Paragraf Anlama',
+        passage: '“Sivas’ta kış aylarında hava sıcaklığı sıfırın altına düşünce Tödürge ve Hafik göllerinin yüzeyi kalın buz tabakasıyla kaplanır. Balıkçılar buzda açtıkları deliklerden tıpkı kutuplardaki Eskimolar gibi balık avlar.” (1. Kitap s. 169)',
+        q: 'Bu metinde Sivas’taki balık avının "Eskimo usulü" olarak adlandırılmasının sebebi nedir?',
+        options: [
+          'Buz tutmuş göl yüzeyinde delik açılarak avlanılması',
+          'Balıkların yalnızca yaz aylarında tutulması',
+          'Sivas’ın Kuzey Kutbu’nda yer alması',
+          'Bölgede iglu evlerin bulunması'
+        ],
+        answer: 0,
+        hint: 'Sivaslı balıkçılar ile Eskimolar arasındaki benzer yönteme odaklan.',
+        explain: 'Buz tutan su yüzeyini delerek balık tutma yöntemi Eskimoların yöntemine benzetildiği için bu ad verilmiştir.'
+      },
+      {
+        id: 'q-t3-17',
+        type: 'tf',
+        topic: 'Doğru / Yanlış — Kültür',
+        q: '1. Kitap s. 170’teki Eski Mısır Sayı Sistemi’nde sıfır (0) rakamını gösteren özel bir hiyeroglif sembolü bulunmaktadır.',
+        options: ['Doğru', 'Yanlış'],
+        answer: 1,
+        hint: '1=çizgi, 10=yay, 100=sarmal ip, 1000=çiçek vardı; peki 0 var mıydı?',
+        explain: 'Yanlış! Eski Mısır hiyeroglif sayı sisteminde sıfır (0) için bir sembol yoktu.'
+      },
+      {
+        id: 'q-t3-18',
+        type: 'fill',
+        topic: 'Boşluk Doldurma — Ses Olayları',
+        q: '"ağaç + dan" birleşiminde ünsüz benzeşmesi (sertleşmesi) gerçekleşerek sözcük "________" biçiminde yazılır.',
+        accepted: ['ağaçtan'],
+        placeholder: 'Doğru yazılışı yaz',
+        hint: 'FıSTıKÇı ŞaHaP ünsüzlerinden "ç" sonrası "d" hangi harfe dönüşür?',
+        explain: 'Sert ünsüz "ç"den sonra "d" sertleşip "t" olur: ağaçtan.'
       }
     ],
 
@@ -697,6 +806,42 @@
         answer: 0,
         hint: '4. Temadaki "Tüm Yönleriyle …" okuma metnini hatırla.',
         explain: 'Başkasının duygu ve düşüncelerini onun bakış açısıyla kavrayabilme becerisine empati (duygudaşlık) denir.'
+      },
+      {
+        id: 'q-t4-16',
+        type: 'mcq',
+        topic: 'Paragraf Anlama',
+        passage: '“Tüm hayatım akıllı telefon ekranları üzerinden ilerliyordu. Geçen hafta sağ elimde ve bileğimde şiddetli bir sızıyla uyandım. Doktor bunun sebebinin telefonu aşırı kullanmam olduğunu söyledi. Üstelik telefon beni arkadaşlarımdan da uzaklaştırmış; bir hafta oldu, geçmiş olsun diye kapımı çalan olmadı.” (2. Kitap s. 61)',
+        q: 'Bu metnin ana fikri aşağıdakilerden hangisidir?',
+        options: [
+          'Akıllı telefonun gereğinden fazla kullanımı hem sağlığımıza hem sosyal ilişkilerimize zarar verir.',
+          'Yeni çıkan teknolojik ürünleri mutlaka yakından takip etmeliyiz.',
+          'Sağlık kuruluşlarına düzenli olarak yürüyerek gitmeliyiz.',
+          'Not defteri ve kamera taşımak günümüzde zorlaşmıştır.'
+        ],
+        answer: 0,
+        hint: 'Anlatıcının yaşadığı iki büyük olumsuz sonuca (ağrı + yalnızlık) dikkat et.',
+        explain: 'Metin, aşırı ekran kullanımının fiziksel ağrılara yol açtığını ve kişiyi gerçek arkadaşlarından kopardığını anlatır.'
+      },
+      {
+        id: 'q-t4-17',
+        type: 'tf',
+        topic: 'Doğru / Yanlış — İyi Dinleyici',
+        q: 'İyi bir dinleyici, konuşmacıya soracağı bir soru aklına geldiğinde beklemeden konuşmacının sözünü kesip sorusunu hemen sorar.',
+        options: ['Doğru', 'Yanlış'],
+        answer: 1,
+        hint: '2. Kitap s. 61 "İyi Bir Dinleyicinin Özellikleri" D/Y etkinliğini hatırla.',
+        explain: 'Yanlış! İyi bir dinleyici görgü kurallarına uyar, konuşmacının sözünü kesmez ve uygun zamanda söz alarak sorusunu sorar.'
+      },
+      {
+        id: 'q-t4-18',
+        type: 'fill',
+        topic: 'Boşluk Doldurma — Geçiş İfadeleri',
+        q: 'Konuşmada dinleyiciyi farklı/zıt bir düşünceye yönlendirmek için kullanılan, "oysa + ki" kalıplaşmasıyla BİTİŞİK yazılan bağlaç "________" sözcüğüdür.',
+        accepted: ['oysaki'],
+        placeholder: 'Bağlacı yaz',
+        hint: '2. Kitap s. 63 geçiş ifadeleri tablosunu ve SOMBaHÇeM kuralını hatırla.',
+        explain: '"Oysaki" kalıplaşmış bir bağlaçtır, bitişik yazılır ve cümlede yön değiştirme işlevi görür.'
       }
     ],
 
@@ -868,6 +1013,42 @@
         answer: 0,
         hint: '"Bu Festival Bir Başka" metninin başında uyguladığımız stratejiyi hatırla.',
         explain: 'Eski bilgilerle yeni bilgileri ilişkilendirme yöntemine "ön bilgileri harekete geçirme ve kullanma" denir.'
+      },
+      {
+        id: 'q-t5-16',
+        type: 'mcq',
+        topic: 'Paragraf & Karşılaştırma',
+        passage: '“Eastgate binasının soğutma sistemi, termit yuvalarından esinlenerek tasarlandığı için kendi boyutundaki binalardan %90 daha az elektrik harcar. Nilüfer bitkisini inceleyen bir firma ise su geçirmez ve kimyasal kullanmadan temizlenen dış cephe boyası geliştirmiştir.” (2. Kitap s. 110)',
+        q: 'Bu iki bilimsel gelişmenin ortak özelliği aşağıdakilerden hangisidir?',
+        options: [
+          'Her ikisi de doğadaki canlılardan ilham alarak (biyomimetik) çevre dostu çözüm üretmiştir.',
+          'Her ikisi de yalnızca uzay araçlarında kullanılmaktadır.',
+          'Her ikisi de elektrik tüketimini iki katına çıkarmıştır.',
+          'Her ikisi de yalnızca soğuk kutup bölgeleri için üretilmiştir.'
+        ],
+        answer: 0,
+        hint: 'Termit yuvası ve nilüfer bitkisi mühendislere nasıl bir ortak ilham verdi?',
+        explain: 'İki metin de doğadaki canlıların özelliklerini örnek alarak (biyomimetik) enerji ve kimyasal tasarrufu sağlayan tasarımları anlatır.'
+      },
+      {
+        id: 'q-t5-17',
+        type: 'tf',
+        topic: 'Doğru / Yanlış — Metin Analizi',
+        q: '2. Kitap s. 111’deki mesajlaşma etkinliğinde "Dost kara günde belli olur." atasözünü gerçek anlamıyla "kara dostlar karanlık günlerde ortaya çıkar" diye yanlış anlayan taraf yapay zekâdır.',
+        options: ['Doğru', 'Yanlış'],
+        answer: 0,
+        hint: 'İnsan mecaz ve atasözünün bağlamını hemen kavrarken diğer taraf ne demişti?',
+        explain: 'Doğru! Yapay zekâ atasözündeki mecaz anlamı kavramakta zorlanarak "kara dostlar" şeklinde gerçek anlamla yanıt vermiştir.'
+      },
+      {
+        id: 'q-t5-18',
+        type: 'fill',
+        topic: 'Boşluk Doldurma — Kısaltmalar',
+        q: 'Büyük harfli kısaltmada son harf "ke" okunduğu için "TDK" kısaltmasına ayrılma hâl eki (-den/-dan) geldiğinde doğru yazımı "________" olur.',
+        accepted: ["tdk'den", 'tdk’den'],
+        placeholder: "Örn: TRT'de",
+        hint: '2. Kitap s. 83 kuralı: T-D-Ke + kesme işareti + ince ünlülü ek!',
+        explain: 'Büyük "K" harfi "ke" okunduğu için doğru yazım TDK’den şeklindedir.'
       }
     ],
 
@@ -1034,6 +1215,42 @@
         answer: 0,
         hint: 'Yan yana yazılan şiir dizelerini ara.',
         explain: 'Eğik çizgi (/) yan yana yazılan şiir dizelerini ayırmak için doğru biçimde A seçeneğinde kullanılmıştır.'
+      },
+      {
+        id: 'q-t6-16',
+        type: 'mcq',
+        topic: 'Paragraf & Bilim İnsanları',
+        passage: '“İhsan Ketin, 1948’de Kuzey Anadolu Fay Hattı’nı ortaya koyan Türk jeologdur. Canan Dağdeviren pilsiz çalışan giyilebilir kalp çipi geliştiren fizik mühendisidir. Feryal Özel ise milyonlarca ışık yılı uzaktaki bir kara deliği ilk kez görüntüleyen NASA ekibinde yer alan astrofizikçidir.” (2. Kitap s. 153)',
+        q: 'Bu üç Türk bilim insanının metinden çıkarılabilecek en belirgin ortak özelliği aşağıdakilerden hangisidir?',
+        options: [
+          'Bilimsel merak ve azimleriyle dünya çapında öncü çalışmalara imza atmaları',
+          'Üçünün de aynı yıl doğmuş olması',
+          'Üçünün de yalnızca yer bilimi (jeoloji) alanında çalışması',
+          'Üçünün de yalnızca şiir kitapları yazması'
+        ],
+        answer: 0,
+        hint: 'Farklı bilim dallarında dünya çapında hangi ortak başarıyı yakalamışlardır?',
+        explain: 'İhsan Ketin, Canan Dağdeviren ve Feryal Özel; araştırmacılık, kararlılık ve öncü bilimsel katkılarıyla ortak bir liderlik ruhu taşır.'
+      },
+      {
+        id: 'q-t6-17',
+        type: 'tf',
+        topic: 'Doğru / Yanlış — Problem Çözme',
+        q: '2. Kitap s. 154’teki rol kartlarına göre finansal bilince sahip abla, Efe’nin düşüncelerine saygı duyarak birikime devam etmesinin hem akıllı saati hem başka hedeflerini gerçekleştirmesini sağlayacağını önermiştir.',
+        options: ['Doğru', 'Yanlış'],
+        answer: 0,
+        hint: 'Ablanın Efe’ye yaklaşım biçimini (saygılı ve planlı öneri) düşün.',
+        explain: 'Doğru! Abla, Efe’nin fikrine saygı duyarak uzun vadeli finansal bilinç kazandıran yapıcı bir öneri sunmuştur.'
+      },
+      {
+        id: 'q-t6-18',
+        type: 'fill',
+        topic: 'Boşluk Doldurma — Terim Anlam',
+        q: 'Işığın uzayda bir yılda aldığı çok büyük uzaklık birimine "________" denir. (2. Kitap s. 153)',
+        accepted: ['ışık yılı', 'isik yili'],
+        placeholder: 'İki kelimelik terimi yaz',
+        hint: 'Feryal Özel metnindeki astronomi terimini hatırla ("ışık ...").',
+        explain: 'Işığın boşlukta bir yılda katettiği uzaklığa "ışık yılı" denir.'
       }
     ]
   };

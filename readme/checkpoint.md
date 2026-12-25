@@ -17,11 +17,17 @@
 ---
 
 ## 2. Türkçe Dersi Sorumlusu (`ders/tr`)
-- **Üye:** *(Henüz kayıtlı değil)*
-- **Son Güncelleme:** —
-- **Durum:** Başlanmadı
-- **Yapılanlar:** —
-- **Sıradaki Adım:** İlk kimlik kaydı ve `library/tr/tragentcore.md` planlaması.
+- **Üye:** Ömer Can Akçay (`@omercanakcy`)
+- **Son Güncelleme:** 2026-12-24
+- **Durum:** MEB 1. & 2. Kitap Uyumlu Geliştirilmiş Sürüm Tamamlandı (6 Oyun, 108 Çoklu Tipli Test, 252 Soruluk Hata Defteri, Serbest Gezinme & Teknik Temizlik)
+- **Yapılanlar:**
+  - MEB 6. Sınıf Türkçe 1. ve 2. Ders Kitapları (177 s. + 160 s.) yeniden taranarak tüm tema sonu *"Haydi, Bitirelim!"* değerlendirme metinleri, noktalama etkinlikleri ve kısaltma kurallarıyla tam uyum sağlandı.
+  - **Hata Düzeltmeleri & Teknik Borç Temizliği:** `tr-data.js` içindeki ~105 KB kullanılmayan eski ders verisi ile `tr.css` içindeki 14 ölü sınıf grubu temizlendi; `NATO'ya` çeldirici hatası düzeltildi; dil atölyelerinde tek seferlik XP koruması (`solvedLabs`) eklendi; Eşleştirme Oyununda `.tr-match-btn.is-wrong` animasyonu ve `+10 XP` tur bonusu eklendi; `html.theme-dark-forest` ile karanlık mod FOUC önlendi; 36/36 Baş Bilge belgesi için temiz A4 `@media print` kuralları yazıldı; sözlük kısayolu filtre sıfırlama ve çift sayfa sesi giderildi.
+  - **Yeni Özellikler & Müfredat Zenginleştirmesi:** 36 haftalık yol haritasına isteğe bağlı **Serbest Gezinme** anahtarı eklendi; 144 haftalık kilit testi sorusu ile 108 tema testi sorusu **252 soruluk Birleşik Akıllı Hata Defteri** altında toplandı; `tr-quiz-data.js` bankası MEB 1. & 2. kitap metinlerinden **Paragraf Anlama, Doğru/Yanlış ve Boşluk Doldurma** soruları eklenerek 6 × 18 = **108 soruya** çıkarıldı; Oyunlar sekmesi **Noktalama Ustası** ve **Metin Dedektifi** ile **6 oyuna** yükseltildi (rekor takibi ve konfeti kutlaması eklendi); `library/tr/tragentcore.md` güncellendi.
+  - **Arayüz & Görsel Hiyerarşi Yenilemesi:** Üstteki eski "Hoş geldin Kelime Seyyahı!" kutusu sade, düşük profilli profesyonel **Çalışma Durum Şeridi**ne (tüy kalem amblemi, öğrenci adı, rütbe, XP, 6 dairesel Romen rakamlı Tema Mührü madalyonu, Hata Defteri kısayolu ve alt kenar ilerleme çizgisi) dönüştürüldü; ana görsel odak hemen alttaki **Haftalık İlerleyiş & Sıradaki Durak Merkezi**ne (aktif hafta özeti, 1. & 2. Dönem ayrı ilerleme çubukları, sonraki mühür hedefi, birincil başlama butonu ve tema bazlı mini ilerleme çubuklu 36 haftalık SVG yol haritası) taşındı.
+  - **Öğretmen / Veli Modu (`library/tr/tr-teacher.js`):** Öğrenci arayüzünü ve verilerini bozmadan PIN korumalı (varsayılan `1923`, değiştirilebilir) tam kapsamlı **Öğretmen & Veli Modu** eklendi: canlı **Cevap Anahtarı** görünümü, **Akıllı Tahta Sunum Modu**, 4 sekmeli panel (**Gelişim & Veli Raporu** + A4 PDF/TXT dışa aktarım, aranabilir **252 soruluk MEB Müfredat & Cevap Anahtarı** + doğrudan tahtada hafta açma, **A4 Yazdırılabilir Çalışma Kâğıdı Üreticisi** ve **Sınıf Hafta Eşitleme / PIN / JSON Yedekleme**).
+  - **TDK Yazım, Büyük-Küçük Harf ve Arayüz Sadeleştirmesi:** Tüm Türkçe dosyaları TDK kurallarına göre tarandı (`kâğıt/kâğıdı`, `öge`, cümle içi büyük/küçük harf tutarlılığı, HTML içi markdown yıldız kalıntısı düzeltildi); uzun sekme açıklamaları, fazla büyük harfli etiketler, gereksiz buton emojileri ve `trnotes.html` üst tekrar şeridi kaldırılarak daha ferah ve sade bir görünüm sağlandı.
+- **Sıradaki Adım:** Değişiklikleri tarayıcıda test ettikten sonra `ders/tr` dalına kaydedip GitHub'dan `main` dalına Pull Request açmak.
 
 ---
 
