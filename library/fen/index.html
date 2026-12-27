@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ASIES — 6. Sınıf Fen Bilimleri (36 Haftalık MEB Yıllık Plan)</title>
-  <meta name="description" content="MEB 2026–2027 TYMM 6. Sınıf Fen Bilimleri 36 haftalık yıllık plan: gerçek tarihler, öğrenme çıktıları, neden-sonuç zinciri, SVG şemalar ve etkileşimli testler.">
+  <title>ASIES — 6. Sınıf Fen Bilimleri (36 Haftalık Etkileşimli Çalışma Kitabı)</title>
+  <meta name="description" content="MEB 2026–2027 TYMM 6. Sınıf Fen Bilimleri: %25/%50/%25 haftalık öğrenme döngüsü, dolan deney tüpü, 36 haftalık görsel yol haritası, çevirmeli bilgi kartları ve 4 soru tipli akıllı değerlendirme.">
   <link rel="stylesheet" href="../../web_sitesi/css/theme.css">
   <link rel="stylesheet" href="fen.css">
   <script>
@@ -17,7 +17,14 @@
   <script src="../../web_sitesi/js/forest-canvas.js" defer></script>
   <script src="../../web_sitesi/js/asies-db.js" defer></script>
   <script src="../../web_sitesi/js/book-audio.js" defer></script>
+  <script src="fen-audio-ui.js" defer></script>
+  <script src="fen-state.js" defer></script>
   <script src="fen-weeks-data.js" defer></script>
+  <script src="labs/unite1-uzay.js" defer></script>
+  <script src="labs/donem1-u12.js" defer></script>
+  <script src="labs/donem1-u34.js" defer></script>
+  <script src="labs/donem2-u5.js" defer></script>
+  <script src="labs/donem2-u67.js" defer></script>
   <script src="fen.js" defer></script>
 </head>
 <body>
@@ -30,7 +37,7 @@
         <div class="book-emblem" aria-hidden="true">III</div>
         <div class="book-title-group">
           <h1>6. Sınıf Fen Bilimleri</h1>
-          <p class="book-subtitle">ASIES • III. Bölüm • 36 Haftalık MEB TYMM Çalışma Kitabı</p>
+          <p class="book-subtitle">ASIES • III. Bölüm • Keşif, Deney ve Haftalık Öğrenme Döngüsü</p>
         </div>
       </a>
 
@@ -39,8 +46,16 @@
         <button type="button" class="bookmark-pill" data-theme-toggle aria-label="Tema değiştir">
           <span data-theme-label>Karanlık Mod</span>
         </button>
-        <button type="button" class="bookmark-pill" id="audio-menu-btn" popovertarget="audio-menu" aria-label="Ses ve melodi ayarları">
-          <span>🎵 Ses &amp; Melodi</span>
+        <div class="fen-top-audio" role="group" aria-label="Hızlı ses ve ses seviyesi kontrolü">
+          <button type="button" class="fen-top-audio__btn" id="fen-quick-mute-btn" aria-pressed="true" aria-label="Sesi aç veya kapat">
+            <span id="fen-quick-mute-icon" aria-hidden="true">🔊</span>
+            <span id="fen-quick-mute-label">Ses Açık</span>
+          </button>
+          <input type="range" id="fen-quick-volume-slider" class="fen-top-audio__slider" min="0" max="100" value="10" aria-label="Müzik ses seviyesi">
+          <span class="fen-top-audio__pct" id="fen-quick-volume-val">%10</span>
+        </div>
+        <button type="button" class="bookmark-pill" id="audio-menu-btn" popovertarget="audio-menu" aria-label="Melodi ve sayfa sesi ayarları">
+          <span>🎵 Melodi Ayarı</span>
         </button>
         <a class="bookmark-pill bookmark-pill--accent" href="fennotes.html">
           📝 Notlarım<span id="fen-notes-count"></span>
@@ -48,70 +63,109 @@
       </nav>
     </header>
 
-    <section class="book-intro">
+    <!-- Değerlendirme / Sunum Önizleme Şeridi (Demo Modu) -->
+    <div class="fen-demo-ribbon" id="fen-demo-ribbon" role="region" aria-label="Demo Modu önizleme kontrolü">
+      <div class="fen-demo-ribbon__info">
+        <span class="fen-demo-ribbon__badge">🧪 DEMO MODU</span>
+        <span class="fen-demo-ribbon__text" id="fen-demo-status-text">Sunum ve inceleme için tüm 36 hafta açık</span>
+      </div>
+      <label class="fen-demo-switch" title="Demo Modu AÇIK: Tüm 36 hafta kilitsiz ve serbest erişimli. Demo Modu KAPALI: Gerçek öğrenci akışı (hafta hafta kilitli ilerleme).">
+        <input type="checkbox" id="toggle-demo-mode" checked>
+        <span class="fen-demo-switch__slider" aria-hidden="true"></span>
+        <span class="fen-demo-switch__state" id="fen-demo-state-label">AÇIK</span>
+      </label>
+    </div>
+
+    <!-- Öğrenci Karşılama Şeridi -->
+    <section class="book-intro fen-intro-bar">
       <p class="book-intro__text" id="fen-welcome">
-        <strong>III. Bölüm: Fen Bilimleri</strong> — Okulun <em>36 haftalık MEB yıllık planına</em> paralel olarak haftanı seç, neden-sonuç kurarak öğren ve kontrol sorularıyla pekiştir!
+        <strong>III. Bölüm: Fen Bilimleri</strong> — Haftalık deney tüpünü %100 doldur, <strong>🔑 Anahtar</strong> &amp; seviye kazan ve hata yapmaktan korkmadan bilimi keşfet!
       </p>
-      <div class="book-intro__meta" id="fen-progress-pct">%0 Tamamlandı</div>
     </section>
 
-    <!-- İlerleme & Başarı Paneli (3 Gösterge) -->
-    <section class="fen-dashboard" aria-label="İlerleme ve başarı paneli">
-      <div class="fen-dash-card">
-        <div class="fen-dash-top">
-          <span class="fen-dash-label">Tamamlanma Yüzdesi</span>
-          <span class="fen-dash-badge" id="fen-dash-comp-pct">%0</span>
-        </div>
-        <div class="fen-dash-value" id="fen-progress-detail">0 / 36 Hafta</div>
-        <div class="fen-progress-track">
-          <div class="fen-progress-fill" id="fen-progress-bar"></div>
+    <!-- Çocuk Dostu Oyunlaştırma Şeridi (Can/Kalp YOK — Hata Yapma Özgürlüğü!) -->
+    <section class="fen-gamify-strip" aria-label="Seviye, esnek seri ve rozet özeti">
+      <div class="fen-g-card fen-g-card--level">
+        <div class="fen-g-icon" id="fen-level-icon" aria-hidden="true">🔍</div>
+        <div class="fen-g-body">
+          <div class="fen-g-top">
+            <span class="fen-g-label" id="fen-level-badge">Seviye 1 / 36</span>
+            <span class="fen-g-pill" id="fen-xp-pill">⭐ 0 XP</span>
+          </div>
+          <div class="fen-g-title" id="fen-level-title">Meraklı Gözlemci</div>
+          <div class="fen-g-sub" id="fen-keys-sub">🔑 0 Anahtar kazanıldı • Hata yapmak serbest!</div>
         </div>
       </div>
 
-      <div class="fen-dash-card">
-        <div class="fen-dash-top">
-          <span class="fen-dash-label">Başarı Yüzdesi</span>
-          <span class="fen-dash-badge" id="fen-dash-acc-pct">%0</span>
+      <div class="fen-g-card fen-g-card--streak">
+        <div class="fen-g-icon fen-g-icon--flame" aria-hidden="true">🔥</div>
+        <div class="fen-g-body">
+          <div class="fen-g-top">
+            <span class="fen-g-label">Esnek Günlük Seri</span>
+            <span class="fen-g-pill fen-g-pill--warm" id="fen-streak-best">En İyi: 0</span>
+          </div>
+          <div class="fen-g-title" id="fen-streak-count">0 Günlük Seri</div>
+          <div class="fen-g-sub fen-streak-hint" id="fen-streak-hint">2 günde 1 girişle seri korunur</div>
         </div>
-        <div class="fen-dash-value" id="fen-dash-acc-detail">0 Doğru • 0 Yanlış</div>
-        <div class="fen-dash-sub" id="fen-dash-acc-sub">Henüz çözülen test yok</div>
       </div>
 
-      <div class="fen-dash-card fen-dash-card--smart" id="fen-smart-card">
-        <div class="fen-dash-top">
-          <span class="fen-dash-label">Sıradaki Adım</span>
+      <button type="button" class="fen-g-card fen-g-card--badges" id="btn-jump-badges" aria-label="Başarı rozetleri ve Fen Ligi">
+        <div class="fen-g-body" style="width:100%;">
+          <div class="fen-g-top">
+            <span class="fen-g-label">Başarı Rozetleri</span>
+            <span class="fen-g-pill" id="fen-badges-count">0 / 12</span>
+          </div>
+          <div class="fen-mini-badges" id="fen-mini-badges"></div>
+          <div class="fen-g-sub" id="fen-league-mini">🏆 Haftalık Fen Ligi’ni gör &rarr;</div>
         </div>
-        <div class="fen-dash-value fen-dash-value--sm" id="fen-smart-text">Sıradaki: 1. Hafta</div>
-        <button type="button" class="bookmark-pill bookmark-pill--accent fen-smart-btn" id="btn-smart-action">
-          Çalışmaya Devam Et
-        </button>
-      </div>
+      </button>
     </section>
 
-    <!-- Ana Düzen: Sol 36 Haftalık Plan + Sağ Çalışma Alanı -->
+    <!-- Üst Ana Görünüm Sekmeleri -->
+    <nav class="fen-view-nav" aria-label="Fen Bilimleri ana modları">
+      <button type="button" class="fen-view-btn is-active" data-fen-view="week">
+        🧪 Haftalık Görev
+      </button>
+      <button type="button" class="fen-view-btn" data-fen-view="flashcards">
+        🃏 Kartlarla Tekrar
+      </button>
+      <button type="button" class="fen-view-btn" data-fen-view="mistakes">
+        🩹 Hatalarımı Tekrar Çöz <span class="fen-nav-counter" id="fen-mistakes-badge" hidden>0</span>
+      </button>
+      <button type="button" class="fen-view-btn" data-fen-view="league">
+        🏆 Fen Ligi &amp; Rozetler
+      </button>
+    </nav>
+
+    <!-- Ana Çalışma Düzeni: Sol 36 Haftalık Yol Haritası + Sağ Çalışma Alanı -->
     <div class="fen-workspace">
-      <aside class="fen-sidebar" aria-label="36 haftalık yıllık plan menüsü">
+      <aside class="fen-sidebar" aria-label="36 haftalık görsel yol haritası">
         <div class="fen-sidebar__head">
-          <h2 class="fen-sidebar__title">Yıllık Plan (36 Hafta)</h2>
+          <div class="fen-sidebar__title-row">
+            <h2 class="fen-sidebar__title">🗺️ Yol Haritası</h2>
+            <span class="fen-roadmap-counter" id="fen-roadmap-counter">Tamamlanan: 0 / 36 Hafta</span>
+          </div>
           <div class="fen-term-filter" role="group" aria-label="Dönem filtresi">
             <button type="button" class="fen-term-btn is-active" data-term="all">Tümü</button>
             <button type="button" class="fen-term-btn" data-term="1">1. Dönem</button>
             <button type="button" class="fen-term-btn" data-term="2">2. Dönem</button>
           </div>
         </div>
-        <div class="fen-unit-list" id="fen-week-list"></div>
+        <div class="fen-roadmap-list" id="fen-roadmap-list"></div>
       </aside>
 
       <main class="fen-main" id="fen-main">
-        <nav class="fen-tabs" aria-label="Hafta sekmeleri">
-          <button type="button" class="fen-tab-btn is-active" data-fen-tab="lesson">📖 Konu &amp; Kazanım</button>
-          <button type="button" class="fen-tab-btn" data-fen-tab="quiz">🧪 Haftalık Kontrol Testi</button>
-          <button type="button" class="fen-tab-btn" data-fen-tab="lab">🔬 Mini Laboratuvar</button>
-        </nav>
+        <!-- Görünüm 1: Haftalık %25 / %50 / %25 Öğrenme Döngüsü -->
+        <section class="fen-view-panel" id="view-week" aria-label="Haftalık öğrenme döngüsü"></section>
 
-        <section class="fen-panel" id="panel-lesson" aria-label="Konu ve kazanım"></section>
-        <section class="fen-panel" id="panel-quiz" aria-label="Haftalık kontrol testi" hidden></section>
-        <section class="fen-panel" id="panel-lab" aria-label="Mini laboratuvar" hidden></section>
+        <!-- Görünüm 2: Kartlarla Hızlı Tekrar -->
+        <section class="fen-view-panel" id="view-flashcards" aria-label="Kartlarla hızlı tekrar" hidden></section>
+
+        <!-- Görünüm 3: Hatalarımı Tekrar Çöz (Akıllı Tekrar Kutusu) -->
+        <section class="fen-view-panel" id="view-mistakes" aria-label="Hatalarımı tekrar çöz" hidden></section>
+
+        <!-- Görünüm 4: Haftalık Fen Ligi & 5 Başarı Rozeti -->
+        <section class="fen-view-panel" id="view-league" aria-label="Haftalık Fen Ligi ve rozetler" hidden></section>
       </main>
     </div>
 
