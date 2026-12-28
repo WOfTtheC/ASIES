@@ -46,14 +46,18 @@
 
 ## 4. Fen Bilimleri Dersi Sorumlusu (`ders/fen`)
 - **Üye:** Mehmet Davut Demiray (`@mehmetdavutdemiray`)
-- **Son Güncelleme:** 2026-12-23
-- **Durum:** 36 Haftalık MEB TYMM Yıllık Planına Tam Uyumlu Sürüm Tamamlandı
+- **Son Güncelleme:** 2026-12-27
+- **Durum:** %100 TAMAMLANDI & SON HÂLİNE GETİRİLDİ — 36 Hafta, 7 Ünite, 72 Canlı Görsel/Deney, 12 Başarı Rozeti, Demo Modu Şeridi, Hassas Optik/Fizik & Sıfır Hata!
 - **Yapılanlar:**
-  - `readme/ekip.md` tablosuna Fen Bilimleri sorumlusu olarak kayıt işlendi ve `setup-protection.ps1 -Role fen` ile `ders/fen` dalına geçildi.
-  - Resmi MEB 2026–2027 6. Sınıf Fen Bilimleri (TYMM) 36 haftalık yıllık planı çıkarılarak `library/fen/fen-weeks-data.js` oluşturuldu (1. ve 2. dönem tüm 36 hafta, gerçek tarih aralıkları, `FB.6.x.y` öğrenme çıktıları, ara tatil/yarıyıl/bayram tatil durakları; 1–8. haftalar için zengin neden-sonuç zinciri, 5 farklı SVG şema, soru-cevaplar ve 9–36. haftalar için özet + kontrol soruları).
-  - `library/fen/index.html`, `fen.css`, `fen.js` 36 haftalık düzene göre güncellendi; üst kısma 3 göstergeli **İlerleme & Başarı Paneli** (Tamamlanma Yüzdesi, Başarı Yüzdesi, %70 altı haftalar için Akıllı Yönlendirme), dönem filtresi, ortak `theme.css` / Karanlık Orman modu, `book-audio.js`, Mini Laboratuvar ve `AsiesDB` (`'fen'`) uyumlu `fennotes.html` tamamlandı.
-  - `library/fen/fenagentcore.md` güncellendi.
-- **Sıradaki Adım:** Tarayıcıda test edip `ders/fen` dalına commit/push yapmak.
+  - **Çekirdek Mimari & Demo Modu:** `fenagentcore.md`, `AsiesDB` (`'fen'`) uyumlu `FenStorageAdapter` (`fen-state.js`), cezasız çocuk dostu oyunlaştırma (48s esnek seri, Seviye 1→36 & 🔑 Anahtar, **12 Başarı Rozeti**, Fen Ligi), Dolan Deney Tüpü (%25/%50/%25), 36 haftalık görsel yol haritası, 3B çevirmeli kartlar + Kartlarla Tekrar, 4 tipli quiz + çift otomatik hata kaydı ve `Tümü / Kendi Notlarım / Hata Notlarım` filtreli `fennotes.html`.
+  - **1. ve 2. Dönem Tüm 36 Hafta (7 Ünite):** `labs/unite1-uzay.js`, `labs/donem1-u12.js`, `labs/donem1-u34.js`, `labs/donem2-u5.js` ve `labs/donem2-u67.js` ile 36 haftanın tamamına 36 canlı konu görseli + 36 uygulamalı deney, 216 çevirmeli kart ve 360 adet 4 tipli soru (`144 mcq + 72 tf + 72 fill + 72 match`) eklendi.
+  - **Son Arayüz, Optik/Fizik Hassasiyeti & Oyunlaştırma Paketi (2026-12-27):**
+    - *Üst Çubuk Sağ Hizalama & Demo Modu:* `index.html`, `fennotes.html` ve `fen.css` üzerinde `.book-brand` solda, tüm üst kontroller (`← Ana Kitap`, `Karanlık Mod`, `Ses Aç/Kapa` + ses seviyesi, `🎵 Melodi Ayarı`, `📝 Notlarım`) sağa yaslı (`margin-left: auto; justify-content: flex-end`) ve dar ekranda taşmasız hizalandı. Kilit kontrolü öğrenci ayarından çıkarılıp üst değerlendirme şeridi **🧪 Demo Modu** (`AÇIK` varsayılan = 36 hafta serbest; `KAPALI` = gerçek hafta hafta kilitli öğrenci akışı) olarak yenilendi.
+    - *Hafta 16 Hassas Ayna Optiği (`donem1-u34.js`):* Tek ortak piksel koordinat sistemi (`xV=390`, `f=84 px`, `F=xV-f`, `M=xV-2f`) ve kesintisiz `di=(do*f)/(do-f)`, `hi=-ho*(di/do)` formülü kuruldu; `M = 2F (70 cm)` noktasında cisim ve ters görüntüsünün sıfır kayma ile milimetrik buluşması (`xObj === xImg === 222`, `hi === -44`), odakta paralel yansıma uyarısı ve Düz/Tümsek ayna tutarlılığı sağlandı.
+    - *Hafta 15 Dinamik Mikro Yüzey Normali (`donem1-u34.js`):* "Pürüzlü Folyo" modu 12 farklı eğimli mikro fasetten (`-36°..+41°..-42°`) oluşturuldu; **Çarpma Noktası** kaydırıcısı + canvas sürükleme, her fasete tam 90° dik dönen mikro normal + döndürülmüş açıölçer, imkânsız açı engeli ve canlı `Mikro Yüzey Eğimi` / `Gelme = Yansıma` göstergeleri eklendi.
+    - *12 Başarı Rozeti (`fen-state.js`, `fen.js`, `fen.css`):* 5 Çalışma Alışkanlığı (`İlk Kıvılcım`, `Alev Serisi`, `Kart Ustası`, `Deney Kaşifi`, `Hata Avcısı`) + 7 Ünite Uzmanlığı (`Uzay Kaşifi` … `Doğa Koruyucusu`) rozetine genişletildi, eski rozet ID'leri için temiz geçiş (`migrateState`) ve kilitli rozetlerde ilerleme çubuğu + hedef ipucu eklendi.
+    - *36 Hafta Fizik/Matematik Taraması & Doğrulama:* Hafta 5 düşey vektör ok taşması, Hafta 7 panel dışı vektör kırpılması ve ok başları, Hafta 8–9 yer değiştirme/teğet hız ok başları, Hafta 24 yoğunluk kulesinde Arşimet yüzme derinliği ile taban teması (`botY - 18`) ve Hafta 30 reostada kesintisiz azalan parlaklık eğrisi + kapalı devre kabloları düzeltildi; gerçek Chrome V8 headless testinde (1280px & 390px) 31/31 doğrulama kontrolü, 72/72 görsel-deney ve 0 JS/konsol hatasıyla geçti.
+- **Sıradaki Adım:** `.\scripts\asies-git.ps1 save "Fen Bilimleri son arayuz, hassas optik/fizik ve 12 rozet guncellemesi"` ile `ders/fen` dalına gönderip `main` dalına Pull Request açmak.
 
 ---
 
