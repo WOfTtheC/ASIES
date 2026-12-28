@@ -1,8 +1,10 @@
 /**
- * ASIES — 6. Sınıf Matematik (II. Bölüm) Ana Uygulama Motoru
- * Ferah 5 sekmeli + kompakt HUD + 7 Tema Mührü + sertifika düzeni,
- * 36 haftalık interaktif görevler, 4 canlı atölye, 4 oyun, analiz/hata defteri,
- * bilgi kartları ve ödül mağazası motoru.
+ * ASIES — 6. Sınıf Matematik (12–13 Yaş) Ana Uygulama Motoru
+ * - Sol Dikey Navigasyon + Sol Bağlamsal Bilgi Kutusu + Öğrenci Analitik Paneli
+ * - 36 Haftalık Kıvrılan Yol Haritası (Kilitli / Aktif / Tamamlandı + Serbest Keşif)
+ * - 3 Adımlı Mikro-Öğrenme Akışı + Kademeli 2 İpucu (Scaffolding) + İnteraktif Soru Eklentileri
+ * - Leitner Aralıklı Tekrar (Bugün / +1 Gün / +3 Gün / +7 Gün) & Can (Kalp) Sistemi
+ * - 4 Canlı Atölye, 6 Mini Oyun, 21 Bilgi Kartı, 12 Hızlı Özet, Ödül Mağazası & Haftalık Lig
  */
 (function () {
   'use strict';
@@ -13,6 +15,11 @@
   if (!DATA || !EXTRAS || !ACTS) return;
 
   const STATE_KEY = 'asies_v1_math_36_state';
+  const DAILY_XP_GOAL = 100;
+  const MAX_HEARTS = 5;
+  const DAY_MS = 86400000;
+  const LEITNER_INTERVALS = { 1: 0, 2: DAY_MS, 3: 3 * DAY_MS, 4: 7 * DAY_MS };
+  const LEITNER_LABELS = { 1: 'Kutu 1 • Bugün', 2: 'Kutu 2 • +1 Gün', 3: 'Kutu 3 • +3 Gün', 4: 'Kutu 4 • +1 Hafta' };
   const SEAL_ICONS = ['🔢', '🎲', '🍰', '📊', '⚖️', '📐', '🧊'];
 
   function todayKey() { return new Date().toISOString().slice(0, 10); }
@@ -20,16 +27,18 @@
   function defaultState() {
     return {
       xp: 0,
+      dailyXp: 0,
       coins: 30,
       streak: 1,
       freezeTokens: 1,
-      hearts: 5,
+      hearts: MAX_HEARTS,
+      heartsEnabled: true,
       lastActiveDate: todayKey(),
       dailyMissionDate: todayKey(),
       dailyMissionInteractive: 0,
       dailyMissionCorrect: 0,
       dailyMissionClaimed: false,
-      freeBrowse: true,
+      freeBrowse: false,
       completedWeeks: [],
       solvedInteractive: [],
       learnedCards: [],
@@ -50,12 +59,13 @@
       const st = Object.assign(defaultState(), raw ? JSON.parse(raw) : {});
       const today = todayKey();
       if (st.lastActiveDate !== today) {
-        const diff = Math.round((new Date(today) - new Date(st.lastActiveDate)) / 86400000);
+        const diff = Math.round((new Date(today) - new Date(st.lastActiveDate)) / DAY_MS);
         if (diff === 1) st.streak = (st.streak || 1) + 1;
         else if (diff > 1) {
           if (st.freezeTokens > 0) st.freezeTokens -= 1;
           else st.streak = 1;
         }
+        st.dailyXp = 0;
         st.lastActiveDate = today;
       }
       if (st.dailyMissionDate !== today) {
@@ -64,6 +74,12 @@
         st.dailyMissionCorrect = 0;
         st.dailyMissionClaimed = false;
       }
+      // Eski format hata kayıtlarını Leitner yapısına yükselt
+      Object.keys(st.mistakes || {}).forEach(function (k) {
+        const m = st.mistakes[k];
+        if (!m.box) m.box = 1;
+        if (!m.dueAt) m.dueAt = Date.now();
+      });
       return st;
     } catch (e) {
       return defaultState();
@@ -73,7 +89,7 @@
   let state = loadState();
   let termFilter = 'all';
   let activeWeek = 1;
-  let quizSession = { week: 1, index: 0, hintLevel: 0, answered: false, hadError: false };
+  let quizSession = { week: 1, index: 0, hadError: false };
   let themeQuiz = null;
 
   function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -88,19 +104,20 @@
     el.textContent = msg;
     el.classList.add('is-visible');
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.classList.remove('is-visible'); }, 2600);
+    toast._t = setTimeout(function () { el.classList.remove('is-visible'); }, 2700);
   }
 
   function getRank(xp) {
-    if (xp >= 900) return 'Seviye 5 • 6. Sınıf Matematik Efsanesi';
-    if (xp >= 550) return 'Seviye 4 • Geometri & Problem Ustası';
-    if (xp >= 300) return 'Seviye 3 • Formül Mühendisi';
-    if (xp >= 120) return 'Seviye 2 • Sayı Stratejisti';
-    return 'Seviye 1 • Çırak Kâşif';
+    if (xp >= 900) return 'Düzey 5 • 6. Sınıf Matematik Uzmanı';
+    if (xp >= 550) return 'Düzey 4 • Problem Çözücü';
+    if (xp >= 300) return 'Düzey 3 • Analitik Düşünür';
+    if (xp >= 120) return 'Düzey 2 • Gelişen Öğrenci';
+    return 'Düzey 1 • Başlangıç';
   }
 
   function getWeekObj(n) { return DATA.weeks.find(function (w) { return w.week === n; }) || DATA.weeks[0]; }
   function getThemeObj(id) { return DATA.themes.find(function (t) { return t.id === id; }) || DATA.themes[0]; }
+
   function isWeekUnlocked(n) {
     if (state.freeBrowse || n === 1) return true;
     const maxDone = state.completedWeeks.length ? Math.max.apply(null, state.completedWeeks) : 0;
@@ -126,25 +143,27 @@
     if (!state.unlockedBadges.includes(id)) {
       state.unlockedBadges.push(id);
       const b = DATA.badges.find(function (x) { return x.id === id; });
-      if (b) toast('Yeni Rozet: ' + b.icon + ' ' + b.title + '!');
+      if (b) toast('Yeni Rozet Kazanıldı: ' + b.icon + ' ' + b.title);
     }
   }
 
   function checkDailyMission() {
     const doneSteps = Math.min(1, state.dailyMissionInteractive) + Math.min(2, state.dailyMissionCorrect);
     const stEl = document.getElementById('daily-mission-status');
-    if (stEl) stEl.textContent = state.dailyMissionClaimed ? '✓ Günün Görevi Tamamlandı!' : (doneSteps + ' / 3 Tamamlandı');
+    if (stEl) stEl.textContent = state.dailyMissionClaimed ? '✓ Günlük Hedef Tamamlandı' : (doneSteps + ' / 3 Tamamlandı');
     if (doneSteps >= 3 && !state.dailyMissionClaimed) {
       state.dailyMissionClaimed = true;
       state.xp += 50;
+      state.dailyXp += 50;
       state.coins += 30;
       saveState();
-      toast('🎯 Günün Görevi Tamamlandı! +50 XP & +30 🪙');
+      toast('🎯 Günün Hedefi Tamamlandı! +50 XP & +30 🪙');
     }
   }
 
   function grantReward(xp, coins, msg) {
     state.xp += xp;
+    state.dailyXp += xp;
     state.coins += coins;
     if (state.completedWeeks.length >= 1) unlockBadge('first-step');
     if (state.streak >= 3) unlockBadge('streak-3');
@@ -191,26 +210,54 @@
   }
 
   /* ========================================================================
-     2. KOMPAKT ÜST HUD & 7 TEMA MÜHRÜ
+     2. SOL PANEL HUD, ÖĞRENCİ GİRİŞİ & BAĞLAMSAL BİLGİ KUTUSU
      ======================================================================== */
+  function updateLeftInfoBox(weekNum) {
+    const w = getWeekObj(weekNum);
+    const t = getThemeObj(w.themeId);
+    const bEl = document.getElementById('side-infobox-badge');
+    const rEl = document.getElementById('side-infobox-rule');
+    const tEl = document.getElementById('side-infobox-tip');
+    if (bEl) bEl.textContent = w.week + '. Hafta • ' + t.badge;
+    if (rEl) rEl.innerHTML = '<strong>' + esc(w.title) + ':</strong> ' + esc(w.infoBox);
+    if (tEl) tEl.innerHTML = '<strong>💡 İpucu:</strong> ' + esc(w.tip);
+  }
+
   function renderHud() {
+    const st = window.AsiesDB ? window.AsiesDB.student.get() : null;
+    const greet = document.getElementById('math-greeting');
+    const hdrLabel = document.getElementById('header-student-label');
+    const titleTag = state.activeTitle ? ' (' + state.activeTitle + ')' : '';
+    if (st && st.name) {
+      if (greet) greet.textContent = st.name + titleTag;
+      if (hdrLabel) hdrLabel.textContent = st.name;
+    } else {
+      if (greet) greet.textContent = 'Misafir Öğrenci (6. Sınıf)';
+      if (hdrLabel) hdrLabel.textContent = 'Öğrenci Girişi';
+    }
     if (window.AsiesDB) {
-      const st = window.AsiesDB.student.get();
-      const greet = document.getElementById('math-greeting');
-      const titleTag = state.activeTitle ? ' • <em>' + esc(state.activeTitle) + '</em>' : '';
-      if (greet && st && st.name) greet.innerHTML = 'Hoş geldin <strong>' + esc(st.name) + '</strong>' + titleTag + '!';
       const nc = document.getElementById('math-notes-count');
       if (nc) nc.textContent = window.AsiesDB.notes.count('math');
     }
 
     document.getElementById('math-rank-badge').textContent = getRank(state.xp);
-    const mascotEl = document.getElementById('math-mascot');
-    if (mascotEl) {
-      mascotEl.textContent = state.xp >= 900 ? '👑' : (state.xp >= 550 ? '🦁' : (state.xp >= 300 ? '🦅' : (state.xp >= 120 ? '🦊' : '🦉')));
+    document.getElementById('stat-xp-coins').textContent = state.xp + ' XP • 🪙 ' + state.coins;
+    document.getElementById('stat-streak').textContent = '🔥 ' + state.streak + ' Gün • ❄️ ' + state.freezeTokens;
+
+    const heartsEl = document.getElementById('stat-hearts');
+    if (heartsEl) {
+      if (!state.heartsEnabled) {
+        heartsEl.textContent = '🛡️ Korumalı (Sınırsız)';
+      } else {
+        let h = '';
+        for (let i = 0; i < MAX_HEARTS; i++) h += i < state.hearts ? '❤️' : '🤍';
+        heartsEl.textContent = h + ' (' + state.hearts + '/' + MAX_HEARTS + ')';
+      }
     }
-    document.getElementById('stat-xp').textContent = state.xp + ' XP';
-    document.getElementById('stat-coins').textContent = '🪙 ' + state.coins;
-    document.getElementById('stat-streak').textContent = '🔥 ' + state.streak + ' Gün';
+
+    const dailyPct = Math.min(100, Math.round((state.dailyXp / DAILY_XP_GOAL) * 100));
+    document.getElementById('stat-daily-xp').textContent = state.dailyXp + ' / ' + DAILY_XP_GOAL + ' XP';
+    document.getElementById('daily-xp-fill').style.width = dailyPct + '%';
 
     const done = state.completedWeeks.length;
     const pct = Math.round((done / 36) * 100);
@@ -219,15 +266,21 @@
 
     document.getElementById('math-progress-fill').style.width = pct + '%';
     document.getElementById('math-progress-text').textContent = done + ' / 36 Hafta (%' + pct + ')';
-    document.getElementById('math-terms-summary').textContent = '1. Dönem: ' + t1 + '/18 • 2. Dönem: ' + t2 + '/18';
-    document.getElementById('stat-mistakes').textContent = Object.keys(state.mistakes).length;
+    document.getElementById('math-terms-summary').textContent = '1D:' + t1 + '/18 • 2D:' + t2 + '/18';
+    document.getElementById('nav-path-pct').textContent = '%' + pct;
+    const mobP = document.getElementById('mobile-progress-pill');
+    if (mobP) mobP.textContent = done + ' / 36 Hafta (%' + pct + ')';
+
+    const mCount = Object.keys(state.mistakes).length;
+    document.getElementById('stat-mistakes').textContent = mCount;
+    document.getElementById('nav-mistakes-count').textContent = mCount;
 
     let sealedCount = 0;
     const sealsRow = document.getElementById('math-compact-seals');
     sealsRow.innerHTML = DATA.themes.map(function (t, i) {
       const ok = isThemeSealed(t);
       if (ok) sealedCount++;
-      return '<span class="seal-badge' + (ok ? ' is-earned' : '') + '" title="' + esc(t.badge + ': ' + t.title) + (ok ? ' (Mühür Kazanıldı!)' : ' (Henüz Açılmadı)') + '">' + SEAL_ICONS[i] + '</span>';
+      return '<span class="seal-badge' + (ok ? ' is-earned' : '') + '" title="' + esc(t.badge + ': ' + t.title) + (ok ? ' (Tamamlandı!)' : ' (Henüz Açılmadı)') + '">' + SEAL_ICONS[i] + '</span>';
     }).join('');
     document.getElementById('stat-seals').textContent = sealedCount + '/7';
 
@@ -235,7 +288,7 @@
   }
 
   /* ========================================================================
-     3. 5 ANA SEKME YÖNETİMİ
+     3. SOL DİKEY NAVİGASYON YÖNETİMİ
      ======================================================================== */
   function switchTab(tabName) {
     if (window.AsiesAudio) window.AsiesAudio.playPageFlip();
@@ -254,7 +307,7 @@
   }
 
   /* ========================================================================
-     4. 36 HAFTALIK PLAN (YOL HARİTASI + HAFTA DETAY + SERTİFİKA)
+     4. 36 HAFTALIK KIVRILAN YOL HARİTASI + 3 ADIMLI DERS + SERTİFİKA
      ======================================================================== */
   function showRoadmapView(mode) {
     document.getElementById('roadmap-overview-view').hidden = (mode !== 'overview');
@@ -269,7 +322,8 @@
     const maxDone = state.completedWeeks.length ? Math.max.apply(null, state.completedWeeks) : 0;
     const nextW = Math.min(36, maxDone + 1);
     const contBtn = document.getElementById('roadmap-continue-btn');
-    if (contBtn) contBtn.textContent = 'Aktif Haftaya Git (' + nextW + '. Hafta) →';
+    if (contBtn) contBtn.textContent = 'Aktif Hafta (' + nextW + '. Hafta) →';
+    updateLeftInfoBox(activeWeek || nextW);
 
     const themes = DATA.themes.filter(function (t) { return termFilter === 'all' || String(t.term) === termFilter; });
     wrap.innerHTML = themes.map(function (t, tIdx) {
@@ -284,17 +338,17 @@
         const iaDone = state.solvedInteractive.includes(w.week);
         const side = idx % 2 === 0 ? 'trail-row--left' : 'trail-row--right';
         const rowState = done ? ' is-done' : (isAct ? ' is-active' : '');
-        const badgeText = done ? '✓ Tamamlandı' : (isAct ? '📍 Sıradaki Görev' : (!unlocked ? '🔒 Kilitli' : (iaDone ? '🎮 Etkinlik ✓' : 'Görevi Aç →')));
+        const badgeText = done ? '✓ Tamamlandı' : (isAct ? '📍 Aktif Durak' : (!unlocked ? '🔒 Kilitli' : (iaDone ? 'Etkinlik ✓' : 'Açık →')));
         const medText = done ? '✓' : (!unlocked ? '🔒' : w.week);
 
         return (
           '<div class="trail-row ' + side + rowState + '">' +
-            '<button type="button" class="roadmap-node' + (done ? ' is-done' : '') + (isAct ? ' is-active' : '') + (!unlocked ? ' is-locked' : '') + '" data-open-week="' + w.week + '"' + (!unlocked ? ' disabled' : '') + '>' +
+            '<button type="button" class="roadmap-node' + (done ? ' is-done' : '') + (isAct ? ' is-active' : '') + (!unlocked ? ' is-locked' : '') + '" data-open-week="' + w.week + '"' + (!unlocked ? ' disabled title="Önceki haftayı tamamlayarak veya Serbest Keşif modunu açarak ilerle"' : '') + '>' +
               '<span class="node-medallion">' + medText + '</span>' +
               '<span class="node-info">' +
                 '<span class="roadmap-node__top"><span>' + w.week + '. Hafta</span><span>' + badgeText + '</span></span>' +
                 '<span class="roadmap-node__title">' + esc(w.title) + '</span>' +
-                '<span class="roadmap-node__meta">' + esc(w.bookPages + ' • ' + w.duration + ' • İnteraktif + Quiz') + '</span>' +
+                '<span class="roadmap-node__meta">' + esc(w.bookPages + ' • ' + w.duration) + '</span>' +
               '</span>' +
             '</button>' +
           '</div>'
@@ -308,7 +362,7 @@
               '<span class="math-unit-badge" style="background:' + t.color + ';color:#FCF9EE;">' + SEAL_ICONS[tIdx % SEAL_ICONS.length] + ' ' + esc(t.badge + ' • ' + t.term + '. Dönem') + '</span>' +
               '<h3 style="margin:6px 0 0;font-family:var(--font-book);">' + esc(t.title) + '</h3>' +
             '</div>' +
-            '<span class="math-unit-badge">' + doneInTheme + ' / ' + weeks.length + ' Durak</span>' +
+            '<span class="math-unit-badge">' + doneInTheme + ' / ' + weeks.length + ' Hafta</span>' +
           '</div>' +
           '<div class="trail-canvas">' + nodesHtml + '</div>' +
           '<div class="trail-finish-flag' + (sealed ? ' is-sealed' : '') + '">' +
@@ -326,7 +380,8 @@
   function openWeekDetail(wNum) {
     if (window.AsiesAudio) window.AsiesAudio.playPageFlip();
     activeWeek = wNum;
-    quizSession = { week: wNum, index: 0, hintLevel: 0, answered: false, hadError: false };
+    quizSession = { week: wNum, index: 0, hadError: false };
+    updateLeftInfoBox(wNum);
     showRoadmapView('detail');
 
     const w = getWeekObj(wNum), t = getThemeObj(w.themeId);
@@ -344,30 +399,30 @@
       '<h2 class="lesson-title">' + w.week + '. Hafta: ' + esc(w.title) + '</h2>' +
       '<p class="lesson-summary">' + esc(w.summary) + '</p>' +
       '<div class="lesson-stepper" role="tablist" aria-label="Ders adımları">' +
-        '<button type="button" class="step-pill is-active" data-step="1">1. 📖 Keşfet (Mikro-Ders)</button>' +
-        '<button type="button" class="step-pill" data-step="2">2. 🎮 Uygula (İnteraktif)</button>' +
-        '<button type="button" class="step-pill" data-step="3">3. ✅ Pekiştir (Sorular)</button>' +
+        '<button type="button" class="step-pill is-active" data-step="1">1. Mikro-Ders</button>' +
+        '<button type="button" class="step-pill" data-step="2">2. İnteraktif Uygulama</button>' +
+        '<button type="button" class="step-pill" data-step="3">3. Mini Quiz (' + w.quiz.length + ' Soru)</button>' +
       '</div>' +
       '<div id="step-panel-1">' +
         '<ul class="micro-bullets">' + w.microBullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
-        '<div class="math-formula-box"><strong>MEB Bilgi Kutusu:</strong> ' + esc(w.infoBox) + '</div>' +
+        '<div class="math-formula-box"><strong>Bilgi Kutusu (Sol panelde de sabit):</strong> ' + esc(w.infoBox) + '</div>' +
         '<div class="math-example-card">' +
           '<h3 style="margin:0 0 6px;font-family:var(--font-book);">Adım Adım Çözümlü Örnek</h3>' +
           '<p style="margin:0 0 6px;font-weight:700;">' + esc(w.example.q) + '</p>' +
           '<ol style="margin:0 0 8px;padding-left:18px;">' + w.example.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
           '<span class="math-unit-badge">Sonuç: ' + esc(w.example.ans) + '</span>' +
         '</div>' +
-        '<div class="math-tip-box"><strong>Altın İpucu:</strong> ' + esc(w.tip) + '</div>' +
+        '<div class="math-tip-box"><strong>Analitik İpucu:</strong> ' + esc(w.tip) + '</div>' +
         '<div class="math-action-group">' +
           '<button type="button" class="bookmark-pill" id="btn-week-note">📝 Notlarıma Kaydet</button>' +
-          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-goto-step2">Adım 2’ye Geç: İnteraktif Etkinlik →</button>' +
+          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-goto-step2">Adım 2: İnteraktif Uygulamaya Geç →</button>' +
         '</div>' +
       '</div>' +
       '<div id="step-panel-2" hidden>' +
         '<div id="week-interactive-slot"></div>' +
         '<div class="math-action-group" style="margin-top:12px;">' +
           '<button type="button" class="bookmark-pill" id="btn-back-step1">← Adım 1 (Ders)</button>' +
-          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-goto-step3">Adım 3’e Geç: Soruları Çöz →</button>' +
+          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="btn-goto-step3">Adım 3: Mini Quizi Çöz →</button>' +
         '</div>' +
       '</div>' +
       '<div id="step-panel-3" hidden>' +
@@ -391,14 +446,7 @@
     if (nBtn) nBtn.addEventListener('click', function () { openWeekDetail(w.week + 1); });
 
     document.getElementById('btn-week-note').addEventListener('click', function () {
-      if (!window.AsiesDB) return;
-      window.AsiesDB.notes.save('math', {
-        title: w.week + '. Hafta: ' + w.title,
-        content: w.microBullets.join('\n') + '\n\nBilgi Kutusu: ' + w.infoBox,
-        meta: { unit: t.badge, tag: 'Özet' }
-      });
-      renderHud();
-      toast('Konu özeti Matematik Notlarım defterine kaydedildi!');
+      saveWeekNote(w.week);
     });
 
     EXTRAS.renderInteractiveWidget(document.getElementById('week-interactive-slot'), w.week, state.solvedInteractive.includes(w.week), function (sw) {
@@ -406,13 +454,25 @@
       ACTS.burstConfetti();
       if (!state.solvedInteractive.includes(sw)) {
         state.solvedInteractive.push(sw);
-        grantReward(25, 15, 'İnteraktif Görev Tamamlandı!');
+        grantReward(25, 15, 'İnteraktif Etkinlik Tamamlandı!');
       } else {
         checkDailyMission(); saveState();
       }
     });
 
     renderMiniQuiz();
+  }
+
+  function saveWeekNote(weekNum) {
+    if (!window.AsiesDB) return;
+    const w = getWeekObj(weekNum), t = getThemeObj(w.themeId);
+    window.AsiesDB.notes.save('math', {
+      title: w.week + '. Hafta: ' + w.title,
+      content: w.microBullets.join('\n') + '\n\nBilgi Kutusu: ' + w.infoBox,
+      meta: { unit: t.badge, tag: 'Özet' }
+    });
+    renderHud();
+    toast('Konu özeti Matematik Notlarım defterine kaydedildi!');
   }
 
   function recordAnswer(weekObj, qObj, ok) {
@@ -424,7 +484,15 @@
       state.dailyMissionCorrect += 1;
     } else {
       state.totalWrong += 1;
-      state.mistakes[qObj.id] = { week: weekObj.week, qId: qObj.id, wrongCount: (state.mistakes[qObj.id] ? state.mistakes[qObj.id].wrongCount + 1 : 1) };
+      if (state.heartsEnabled && state.hearts > 0) state.hearts -= 1;
+      const prev = state.mistakes[qObj.id];
+      state.mistakes[qObj.id] = {
+        week: weekObj.week,
+        qId: qObj.id,
+        box: 1,
+        dueAt: Date.now(),
+        wrongCount: prev ? prev.wrongCount + 1 : 1
+      };
     }
     state.historyLog.unshift({ week: weekObj.week, prompt: qObj.prompt.slice(0, 62), ok: ok });
     if (state.historyLog.length > 25) state.historyLog.pop();
@@ -446,14 +514,14 @@
       box.innerHTML =
         '<div class="mini-quiz-card">' +
           '<h4 style="margin:0 0 8px;font-family:var(--font-book);">Tebrikler! ' + w.week + '. Haftayı Tamamladın 🎉</h4>' +
-          '<p style="margin:0 0 12px;">' + (quizSession.hadError ? 'Yanlış yaptığın sorular Hata Defterine kaydedildi.' : 'Hiç hata yapmadan bitirdin, süpersin!') + '</p>' +
+          '<p style="margin:0 0 12px;">' + (quizSession.hadError ? 'Yanlış yaptığın sorular Aralıklı Tekrar (Hata) kutusuna eklendi; tekrar çözerek kalp ve XP kazanabilirsin.' : 'Bu haftayı hatasız tamamladın — çok iyi gidiyorsun!') + '</p>' +
           '<div class="math-action-group">' +
             '<button type="button" class="bookmark-pill" id="mq-retry">Tekrar Çöz</button>' +
             (w.week < 36 ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="mq-next">' + (w.week + 1) + '. Haftaya Geç →</button>' : '') +
           '</div>' +
         '</div>';
       document.getElementById('mq-retry').addEventListener('click', function () {
-        quizSession = { week: w.week, index: 0, hintLevel: 0, answered: false, hadError: false };
+        quizSession = { week: w.week, index: 0, hadError: false };
         renderMiniQuiz();
       });
       const nB = document.getElementById('mq-next');
@@ -467,12 +535,41 @@
       if (ok) { ACTS.burstConfetti(); grantReward(15, 10, 'Doğru Cevap!'); }
       else { quizSession.hadError = true; saveState(); renderHud(); }
     }, function () {
-      quizSession.index += 1; quizSession.hintLevel = 0; quizSession.answered = false;
+      quizSession.index += 1;
       renderMiniQuiz();
-    }, quizSession.index + 1 < w.quiz.length ? 'Sonraki Soru →' : 'Haftayı Bitir 🎉', w.themeId);
+    }, quizSession.index + 1 < w.quiz.length ? 'Sonraki Soru →' : 'Haftayı Tamamla 🎉', w.themeId, w.week);
   }
 
-  function renderQuestionCard(container, q, label, onAnswer, onNext, nextText, themeId) {
+  function renderNoHeartsNotice(container, retryFn) {
+    container.innerHTML =
+      '<div class="mini-quiz-card">' +
+        '<h4 style="margin:0 0 8px;font-family:var(--font-book);">Canların Tükendi ❤️‍🩹 (Sorun Değil!)</h4>' +
+        '<p style="margin:0 0 12px;">Hata yapmaktan çekinme: Hata Kutundaki 1 soruyu tekrar çözerek <strong>+1 ❤️</strong> kazanabilir veya Korumalı Mod’a geçebilirsin.</p>' +
+        '<div class="math-action-group">' +
+          '<button type="button" class="bookmark-pill bookmark-pill--accent" id="nh-review">🔁 Hata Kutusuna Git (+1 ❤️)</button>' +
+          '<button type="button" class="bookmark-pill" id="nh-safe">🛡️ Korumalı Mod’u Aç (Sınırsız Can)</button>' +
+        '</div>' +
+      '</div>';
+    document.getElementById('nh-review').addEventListener('click', function () { switchTab('quiz'); });
+    document.getElementById('nh-safe').addEventListener('click', function () {
+      state.heartsEnabled = false;
+      document.getElementById('toggle-hearts-mode').checked = false;
+      saveState(); renderHud();
+      toast('Korumalı Mod aktif! Sınırsız canla devam edebilirsin.');
+      if (retryFn) retryFn();
+    });
+  }
+
+  function renderQuestionCard(container, q, label, onAnswer, onNext, nextText, themeId, weekNum, bypassHeartCheck) {
+    if (weekNum) updateLeftInfoBox(weekNum);
+
+    if (!bypassHeartCheck && state.heartsEnabled && state.hearts <= 0) {
+      renderNoHeartsNotice(container, function () {
+        renderQuestionCard(container, q, label, onAnswer, onNext, nextText, themeId, weekNum, true);
+      });
+      return;
+    }
+
     let hintLvl = 0, answered = false;
     const typeLbl = { mcq: 'Çoktan Seçmeli', tf: 'Doğru / Yanlış', fill: 'Boşluk Doldurma', match: 'Eşleştirme' }[q.type] || 'Soru';
     let body = '';
@@ -491,11 +588,12 @@
       }).join('') + '<button type="button" class="bookmark-pill bookmark-pill--accent" id="q-match-ok">Kontrol Et</button>';
     }
 
+    const totalHints = (q.hints && q.hints.length) || 0;
     container.innerHTML =
       '<div class="mini-quiz-card">' +
         '<div class="lesson-header">' +
           '<span class="math-unit-badge">' + typeLbl + ' • ' + label + '</span>' +
-          (q.hints && q.hints.length ? '<button type="button" class="bookmark-pill" id="q-hint-btn">💡 İpucu Al</button>' : '') +
+          (totalHints ? '<button type="button" class="bookmark-pill" id="q-hint-btn">💡 Kademeli İpucu (0/' + totalHints + ')</button>' : '') +
         '</div>' +
         '<p style="margin:0 0 12px;font-family:var(--font-book);font-size:1.06rem;">' + esc(q.prompt) + '</p>' +
         '<div id="q-addon-slot"></div>' +
@@ -509,9 +607,11 @@
     const hBtn = document.getElementById('q-hint-btn');
     if (hBtn) {
       hBtn.addEventListener('click', function () {
-        if (hintLvl < q.hints.length) {
-          document.getElementById('q-hint-area').innerHTML += '<div class="hint-box"><strong>İpucu:</strong> ' + esc(q.hints[hintLvl++]) + '</div>';
-          if (hintLvl >= q.hints.length) hBtn.disabled = true;
+        if (hintLvl < totalHints) {
+          document.getElementById('q-hint-area').innerHTML += '<div class="hint-box"><strong>İpucu ' + (hintLvl + 1) + ':</strong> ' + esc(q.hints[hintLvl]) + '</div>';
+          hintLvl++;
+          hBtn.textContent = hintLvl >= totalHints ? '💡 Tüm İpuçları Açık' : '💡 İpucu Al (' + hintLvl + '/' + totalHints + ')';
+          if (hintLvl >= totalHints) hBtn.disabled = true;
         }
       });
     }
@@ -520,9 +620,12 @@
       if (answered) return;
       answered = true;
       onAnswer(ok);
+      const praise = ok
+        ? '✓ Harika! '
+        : 'Harika deneme — nedenine bakalım ve Aralıklı Tekrar kutusuna ekleyelim: ';
       document.getElementById('q-fb-area').innerHTML =
         '<div class="quiz-feedback-box ' + (ok ? 'is-ok' : 'is-bad') + '">' +
-          '<strong>' + (ok ? '✓ Harika! ' : '✗ Yanlış (Hata Defterine eklendi). ') + '</strong>' + esc(q.explanation) +
+          '<strong>' + praise + '</strong>' + esc(q.explanation) +
           '<div style="margin-top:10px;"><button type="button" class="bookmark-pill bookmark-pill--accent" id="q-next-btn">' + nextText + '</button></div>' +
         '</div>';
       document.getElementById('q-next-btn').addEventListener('click', onNext);
@@ -574,21 +677,21 @@
   function renderCertificate() {
     showRoadmapView('cert');
     const st = window.AsiesDB ? window.AsiesDB.student.get() : null;
-    const name = (st && st.name) ? st.name : 'Sayı Seyyahı Öğrencimiz';
+    const name = (st && st.name) ? st.name : '6. Sınıf Öğrencimiz';
     const done = state.completedWeeks.length;
     document.getElementById('certificate-content').innerHTML =
       '<div class="cert-frame">' +
-        '<div style="font-size:2.4rem;">🏆</div>' +
+        '<div style="font-size:2.4rem;">🎓</div>' +
         '<span class="math-unit-badge">ASIES • 6. SINIF MATEMATİK</span>' +
-        '<h2>' + (done >= 36 ? 'Matematik Baş Bilgesi Sertifikası' : 'Sayı Seyyahı İlerleme Belgesi') + '</h2>' +
+        '<h2>' + (done >= 36 ? '6. Sınıf Matematik Uzmanı Sertifikası' : '6. Sınıf Matematik İlerleme Raporu') + '</h2>' +
         '<p style="font-size:1.15rem;font-weight:700;">' + esc(name) + '</p>' +
-        '<p>36 haftalık MEB 2025 TYMM 6. Sınıf Matematik yolculuğunda şu ana kadar <strong>' + done + ' / 36 hafta</strong> tamamladı, <strong>' + state.xp + ' XP</strong> ve <strong>' + state.unlockedBadges.length + ' rozet</strong> kazandı!</p>' +
-        '<button type="button" class="bookmark-pill bookmark-pill--accent" onclick="window.print()">🖨️ Belgeyi Yazdır / PDF Kaydet</button>' +
+        '<p>36 haftalık MEB TYMM 6. Sınıf Matematik programında şu ana kadar <strong>' + done + ' / 36 hafta</strong> tamamladı, <strong>' + state.xp + ' XP</strong>, <strong>' + state.streak + ' günlük seri</strong> ve <strong>' + state.unlockedBadges.length + ' rozet</strong> kazandı.</p>' +
+        '<button type="button" class="bookmark-pill bookmark-pill--accent" onclick="window.print()">🖨️ Raporu Yazdır / PDF Kaydet</button>' +
       '</div>';
   }
 
   /* ========================================================================
-     5. TESTLER, DOĞRU-YANLIŞ ANALİZİ & HATA DEFTERİ
+     5. TESTLER, GÜÇLÜ/ZAYIF ANALİZ & ARALIKLI TEKRAR (LEITNER)
      ======================================================================== */
   function renderQuizHub() {
     const total = state.totalCorrect + state.totalWrong;
@@ -601,31 +704,56 @@
         '<span class="math-unit-badge">📊 Başarı: %' + rate + '</span>' +
       '</div>' +
       (state.historyLog.length
-        ? '<ul style="margin:0;padding-left:18px;font-size:0.85rem;">' + state.historyLog.slice(0, 6).map(function (h) {
+        ? '<ul style="margin:0;padding-left:18px;font-size:0.84rem;">' + state.historyLog.slice(0, 6).map(function (h) {
             return '<li>' + (h.ok ? '✓' : '✗') + ' <strong>' + h.week + '. Hafta:</strong> ' + esc(h.prompt) + '...</li>';
           }).join('') + '</ul>'
-        : '<p style="margin:0;font-size:0.9rem;">Henüz soru çözülmedi. Aşağıdan bir tema testi başlat!</p>');
+        : '<p style="margin:0;font-size:0.88rem;">Henüz soru çözülmedi. Aşağıdan bir tema testi başlatabilirsin!</p>');
 
     document.getElementById('analytics-themes').innerHTML = DATA.themes.map(function (t) {
       const st = state.themeStats[t.id] || { correct: 0, total: 0 };
       const p = st.total ? Math.round((st.correct / st.total) * 100) : 0;
-      return '<div class="report-row"><div class="report-row__top"><span>' + esc(t.badge + ': ' + t.title) + '</span><span>' + (st.total ? '%' + p : '—') + '</span></div><div class="math-progress-track"><div class="math-progress-fill" style="width:' + p + '%;background:' + t.color + ';"></div></div></div>';
+      const diag = st.total === 0 ? '—' : (p >= 75 ? '%' + p + ' (Güçlü ✓)' : '%' + p + ' (Tekrar Önerilir)');
+      return '<div class="report-row"><div class="report-row__top"><span>' + esc(t.badge + ': ' + t.title) + '</span><span>' + diag + '</span></div><div class="math-progress-track"><div class="math-progress-fill" style="width:' + p + '%;background:' + t.color + ';"></div></div></div>';
+    }).join('');
+
+    // Leitner Aralıklı Tekrar Kutusu Özeti
+    const keys = Object.keys(state.mistakes);
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    const now = Date.now();
+    keys.forEach(function (k) {
+      const b = state.mistakes[k].box || 1;
+      counts[b] = (counts[b] || 0) + 1;
+    });
+    document.getElementById('leitner-boxes-bar').innerHTML = [1, 2, 3, 4].map(function (b) {
+      return '<div class="leitner-box-pill"><strong>' + counts[b] + ' Soru</strong><span>' + LEITNER_LABELS[b] + '</span></div>';
     }).join('');
 
     const mEl = document.getElementById('analytics-mistakes');
-    const keys = Object.keys(state.mistakes);
     if (!keys.length) {
-      mEl.innerHTML = '<p style="margin:0;">Hata defterin tertemiz! 🌟 Hiç bekleyen yanlış sorun yok.</p>';
+      mEl.innerHTML = '<p style="margin:0;font-size:0.9rem;">Aralıklı tekrar kutun tertemiz! Şu an tekrar bekleyen yanlış sorun yok.</p>';
     } else {
+      keys.sort(function (a, b) { return (state.mistakes[a].dueAt || 0) - (state.mistakes[b].dueAt || 0); });
       mEl.innerHTML = keys.map(function (qId) {
+        const rec = state.mistakes[qId];
         const f = findQuestion(qId);
         if (!f) return '';
-        return '<div class="note-item" style="margin-bottom:10px;"><div class="note-item__header"><strong>' + f.week.week + '. Hafta</strong><span class="math-unit-badge">' + state.mistakes[qId].wrongCount + ' hata</span></div><p style="margin:6px 0 8px;">' + esc(f.q.prompt) + '</p><button type="button" class="bookmark-pill bookmark-pill--accent" data-fix-id="' + qId + '">Bu Soruyu Tekrar Çöz</button></div>';
+        const due = now >= (rec.dueAt || 0);
+        const daysLeft = Math.max(1, Math.ceil(((rec.dueAt || now) - now) / DAY_MS));
+        const tag = due
+          ? '<span class="leitner-due-tag">Bugün Tekrar Et (' + LEITNER_LABELS[rec.box || 1] + ')</span>'
+          : '<span class="leitner-wait-tag">' + daysLeft + ' Gün Sonra (' + LEITNER_LABELS[rec.box || 1] + ')</span>';
+        return (
+          '<div class="note-item" style="margin-bottom:10px;">' +
+            '<div class="note-item__header"><strong>' + f.week.week + '. Hafta</strong>' + tag + '</div>' +
+            '<p style="margin:6px 0 8px;">' + esc(f.q.prompt) + '</p>' +
+            '<button type="button" class="bookmark-pill bookmark-pill--accent" data-fix-id="' + qId + '">' + (due ? 'Tekrar Çöz (+20 XP, +1 ❤️)' : 'Erken Tekrar Et') + '</button>' +
+          '</div>'
+        );
       }).join('');
       mEl.querySelectorAll('[data-fix-id]').forEach(function (b) {
         b.addEventListener('click', function () {
           const f = findQuestion(b.getAttribute('data-fix-id'));
-          if (f) startCustomQuiz('Hata Defteri Tekrarı', [f], true);
+          if (f) startCustomQuiz('Aralıklı Tekrar Kutusu', [f], true);
         });
       });
     }
@@ -640,7 +768,7 @@
         '<div class="panel-card">' +
           '<span class="math-unit-badge" style="background:' + t.color + ';color:#FCF9EE;">' + esc(t.badge) + '</span>' +
           '<h3 style="margin:8px 0 6px;font-family:var(--font-book);">' + esc(t.title) + '</h3>' +
-          '<p style="margin:0 0 12px;font-size:0.86rem;color:var(--ink-secondary);">' + qs.length + ' etkileşimli soru (ipuçlu &amp; çözümlü)</p>' +
+          '<p style="margin:0 0 12px;font-size:0.85rem;color:var(--ink-secondary);">' + qs.length + ' soru (2 ipuçlu &amp; açıklamalı)</p>' +
           '<button type="button" class="bookmark-pill bookmark-pill--accent" data-start-tquiz="' + t.id + '">Testi Başlat →</button>' +
         '</div>'
       );
@@ -683,26 +811,44 @@
 
     const item = themeQuiz.items[themeQuiz.idx];
     renderQuestionCard(view, item.q, themeQuiz.title + ' • ' + (themeQuiz.idx + 1) + '/' + themeQuiz.items.length, function (ok) {
-      recordAnswer(item.week, item.q, ok);
-      if (ok) {
-        themeQuiz.score++;
-        ACTS.burstConfetti();
-        if (themeQuiz.isMistakeMode) {
-          delete state.mistakes[item.q.id];
+      if (themeQuiz.isMistakeMode) {
+        const rec = state.mistakes[item.q.id];
+        if (ok) {
+          themeQuiz.score++;
+          ACTS.burstConfetti();
+          if (state.hearts < MAX_HEARTS) state.hearts += 1;
           unlockBadge('bug-hunter');
-          grantReward(20, 10, 'Hata Düzeltildi!');
+          const nextBox = (rec ? rec.box : 1) + 1;
+          if (nextBox > 4) {
+            delete state.mistakes[item.q.id];
+            grantReward(30, 15, 'Tamamen Öğrenildi! +1 ❤️');
+          } else {
+            state.mistakes[item.q.id] = {
+              week: item.week.week,
+              qId: item.q.id,
+              box: nextBox,
+              dueAt: Date.now() + LEITNER_INTERVALS[nextBox],
+              wrongCount: rec ? rec.wrongCount : 1
+            };
+            grantReward(20, 10, 'Kutu ' + nextBox + '’e Taşındı! +1 ❤️');
+          }
         } else {
-          grantReward(15, 10, 'Doğru Cevap!');
+          state.mistakes[item.q.id] = { week: item.week.week, qId: item.q.id, box: 1, dueAt: Date.now(), wrongCount: (rec ? rec.wrongCount + 1 : 1) };
+          saveState(); renderHud();
         }
-      } else { saveState(); renderHud(); }
+      } else {
+        recordAnswer(item.week, item.q, ok);
+        if (ok) { themeQuiz.score++; ACTS.burstConfetti(); grantReward(15, 10, 'Doğru Cevap!'); }
+        else { saveState(); renderHud(); }
+      }
     }, function () {
       themeQuiz.idx++;
       renderCustomQuizStep();
-    }, themeQuiz.idx + 1 < themeQuiz.items.length ? 'Sonraki Soru →' : 'Sonucu Gör', item.week.themeId);
+    }, themeQuiz.idx + 1 < themeQuiz.items.length ? 'Sonraki Soru →' : 'Sonucu Gör', item.week.themeId, item.week.week, themeQuiz.isMistakeMode);
   }
 
   /* ========================================================================
-     6. BİLGİ KARTLARI, HIZLI TEKRAR & ÖDÜL SANDIĞI
+     6. BİLGİ KARTLARI, HIZLI TEKRAR, ÖDÜL & LİG
      ======================================================================== */
   function renderFlashcards() {
     const grid = document.getElementById('cards-grid');
@@ -732,7 +878,7 @@
     const g = document.getElementById('quick-grid');
     if (!g) return;
     g.innerHTML = ACTS.quickCards.map(function (c) {
-      return '<article class="quick-card"><span class="math-unit-badge">' + esc(c.theme) + '</span><h3 style="margin:4px 0;font-family:var(--font-book);font-size:1.02rem;">' + esc(c.title) + '</h3><p style="margin:0;font-size:0.88rem;">' + esc(c.body) + '</p></article>';
+      return '<article class="quick-card"><span class="math-unit-badge">' + esc(c.theme) + '</span><h3 style="margin:4px 0;font-family:var(--font-book);font-size:1.02rem;">' + esc(c.title) + '</h3><p style="margin:0;font-size:0.86rem;">' + esc(c.body) + '</p></article>';
     }).join('');
   }
 
@@ -751,9 +897,9 @@
           if (!it.repeatable && state.ownedRewards.includes(it.id)) {
             state.activeTitle = it.title.replace('Unvan: ', ''); saveState(); renderHud(); renderRewards(); toast('Unvan aktif: ' + state.activeTitle); return;
           }
-          if (state.coins < it.cost) { toast('Yeterli altının yok! Oyun ve derslerle 🪙 kazan.'); return; }
+          if (state.coins < it.cost) { toast('Yeterli altının yok! Ders ve etkinliklerle 🪙 kazan.'); return; }
           state.coins -= it.cost;
-          if (it.id === 'buy-heart') state.hearts = Math.min(5, state.hearts + 1);
+          if (it.id === 'buy-heart') state.hearts = Math.min(MAX_HEARTS, state.hearts + 1);
           else if (it.id === 'buy-freeze') state.freezeTokens += 1;
           else { state.ownedRewards.push(it.id); state.activeTitle = it.title.replace('Unvan: ', ''); }
           saveState(); renderHud(); renderRewards(); toast('Ödül alındı: ' + it.title + ' 🎉');
@@ -782,16 +928,85 @@
   }
 
   /* ========================================================================
+     7. ÖĞRENCİ GİRİŞİ MODALI (AsiesDB.student + demo@demo.com Desteği)
+     ======================================================================== */
+  function initLoginDialog() {
+    const dlg = document.getElementById('student-login-dialog');
+    const openBtns = [document.getElementById('header-login-btn'), document.getElementById('side-login-btn')];
+    const closeBtn = document.getElementById('close-login-dialog');
+    const form = document.getElementById('math-login-form');
+    const demoBtn = document.getElementById('demo-login-btn');
+    const emailIn = document.getElementById('login-email');
+    const nameIn = document.getElementById('login-name');
+    const schoolIn = document.getElementById('login-school');
+
+    function openDlg() {
+      const cur = window.AsiesDB ? window.AsiesDB.student.get() : null;
+      if (cur) {
+        nameIn.value = cur.name || '';
+        schoolIn.value = cur.school || '';
+      }
+      if (dlg && dlg.showModal) dlg.showModal();
+    }
+
+    openBtns.forEach(function (b) { if (b) b.addEventListener('click', openDlg); });
+    if (closeBtn && dlg) closeBtn.addEventListener('click', function () { dlg.close(); });
+
+    if (demoBtn) {
+      demoBtn.addEventListener('click', function () {
+        emailIn.value = 'demo@demo.com';
+        nameIn.value = 'Demo Öğrenci';
+        schoolIn.value = '6. Sınıf Demo Ortaokulu';
+        if (window.AsiesDB) {
+          window.AsiesDB.student.save({ name: nameIn.value, grade: '6. Sınıf', school: schoolIn.value });
+        }
+        renderHud();
+        if (dlg) dlg.close();
+        toast('Demo öğrenci hesabıyla giriş yapıldı!');
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (window.AsiesDB) {
+          window.AsiesDB.student.save({ name: nameIn.value, grade: '6. Sınıf', school: schoolIn.value });
+        }
+        renderHud();
+        if (dlg) dlg.close();
+        toast('Hoş geldin ' + nameIn.value.trim() + '! Profilin kaydedildi.');
+      });
+    }
+  }
+
+  /* ========================================================================
      BAŞLAT
      ======================================================================== */
   document.addEventListener('DOMContentLoaded', function () {
     if (window.AsiesDB) window.AsiesDB.progress.recordVisit('math');
     initAudio();
+    initLoginDialog();
 
     document.querySelectorAll('.math-tab').forEach(function (b) {
       b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
     });
 
+    const mobToggle = document.getElementById('mobile-sidebar-toggle');
+    const leftRail = document.getElementById('math-left-rail');
+    if (mobToggle && leftRail) {
+      mobToggle.addEventListener('click', function () { leftRail.classList.toggle('is-collapsed'); });
+    }
+
+    const heartsToggle = document.getElementById('toggle-hearts-mode');
+    if (heartsToggle) {
+      heartsToggle.checked = !!state.heartsEnabled;
+      heartsToggle.addEventListener('change', function () {
+        state.heartsEnabled = heartsToggle.checked;
+        saveState(); renderHud();
+      });
+    }
+
+    document.getElementById('side-save-note-btn').addEventListener('click', function () { saveWeekNote(activeWeek); });
     document.getElementById('hud-mistakes-shortcut').addEventListener('click', function () { switchTab('quiz'); });
 
     document.querySelectorAll('[data-term-filter]').forEach(function (b) {
