@@ -5,47 +5,37 @@
 > **Yetkili Klasör:** `library/math/`  
 > **Çalışma Dalı (Branch):** `ders/math`  
 > **Veri Anahtarı (`AsiesDB`):** `'math'`  
-> **Müfredat Kaynağı:** MEB 2025 Türkiye Yüzyılı Maarif Modeli (TYMM) — 6. Sınıf Matematik 1. Kitap (ISBN `978-975-11-8773-4`, 224 s.) + 2. Dönem 36 Haftalık Takvim
+> **Müfredat Kaynağı:** MEB 2025 Türkiye Yüzyılı Maarif Modeli (TYMM) — 6. Sınıf Matematik 1. Kitap (224 s., 4 Tema) + 2. Kitap (3 Tema) • Toplam 36 Haftalık Plan
 
 ---
 
-## 1. Pedagojik ve Oyunlaştırma Standartları (BMG Final Yönergesi Uyumlu)
+## 1. 12–13 Yaş (6. Sınıf Ortaokul) Analitik Sol Menülü Arayüz ve Pedagojik Mimari
 
-`library/math/` modülü, 6. sınıf öğrencisinin dikkat süresine uygun, sade, görsel destekli ve alışkanlık kazandıran şu bileşenleri içerir:
-
-1. **36 Haftalık Görsel İlerleme Haritası (Learning Path):**
-   - Hafta 1–18: 2025 MEB 1. Kitap'ın 4 Teması (birebir sayfa ve konu eşleşmeli).
-   - Hafta 19–36: 2. Dönem temaları (Cebirsel Düşünme, Açılar, Alan Ölçme, Çember, Geometrik Cisimler & Hacim, Sıvı Ölçme ve Yıl Sonu Tekrarı).
-   - Kilitli / Aktif / Tamamlandı düğüm durumları + istenirse öğretmen/demo incelemesi için "Serbest Gezinme" anahtarı.
-2. **Mikro-Öğrenme (5–8 Dk) & Görsel Destek:**
-   - Kısa konu kartları, MEB Bilgi Kutusu özetleri, adım adım çözümlü örnekler, canlı SVG görselleri ve tek tıkla `AsiesDB.notes` (`'math'`) defterine kaydetme.
-3. **Çoklu Soru Tipleri & Kademeli İpucu (Scaffolding):**
-   - Çoktan seçmeli (`mcq`), Doğru/Yanlış (`tf`), Boşluk Doldurma (`fill`) ve Eşleştirme (`match`) soruları.
-   - Hemen cevabı vermek yerine düşündüren kademeli ipucu sistemi (`1. İpucu` → `2. İpucu`) ve yapıcı geri bildirimler.
-4. **Akıllı Hata Kutusu & Aralıklı Tekrar (Spaced Repetition):**
-   - Yanlış cevaplanan sorular otomatik olarak `Hatalarım & Tekrar` kutusuna düşer; Leitner kutu mantığıyla (Bugün → +1 Gün → +3 Gün → +7 Gün) tekrar ettirilir.
-5. **Oyunlaştırma (Gamification):**
-   - Günlük Seri (Streak) + Günlük 100 XP Hedefi + Seri Dondurma hakkı.
-   - XP, Seviye (Level), 8 Başarı Rozeti, 5 Can (Kalp) ve tekrar çözerek kalp yenileme.
-   - Haftalık Liderlik Tablosu (6. Sınıf Ligi) ve Tema Bazlı Güçlü/Güçsüz Konu Analiz Raporu.
-6. **4 Canlı Matematik Laboratuvarı Aracı:**
-   - Bölünebilme, Asal Çarpan & Aralarında Asal Makinesi (1. Tema)
-   - Deneysel Olasılık & Göreli Sıklık Simülatörü (2. Tema)
-   - Kesir, Devirli Ondalık & Uzunluk Merdiveni (3. Tema)
-   - Kök-Yaprak & Merkezî Eğilim (Ortalama, Ortanca, Tepe Değer) Laboratuvarı (4. Tema)
+1. **Sol Sabit Panel (`.math-left-rail`) — ASIES Renk Paletiyle Tam Uyumlu:**
+   - **Dikey Navigasyon Menüsü:** 5 bölüm (`36 Haftalık Yol Haritası`, `Matematik Atölyeleri`, `Etkileşimli Oyunlar`, `Testler & Aralıklı Tekrar`, `Kartlar, Ödül & Lig`) ekranın üstünü kalabalıklaştırmadan solda yer alır.
+   - **Öğrenci Durum & Analitik Özeti:** `Öğrenci Girişi / Profil` (`AsiesDB.student` + `demo@demo.com` demo desteği), Düzey & XP, Günlük `100 XP` Hedefi, Seri & Seri Dondurma (`❄️`), isteğe bağlı **Can (Kalp) Modu**, 36 Haftalık `%` ilerleme ve 7 Tema Mührü.
+   - **Sol Bağlamsal Bilgi Kutusu:** Seçili hafta/konu/sorunun MEB Bilgi Kutusu özeti, analitik ipucu, tek tıkla **Notlara Ekle** ve **Hata Kutusu** kısayolu solda sabit görünür.
+2. **36 Haftalık Kıvrılan Yol Haritası (`Kilitli 🔒 / Aktif 📍 / Tamamlandı ✓`):**
+   - Hafta 1–18: MEB `matematik6-1.pdf` (1. Kitap, 224 sayfa) birebir sayfa/konu eşleşmeli 4 Tema.
+   - Hafta 19–36: MEB TYMM 6. Sınıf Matematik 2. Kitap temaları (Cebirsel Düşünme & Oran, Açılar & Alan Ölçme, Çember/Hacim/Sıvı Ölçme & Genel Tekrar).
+   - Varsayılan sıralı kilit + istenirse tek tıkla **Serbest Keşif (Tümünü Aç)** anahtarı.
+3. **3 Adımlı Mikro-Öğrenme + 108 Soruluk Çoklu Tipli Test Bankası:**
+   - Her hafta **3 farklı soru tipi** (`mcq`, `tf`, `fill`, `match`), **2 kademeli ipucu (Scaffolding)**, **Görsel Yardımcı** + **Mini Karalama Tahtası** eklentileri ve yapıcı/teşvik edici geri bildirim içerir.
+4. **Leitner Aralıklı Tekrar (Spaced Repetition) & Can Yenileme:**
+   - Yanlış cevaplanan sorular otomatik olarak 4 kutulu aralıklı tekrar sistemine düşer (`Kutu 1: Bugün`, `Kutu 2: +1 Gün`, `Kutu 3: +3 Gün`, `Kutu 4: +1 Hafta`). Doğru çözülünce `+1 ❤️`, `+20 XP` ve `+10 🪙` kazanılır.
 
 ---
 
-## 2. Dosya Mimarisi (`library/math/`)
+## 2. Dosya Yapısı (`library/math/`)
 
 ```text
 library/math/
-├── mathagentcore.md     # Mimari, 36 haftalık plan ve pedagojik standartlar
-├── index.html           # 36 haftalık oyunlaştırılmış ana Matematik platformu
-├── mathnotes.html       # 4 Tema + 2. Dönem filtreli Matematik Not Defteri
-├── math.css             # ASIES theme.css (Aydınlık + Karanlık Orman) uyumlu stiller
-├── math-weeks-data.js   # 36 haftalık MEB müfredatı, mikro-dersler ve çoklu tipli quizler
-└── math.js              # Oyunlaştırma, yol haritası, quiz, aralıklı tekrar ve laboratuvar motoru
+├── mathagentcore.md     # Mimari, müfredat ve pedagojik standartlar
+├── index.html           # Sol menülü & sol bilgi kutulu 6. sınıf Matematik çalışma platformu
+├── mathnotes.html       # 7 Temaya göre filtreli Matematik Not Defteri (AsiesDB 'math')
+├── math.css             # ASIES theme.css renkleriyle uyumlu sol ray, yol haritası ve karanlık mod stilleri
+├── math-weeks-data.js   # 36 haftalık MEB müfredatı ve 108 soruluk çoklu tipli soru bankası
+├── math-interactive.js  # 36 haftalık konuya özel görsel görevler, 21 bilgi kartı ve ödül mağazası
+├── math-activities.js   # 4 canlı atölye, 6 mini oyun, 12 hızlı özet, soru yardımcıları ve konfeti
+└── math.js              # Sol bilgi kutusu, Leitner aralıklı tekrar, can/seri/XP ve giriş motoru
 ```
-
-> **Not (Backend / Docker / PostgreSQL / Redis):** ASIES yetki matrisi gereği kök dizindeki Docker/PostgreSQL/Redis altyapısı Ekip Başkanı (**Egemen Gülaçar**) sorumluluğundadır. `library/math/math.js` içindeki tüm durum verileri (`asies_v1_math_state`) tek bir temiz depolama adaptörü üzerinden yönetilerek ileride PostgreSQL/Redis API uç noktalarına kolayca bağlanacak şekilde tasarlanmıştır.

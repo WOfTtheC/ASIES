@@ -29,20 +29,20 @@
     20: { type: 'slider', title: 'Mutlak Değer Uzaklığı', prompt: '|−7| mutlak değerinin sonucunu sayı doğrusunda göster!', min: -10, max: 10, step: 1, start: -7, target: 7, unit: '' },
     21: { type: 'balance', title: 'Cebir Terazisi (1)', prompt: 'Sol kefede x + 4, sağ kefede 10 var. Teraziyi dengelemek için x değerini ayarla!', coef: 1, constant: 4, rhs: 10, min: 1, max: 12 },
     22: { type: 'balance', title: 'Cebir Terazisi (2)', prompt: 'Sol kefede 2x + 3, sağ kefede 13 var. x kaç olmalı ki terazi tam dengelensin?', coef: 2, constant: 3, rhs: 13, min: 1, max: 10 },
-    23: { type: 'pie', title: 'Oran–Orantı Pasta Kesme 🍰', prompt: 'Pastayı 2 : 3 oranında paylaş! 10 dilimlik pastada küçük pay (2/5) kaç dilimdir? Dilimleri kes!', slices: 10, targetCount: 4, flavor: 'Çilekli (2:3 Oran)' },
-    24: { type: 'geo', mode: 'angle', title: 'Dik Açı Kurucusu', prompt: 'Açı kolunu döndürerek tam bir DİK AÇI (90°) oluştur!', target: 90, start: 40 },
-    25: { type: 'geo', mode: 'angle', title: 'Tümler Açı Avcısı', prompt: '35°’lik açının TÜMLERİNİ oluşturmak için açı kolunu kaç dereceye getirmelisin?', target: 55, start: 20 },
-    26: { type: 'geo', mode: 'area', shape: 'triangle', title: 'Üçgen Alanı İnşa Et', prompt: 'Taban ve yüksekliği ayarlayarak alanı TAM 24 cm² olan bir üçgen oluştur!', targetArea: 24 },
-    27: { type: 'geo', mode: 'area', shape: 'parallelogram', title: 'Paralelkenar Alanı İnşa Et', prompt: 'Taban ve yüksekliği ayarlayarak alanı TAM 36 cm² olan bir paralelkenar oluştur!', targetArea: 36 },
-    28: { type: 'slider', title: 'Arazi Ölçü Dönüştürücü', prompt: '4 dekar (dönüm) tarla kaç metrekaredir? Sürgüyü doğru değere getir!', min: 1000, max: 8000, step: 500, start: 2000, target: 4000, unit: ' m²' },
-    29: { type: 'geo', mode: 'angle', title: 'Bütünler Açı Kurucusu', prompt: '115°’lik açının BÜTÜNLERİNİ bulup açı kolunu o dereceye ayarla!', target: 65, start: 30 },
-    30: { type: 'pie', title: 'Çemberde Yarıçap & Dilim', prompt: '12 eş dilime ayrılmış çemberde 90°’lik çeyrek daire (1/4) kaç dilimdir? Seç!', slices: 12, targetCount: 3, flavor: 'Çember Dilimi' },
-    31: { type: 'slider', title: 'Çemberin Çevresi', prompt: 'Yarıçapı 5 cm olan çemberin çevresi kaç cm’dir? (π = 3) İbreyi ayarla!', min: 6, max: 48, step: 2, start: 12, target: 30, unit: ' cm' },
-    32: { type: 'blocks', title: 'Birim Küp Hacmi', prompt: '3 sütunda toplam 18 birim küplük (18 cm³) yapı oluştur!', cols: [4, 4, 4], targetSum: 18, targetLabel: 'Hedef Hacim = 18 cm³' },
-    33: { type: 'slider', title: 'Hacim Dönüşüm Cetveli', prompt: '3 dm³ kaç cm³ eder? Sürgüyü doğru değere getir!', min: 500, max: 5000, step: 500, start: 1000, target: 3000, unit: ' cm³' },
-    34: { type: 'slider', title: 'Sıvı Ölçme Sürahisi', prompt: '2,5 litre su kaç mililitredir? Sürahiyi doğru seviyeye doldur!', min: 500, max: 4000, step: 250, start: 1000, target: 2500, unit: ' mL' },
+    23: { type: 'pie', title: 'Oran–Orantı Pasta Kesme', prompt: 'Pastayı 2 : 3 oranında paylaş! 10 dilimlik pastada küçük pay (2/5) kaç dilimdir? Dilimleri seç!', slices: 10, targetCount: 4, flavor: '2:3 Oran' },
+    24: { type: 'pie', title: 'Yüzde & İndirim Dilimi', prompt: '8 dilimli bir bütünün %25’i (1/4) kaç dilime karşılık gelir? Doğru dilimleri seç!', slices: 8, targetCount: 2, flavor: '%25 İndirim' },
+    25: { type: 'geo', mode: 'angle', title: 'Dik Açı Kurucusu', prompt: 'Açı kolunu döndürerek tam bir DİK AÇI (90°) oluştur!', target: 90, start: 40 },
+    26: { type: 'geo', mode: 'angle', title: 'Tümler Açı Hesaplayıcı', prompt: '35°’lik açının TÜMLERİNİ oluşturmak için açı kolunu kaç dereceye getirmelisin?', target: 55, start: 20 },
+    27: { type: 'geo', mode: 'area', shape: 'triangle', title: 'Üçgen Alanı İnşa Et', prompt: 'Taban ve yüksekliği ayarlayarak alanı TAM 24 cm² olan bir üçgen oluştur!', targetArea: 24 },
+    28: { type: 'geo', mode: 'area', shape: 'parallelogram', title: 'Paralelkenar Alanı İnşa Et', prompt: 'Taban ve yüksekliği ayarlayarak alanı TAM 36 cm² olan bir paralelkenar oluştur!', targetArea: 36 },
+    29: { type: 'slider', title: 'Arazi Ölçü Dönüştürücü', prompt: '4 dekar (dönüm) tarla kaç metrekaredir? Sürgüyü doğru değere getir!', min: 1000, max: 8000, step: 500, start: 2000, target: 4000, unit: ' m²' },
+    30: { type: 'geo', mode: 'angle', title: 'Bütünler Açı Kurucusu', prompt: '115°’lik açının BÜTÜNLERİNİ bulup açı kolunu o dereceye ayarla!', target: 65, start: 30 },
+    31: { type: 'pie', title: 'Çemberde Çeyrek Dilim', prompt: '12 eş dilime ayrılmış çemberde 90°’lik çeyrek daire (1/4) kaç dilimdir? Seç!', slices: 12, targetCount: 3, flavor: 'Çember Dilimi' },
+    32: { type: 'slider', title: 'Çemberin Çevresi', prompt: 'Yarıçapı 5 cm olan çemberin çevresi kaç cm’dir? (π = 3) İbreyi ayarla!', min: 6, max: 48, step: 2, start: 12, target: 30, unit: ' cm' },
+    33: { type: 'blocks', title: 'Birim Küp Hacmi', prompt: '3 sütunda toplam 18 birim küplük (18 cm³) yapı oluştur!', cols: [4, 4, 4], targetSum: 18, targetLabel: 'Hedef Hacim = 18 cm³' },
+    34: { type: 'slider', title: 'Hacim & Sıvı Köprüsü', prompt: '3,5 dm³ su kaç mililitredir? (1 dm³ = 1 L = 1000 mL) Doğru seviyeye getir!', min: 500, max: 5000, step: 500, start: 1000, target: 3500, unit: ' mL' },
     35: { type: 'grid', title: '1. Dönem Hız Tahtası', prompt: 'Hem 2 hem 3 ile (yani 6 ile) tam bölünen sayıları seç!', items: [12, 15, 18, 22, 24, 27, 30, 32, 42], answers: [12, 18, 24, 30, 42] },
-    36: { type: 'pie', title: 'Mezuniyet Pastası 🎂', prompt: 'Tebrikler! 8 dilimli mezuniyet pastasının 3/4’ünü arkadaşlarına dağıt! (Kaç dilim?)', slices: 8, targetCount: 6, flavor: 'Mezuniyet Pastası' }
+    36: { type: 'pie', title: 'Yıl Sonu Final Pastası', prompt: 'Tebrikler! 8 dilimli pastanın 3/4’üne (6/8) karşılık gelen dilimleri seç!', slices: 8, targetCount: 6, flavor: 'Final (%75)' }
   };
 
   // 21 Çevrilebilir Bilgi Kartı (7 Tema × 3 Kart)

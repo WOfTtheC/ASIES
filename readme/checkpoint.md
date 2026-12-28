@@ -33,14 +33,15 @@
 
 ## 3. Matematik Dersi Sorumlusu (`ders/math`)
 - **Üye:** İsmail Hakkı Çamlıbel (`@77hakkibaba77-maker`)
-- **Son Güncelleme:** 2026-12-24
-- **Durum:** 3 Adımlı Ders Akışı, İnteraktif Soru Eklentileri ve 6 Mini Oyunlu Sürüm Tamamlandı
+- **Son Güncelleme:** 2026-12-28
+- **Durum:** Sol Menülü, 12–13 Yaş Analitik & 108 Soruluk MEB TYMM 6. Sınıf Sürümü Tamamlandı
 - **Yapılanlar:**
-  - Matematik (`library/math/`) arayüzü 12 yaş (6. sınıf) kitlesine uygun **36 haftalık kıvrılan macera yol haritası** (sağ-sol patika durakları, nabız efektli aktif durak madalyonu, tema sonu mühür bayrağı), 3 adımlı ders akışı (**1. Keşfet → 2. Uygula → 3. Pekiştir**) ve rütbeyle gelişen **Sayı Seyyahı Maskotu** (`🦉 → 🦊 → 🦅 → 🦁 → 👑`) ile yenilendi.
-  - **Sorulara İnteraktif Eklentiler:** Her sorunun içine tek tıkla açılan **🎨 Konuya Özel Görsel Yardımcı** (Bölen/Asal bulucu, Olasılık spektrumu, Tıklanabilir kesir çubuğu, Tam sayı doğrusu, Açı hesaplayıcı) ve **✏️ Mini Karalama Tahtası** (fare/dokunmatik çizim) eklendi.
-  - **6 Görsel Mini Oyun:** *Pasta & Oran Şefi*, *🎈 Asal & Bölünebilme Balon Patlatma*, *🎯 Açı Okçusu*, *⚡ 60 Sn Hızlı İşlem*, *⚖️ Cebir Terazi Ustası* ve *🧩 Formül Eşleştirme* + her başarıda görsel **konfeti kutlaması**.
-  - 36 haftalık yol haritası, 4 canlı atölye, doğru–yanlış analiz & hata defteri, 21 bilgi kartı, 12 hızlı tekrar kartı, Altın (`🪙`) Ödül Mağazası, 7 Tema Mührü, Günün Görevi, yazdırılabilir sertifika ve ortak `book-audio.js` müzikleri tam entegre edildi.
-- **Sıradaki Adım:** Tarayıcıda test edip `ders/math` dalına commit/push yapmak.
+  - `matematik6-1.pdf` (Drive & yerel 224 sayfa, 4 Tema) baştan sona taranarak Hafta 1–18 birebir MEB 1. Kitap'a (Eratosthenes Kalburu, 7 Adımlı Problem Çözme, 1'den küçük kesir/ondalık etkisi, devirli ondalık, kök-yaprak, merkezin veri elemanı olmama durumu, yanlı anket & hatalı ölçekli grafikler) ve Hafta 19–36 MEB 2. Kitap konularına göre **108 soruluk çoklu tipli (`mcq`, `tf`, `fill`, `match`) ve 2 kademeli ipuçlu (Scaffolding)** soru bankası (`library/math/math-weeks-data.js`) ile güçlendirildi.
+  - **Sol Dikey Menü & Sol Bağlamsal Bilgi Kutusu (`index.html`, `math.css`, `math.js`):** Üstteki kalabalık menüler ve soru bilgi kutusu ekranı bozmadan sol sabit panele taşındı; ASIES tema ve renk paleti (`theme.css` Aydınlık + Karanlık Orman modu) eksiksiz korundu.
+  - **12–13 Yaş (6. Sınıf) Analitik & Olgun UX:** Öğrenci girişi/profil modalı (`AsiesDB.student` + `demo@demo.com` desteği), Düzey 1–5 sıralaması, Günlük `100 XP` hedefi, Seri + Seri Dondurma (`❄️`), isteğe bağlı **Can (Kalp) Modu**, 36 haftalık kıvrılan yol haritası (`Kilitli 🔒 / Aktif 📍 / Tamamlandı ✓` + Serbest Keşif anahtarı) ve tema bazlı güçlü/zayıf konu raporu eklendi.
+  - **Leitner Aralıklı Tekrar (Spaced Repetition):** Yanlış yapılan sorular 4 kutulu zamanlanmış tekrar sistemine (`Kutu 1: Bugün`, `Kutu 2: +1 Gün`, `Kutu 3: +3 Gün`, `Kutu 4: +1 Hafta`) alındı; tekrar çözdükçe `+1 ❤️`, `+20 XP`, `+10 🪙` kazanımı bağlandı.
+  - 36 konuya özel interaktif görevler, soru içi Görsel Yardımcı + Karalama Tahtası, 4 canlı atölye, 6 mini oyun, 21 bilgi kartı, 12 hızlı özet, Ödül Mağazası, Haftalık Lig ve `book-audio.js` müzikleri korundu.
+- **Sıradaki Adım:** Tarayıcıda son testi yapıp `ders/math` dalına commit/push etmek.
 
 ---
 
