@@ -15,10 +15,14 @@ library/eng/
 ├── css/
 │   └── eng.css         # Ortak ASIES temasını (theme.css) genişleten stiller, Karanlık Mod, Kenar Animasyonları, Bomba Animasyonu
 └── js/
-    ├── data-part1.js      # Theme 1 – Theme 4 veri bankası
-    ├── data-part2.js      # Theme 5 – Theme 8 veri bankası
-    ├── eng-weeks-data.js  # 36 haftalık ders ve çalışma planı + 8 tema mührü + 108 haftalık kontrol sorusu
-    └── eng-app.js         # Uygulama motoru, arama, ilerleme barı, kilitli etkinlikler, süreli bomba testi, 36 haftalık plan ve AsiesDB senkronizasyonu
+    ├── data-part1.js        # Theme 1 – Theme 4 temel veri bankası
+    ├── data-part2.js        # Theme 5 – Theme 8 temel veri bankası
+    ├── eng-weeks-data.js    # 36 haftalık ders ve çalışma planı + 8 tema mührü
+    ├── eng-enrich-themes.js # Konu sonu testlerini 20 soruya çıkarma + zenginleştirilmiş konu, özet ve etkinlikler
+    ├── eng-enrich-weeks.js  # 36 haftanın 5 soruluk hızlı kontrolleri (180 soru) + not defteri odaklı 6 haftalık görev
+    ├── eng-extra-data.js    # 4 adet 20 soruluk (25 dk / 100 puan) Yazılı Provası + 80 ekstra kenar kelimesi + örnek sınıf verisi
+    ├── eng-portals.js       # Kelime Kutusu, Ünite Kelime Listesi/Etkinliği kilidi, Yazılı Provası, Öğretmen (PDF) & Veli Panelleri
+    └── eng-app.js           # Ana uygulama motoru, Yıllık/1.-2. Dönem barları, Haftaya Başla, Hata Kutusu, Seri/Ünvan ve AsiesDB senkronizasyonu
 ```
 
 ## 3. Ortak ASIES Entegrasyonu
@@ -34,7 +38,9 @@ library/eng/
 - **Ana Site Ses & Melodi Entegrasyonu:** `book-audio.js` ile 5 çalışma melodisi, ses yüksekliği ayarı, müzik ve sayfa sesi kontrolleri.
 - **Özet Bilgi (Konu Seçmeli) & Anahtar Kelimeler** (sesli telaffuz + tek tıkla not alma)
 - **Tıklanabilir Kelimeli Ünite Paragrafı** + **İnteraktif Cümle-Seçmeli Paragraf Oluşturucu**
-- **Sıralı Kilitli 4 Etkinlik:** 1) Boşluk Doldurma → 2) Kelime Sürükleme (Drag & Drop + Tıkla-Yerleştir) → 3) Seçenekli → 4) Açık Uçlu Yazma (her etkinlik sonunda doğru cevap & çözümler)
-- **Konu Sonu 10 Soruluk Süreli Test:** 5:00 geri sayım + 3 can — 3. yanlışta veya süre bitiminde bomba patlama animasyonu + çözümler + baştan başlama
-- **36 Haftalık Ders & Çalışma Planı:** 1. Dönem (Hafta 1–18) ve 2. Dönem (Hafta 19–36) yazılı hazırlık, ara tatil tekrarı, 8 Tema Mührü, haftalık görevler, hedef kelimeler ve 3 soruluk haftalık kontrol testleri
-- **Aydınlık / Karanlık Mod**, **Global Arama Çubuğu (Konular, Kelimeler, 36 Haftalık Plan ve ASIES Siteleri)** ve **Aşağıdan Yukarı Akan Animasyonlu Yan Kenar Figürleri & Farklı İngilizce Kelimeler**
+- **Kilitsiz Serbest 4 Etkinlik:** Boşluk Doldurma (7), Kelime Sürükleme (5), Seçenekli (7), Açık Uçlu Yazma (5) — öğrenci istediği sırayla yapabilir.
+- **Konu Sonu 20 Soruluk Süreli Test:** 15:00 geri sayım + 4 can — 4. yanlışta veya süre bitiminde bomba patlama animasyonu + çözümler + baştan başlama.
+- **36 Haftalık Ders & Çalışma Planı + 4 Yazılı Provası:** Hafta 8, 17, 26, 35'te 20 soruluk / 25 dk / 100 puanlık yazılı provaları, her haftada 5 soruluk kontrol (180 soru), not defteri odaklı 6 işaretlenebilir çalışma görevi ve "🚀 Haftaya Başla" hızlı geçiş butonu.
+- **Ünite Kelime Listesi (Ünite & Hafta Sıralı), Kelime Etkinlikleri & Kelime Kutusu:** Sonraki ünitenin haftalarını açan kümülatif kelime etkinlikleri + sağ/sol kenardaki 80+ ekstra çeşitli kelime ve listeden tek tıkla Kelime Kutusuna kaydetme.
+- **Yıllık İlerleme + 1. Dönem & 2. Dönem İlerleme Barları** ve tüm etkinliklerle dolan **8 Kademeli Ünvan Sistemi + Günlük Seri**.
+- **Tek Tıkla Öğrenci / Öğretmen / Veli Modları:** Öğretmen panelinde isim isim tüm sınıf tablosu, zaman damgalı aktivite günlüğü, not defteri/kelime kutusu/görev kontrolü ve **PDF rapor indirme**; Veli panelinde çocuk takip ekranı.

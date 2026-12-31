@@ -73,15 +73,12 @@
 
 ## 6. Hüseyin Batuhan Çırnaz — İngilizce Dersi Sorumlusu (`ders/eng`)
 - **Üye:** Hüseyin Batuhan Çırnaz (`@batuhancirnaz266`)
-- **Son Güncelleme:** 2026-12-24
-- **Durum:** Ses & Melodi, Hata Kutusu, 10 Soruluk Kontrol, Günlük Seri & Ünvanlar Eklendi
+- **Son Güncelleme:** 2026-12-31
+- **Durum:** Kapsamlı Yeni Sürüm Tamamlandı (Öğretmen/Veli, PDF, Yazılı Provaları, Kelime Kutusu & Etkinlik Kilidi)
 - **Yapılanlar:**
-  - `library/eng/engagentcore.md` oluşturuldu ve 3 PDF kaynağına (2026–2027 MEB 6. Sınıf Ders Kitabı, ÇKÇKL Workbook, Unit 3: Downtown) dayalı 8 temalık müfredat veri bankası (`library/eng/js/data-part1.js`, `data-part2.js`) hazırlandı.
-  - Ortak ASIES kitap teması (`web_sitesi/css/theme.css`, `paper-canvas.js`), `AsiesDB` ve `book-audio.js` ile tam uyumlu etkileşimli İngilizce sitesi (`library/eng/index.html`, `css/eng.css`, `js/eng-app.js`, `engnotes.html`) geliştirildi.
-  - Not defteri yan çekmecesi `[hidden]` kapanmama hatası düzeltildi ve `library/eng/js/eng-weeks-data.js` ile 36 haftalık ders & çalışma planı eklendi.
-  - Ana sitedeki **Ses & Melodi** (`book-audio.js` + `#audio-menu` popover) İngilizce sitesine entegre edildi.
-  - Yan kenardaki figür ve kelime kutucukları **aşağıdan yukarı** hareket edecek, değişirken eski kelimeler yukarıdan çıkıp tüm temalardan farklı yeni kelimeler alttan gelecek şekilde yenilendi.
-  - Üst bara interaktif **⚠️ Hata Kutusu** (yanlış yapılan tüm soruları otomatik kaydetme, kutu içinde tekrar çözme ve tek tek veya topluca kaldırma) eklendi.
-  - Tüm 8 temada **"Konuyu Öğrendim mi?"** soruları **3'ten 10'a** çıkarıldı (toplam 80 soru).
-  - **🔥 Günlük Seri** ve haftalık ilerleme + günlük seriye göre yükselen **8 kademeli Ünvan Sistemi** (`Kelime Kâşifi` → `İngilizce Baş Bilgesi`) eklendi.
-- **Sıradaki Adım:** Tarayıcıda yeni özellikleri test edip `.\scripts\asies-git.ps1 save` ile `ders/eng` dalına göndermek ve GitHub'da `main` dalına Pull Request açmak.
+  - `library/eng/js/eng-enrich-themes.js` ve `eng-enrich-weeks.js` eklendi: 4 etkinlik tamamen kilitsiz/serbest hâle getirildi ve tüm tema konu anlatımları (4 bölüm), özetleri (5 kart) ve 4 etkinliği (7 boşluk doldurma, 5 sürükleme, 7 seçenekli, 5 açık uçlu) zenginleştirildi.
+  - Konu Sonu Testleri her temada **20 soru / 15 dakika / 4 can** olarak güncellendi (toplam 160 soru); 36 Haftalık Plan hızlı kontrolleri **5 soruya** (toplam 180 soru) ve not defteri odaklı **6 işaretlenebilir çalışma görevine** çıkarıldı.
+  - `library/eng/js/eng-extra-data.js` ile 8., 17., 26. ve 35. haftalara **20 soruluk / 25 dk / 100 puanlık Yazılı Provaları** (80 soru), yan kenarlar için **80 ekstra çeşitli İngilizce kelime** ve öğretmen/veli demosu için örnek sınıf verileri eklendi.
+  - `library/eng/js/eng-portals.js` ile **📦 Kelime Kutusu**, **7. Sekme: Ünite & Hafta Sıralı Kümülatif Kelime Listesi + Sonraki Ünite Haftası Kilidi Açan Kelime Etkinliği**, tek tıkla **👩‍🏫 Öğretmen Paneli (isim isim takip tablosu, PDF rapor indirme, zaman damgalı aktivite günlüğü, not defteri / kelime kutusu / görev kontrolü)** ve **👨‍👩‍👧 Veli Takip Paneli** oluşturuldu.
+  - Dashboard'a **"🚀 Haftaya Başla"** butonu, **Yıllık İlerleme + 1. Dönem & 2. Dönem İlerleme Barları** ve tüm etkinliklerle dolan genişletilmiş **Ünvan Barı** eklendi.
+- **Sıradaki Adım:** Tarayıcıda Öğrenci, Öğretmen (PDF indirme) ve Veli modlarını test edip `.\scripts\asies-git.ps1 save` ile `ders/eng` dalına göndermek.

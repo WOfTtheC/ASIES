@@ -13,6 +13,10 @@
   <script src="js/data-part1.js" defer></script>
   <script src="js/data-part2.js" defer></script>
   <script src="js/eng-weeks-data.js" defer></script>
+  <script src="js/eng-enrich-themes.js" defer></script>
+  <script src="js/eng-enrich-weeks.js" defer></script>
+  <script src="js/eng-extra-data.js" defer></script>
+  <script src="js/eng-portals.js" defer></script>
   <script src="js/eng-app.js" defer></script>
 </head>
 <body>
@@ -59,6 +63,11 @@
         <a class="eng-icon-btn" href="../../web_sitesi/index.html" title="ASIES Ana Menü">
           <span>&larr; Ana Kitap</span>
         </a>
+        <div class="eng-role-switch" role="group" aria-label="Görünüm modu seçimi">
+          <button type="button" class="eng-role-btn is-active" data-role-switch="student">🎓 Öğrenci</button>
+          <button type="button" class="eng-role-btn" data-role-switch="teacher">👩‍🏫 Öğretmen</button>
+          <button type="button" class="eng-role-btn" data-role-switch="parent">👨‍👩‍👧 Veli</button>
+        </div>
         <button type="button" class="eng-icon-btn" id="audio-menu-btn" popovertarget="audio-menu" title="Ses ve Melodi Ayarları">
           <span aria-hidden="true">🎵</span>
           <span>Ses &amp; Melodi</span>
@@ -67,6 +76,11 @@
           <span aria-hidden="true">⚠️</span>
           <span>Hata Kutusu</span>
           <span class="eng-badge-count eng-badge-count--danger" id="eng-mistakes-count">0</span>
+        </button>
+        <button type="button" class="eng-icon-btn" id="open-wordbox-btn" title="Kaydettiğim Kelimeler (Kelime Kutusu)">
+          <span aria-hidden="true">📦</span>
+          <span>Kelime Kutusu</span>
+          <span class="eng-badge-count" id="eng-wordbox-count">0</span>
         </button>
         <button type="button" class="eng-icon-btn" id="theme-toggle-btn" aria-pressed="false" title="Aydınlık / Karanlık Mod">
           <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
@@ -91,21 +105,52 @@
       <button type="button" class="mini-action-btn" id="mini-ticker-next">Sonraki &rarr;</button>
     </div>
 
-    <!-- Sade Dashboard: Hoş Geldin + İlerleme Barı + 8 Tema Seçici -->
+    <!-- Öğretmen / Veli Portal Alanı (Mod Seçilince Açılır) -->
+    <section id="eng-portal-view" hidden aria-live="polite"></section>
+
+    <!-- Öğrenci Ana Çalışma Görünümü -->
+    <div id="student-main-view">
+    <!-- Sade Dashboard: Hoş Geldin + Haftaya Başla + Yıllık / 1. & 2. Dönem İlerleme + 8 Tema Seçici -->
     <section class="eng-dashboard" aria-label="Çalışma Özeti ve İlerleme">
       <div class="eng-dashboard__top">
         <div class="eng-dashboard__hello">
           <h2 id="eng-student-greeting">Hoş geldin! 6. Sınıf İngilizce seni bekliyor.</h2>
-          <p>Bir tema seç, konu anlatımını oku, etkinlikleri sırayla bitir ve süreli testi geç!</p>
+          <p>Bulunduğun haftadan hemen devam et, etkinlikleri dilediğin sırayla çöz ve ünvanını yükselt!</p>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="bookmark-pill bookmark-pill--accent start-week-cta" id="start-current-week-btn">
+              🚀 Haftaya Başla (1. Hafta)
+            </button>
+          </div>
         </div>
 
-        <div class="eng-progress-box" aria-label="Genel İlerleme">
+        <div class="eng-progress-box" aria-label="Yıllık ve Dönemlik İlerleme">
           <div class="eng-progress-box__row">
-            <span id="global-progress-detail">Genel İlerleme (0 / 48 adım)</span>
+            <span id="global-progress-detail">Yıllık İlerleme (0 / 96 adım)</span>
             <span class="eng-progress-box__pct" id="global-progress-pct">%0</span>
           </div>
           <div class="eng-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="global-progress-bar">
             <div class="eng-progress-fill" id="global-progress-fill"></div>
+          </div>
+
+          <div class="eng-term-bars">
+            <div class="eng-term-bar-item">
+              <div class="eng-term-bar-item__row">
+                <span>📘 1. Dönem</span>
+                <strong id="term1-progress-pct">%0</strong>
+              </div>
+              <div class="eng-progress-track eng-progress-track--sm">
+                <div class="eng-progress-fill" id="term1-progress-fill"></div>
+              </div>
+            </div>
+            <div class="eng-term-bar-item">
+              <div class="eng-term-bar-item__row">
+                <span>🌿 2. Dönem</span>
+                <strong id="term2-progress-pct">%0</strong>
+              </div>
+              <div class="eng-progress-track eng-progress-track--sm">
+                <div class="eng-progress-fill" id="term2-progress-fill"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -159,11 +204,11 @@
       </div>
     </section>
 
-    <!-- 6 Sade Çalışma Sekmesi -->
+    <!-- 7 Sade Çalışma Sekmesi -->
     <nav class="eng-tabs" id="eng-tabs" aria-label="Ünite bölümleri">
       <button type="button" class="eng-tab is-active" data-tab="lesson">
         <span class="eng-tab__dot" id="dot-lesson"></span>
-        <span>1. Konu Anlatımı &amp; Kontrol</span>
+        <span>1. Konu Anlatımı &amp; Kontrol (10)</span>
       </button>
       <button type="button" class="eng-tab" data-tab="summary">
         <span>2. Özet &amp; Anahtar Kelimeler</span>
@@ -173,15 +218,19 @@
       </button>
       <button type="button" class="eng-tab" data-tab="activities">
         <span class="eng-tab__dot" id="dot-activities"></span>
-        <span>4. Sıralı Etkinlikler (4)</span>
+        <span>4. Etkinlikler (4 — Serbest)</span>
       </button>
       <button type="button" class="eng-tab" data-tab="test">
         <span class="eng-tab__dot" id="dot-test"></span>
-        <span>5. Konu Sonu Testi (10 Soru)</span>
+        <span>5. Konu Sonu Testi (20 Soru)</span>
       </button>
       <button type="button" class="eng-tab" data-tab="roadmap">
         <span class="eng-tab__dot" id="dot-roadmap"></span>
         <span>6. 36 Haftalık Plan</span>
+      </button>
+      <button type="button" class="eng-tab" data-tab="vocab">
+        <span class="eng-tab__dot" id="dot-vocab"></span>
+        <span>7. Kelime Listesi &amp; Etkinlik</span>
       </button>
     </nav>
 
@@ -189,6 +238,7 @@
     <main id="eng-workspace" aria-live="polite">
       <!-- eng-app.js tarafından seçili sekme çizilir -->
     </main>
+    </div>
 
     <footer class="book-footer">
       <span>ASIES İngilizce • 2026–2027 MEB 6. Sınıf + ÇKÇKL + Downtown Müfredatı</span>
@@ -246,6 +296,31 @@
     </div>
 
     <div id="mistakes-list"></div>
+  </aside>
+
+  <!-- Kelime Kutusu Yan Paneli (Merak Edilen & Seçilen Kelimeler) -->
+  <div id="wordbox-backdrop" class="notes-drawer-backdrop" hidden></div>
+  <aside id="wordbox-drawer" class="notes-drawer mistakes-drawer" hidden aria-label="Kelime Kutusu">
+    <div class="notes-drawer__head">
+      <div>
+        <h3>📦 Kelime Kutusu</h3>
+        <p style="margin:3px 0 0;font-size:0.83rem;color:var(--ink-secondary);">
+          Sağ-sol kenardan ve Kelime Listesinden seçip kaydettiğin özel İngilizce kelimelerin burada toplanır.
+        </p>
+      </div>
+      <button type="button" class="notes-dialog__close" id="close-wordbox-btn" aria-label="Kelime kutusunu kapat">&times;</button>
+    </div>
+
+    <div class="mistakes-toolbar" style="flex-wrap:wrap;">
+      <span id="wordbox-summary-text" style="font-size:0.84rem;font-weight:700;color:var(--ink-secondary);">0 kelime</span>
+      <div style="display:flex;gap:5px;">
+        <button type="button" class="mini-action-btn is-active" data-wb-filter="all">Tümü</button>
+        <button type="button" class="mini-action-btn" data-wb-filter="learning">Çalışıyorum</button>
+        <button type="button" class="mini-action-btn" data-wb-filter="mastered">Öğrendim ✅</button>
+      </div>
+    </div>
+
+    <div id="wordbox-list"></div>
   </aside>
 
   <!-- Ünvan Yolculuğu Penceresi -->
