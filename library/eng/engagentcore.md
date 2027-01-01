@@ -18,8 +18,9 @@ library/eng/
     ├── data-part1.js        # Theme 1 – Theme 4 temel veri bankası
     ├── data-part2.js        # Theme 5 – Theme 8 temel veri bankası
     ├── eng-weeks-data.js    # 36 haftalık ders ve çalışma planı + 8 tema mührü
-    ├── eng-enrich-themes.js # Konu sonu testlerini 20 soruya çıkarma + zenginleştirilmiş konu, özet ve etkinlikler
-    ├── eng-enrich-weeks.js  # 36 haftanın 5 soruluk hızlı kontrolleri (180 soru) + not defteri odaklı 6 haftalık görev
+    ├── eng-enrich-themes.js     # Konu sonu testlerini 20 soruya çıkarma + zenginleştirilmiş konu, özet ve etkinlikler
+    ├── eng-enrich-activities.js # 4 etkinliği büyütme (10 boşluk doldurma, 8 sürükleme, 10 seçenekli, 7 açık uçlu = 280 madde)
+    ├── eng-enrich-weeks.js      # 36 haftanın 5 soruluk hızlı kontrolleri (180 soru) + not defteri odaklı 6 haftalık görev
     ├── eng-extra-data.js    # 4 adet 20 soruluk (25 dk / 100 puan) Yazılı Provası + 80 ekstra kenar kelimesi + örnek sınıf verisi
     ├── eng-portals.js       # Kelime Kutusu, Ünite Kelime Listesi/Etkinliği kilidi, Yazılı Provası, Öğretmen (PDF) & Veli Panelleri
     └── eng-app.js           # Ana uygulama motoru, Yıllık/1.-2. Dönem barları, Haftaya Başla, Hata Kutusu, Seri/Ünvan ve AsiesDB senkronizasyonu
@@ -38,7 +39,9 @@ library/eng/
 - **Ana Site Ses & Melodi Entegrasyonu:** `book-audio.js` ile 5 çalışma melodisi, ses yüksekliği ayarı, müzik ve sayfa sesi kontrolleri.
 - **Özet Bilgi (Konu Seçmeli) & Anahtar Kelimeler** (sesli telaffuz + tek tıkla not alma)
 - **Tıklanabilir Kelimeli Ünite Paragrafı** + **İnteraktif Cümle-Seçmeli Paragraf Oluşturucu**
-- **Kilitsiz Serbest 4 Etkinlik:** Boşluk Doldurma (7), Kelime Sürükleme (5), Seçenekli (7), Açık Uçlu Yazma (5) — öğrenci istediği sırayla yapabilir.
+- **Sıralı Kilit Sistemi + 🔓 Serbest Gezinme Modu:** Üniteler (Theme 1→8), haftalar (1→36) ve 4 etkinlik (Boşluk Doldurma 10, Kelime Sürükleme 8, Seçenekli 10, Açık Uçlu 7 = 280 madde) sırayla kilitlidir; tek tıkla açılan **Serbest Gezinme Modu** tüm kilitleri açar ve çözümler yine kaydedilir.
+- **⭐ Prestij Puanı & 👑 Örnek Öğrenci Sistemi:** İlk seferde doğru her soru **+10 Prestij**, doğru etkinlik maddesi **+5 Prestij**, Hata Kutusundan telafi edilip doğru çözülen soru **+4 Prestij** kazandırır; sınıf lideri **👑 Örnek Öğrenci** seçilir ve Öğrenci, Öğretmen, Veli panellerinde görünür.
+- **🎯 Soru & Etkinlik Doğruluk Oranları:** Öğretmen (tablo + PDF rapor + öğrenci detayı) ve Veli panellerinde öğrencinin soru ve etkinlik doğru yanıtlama yüzdeleri ayrı ayrı takip edilir.
 - **Konu Sonu 20 Soruluk Süreli Test:** 15:00 geri sayım + 4 can — 4. yanlışta veya süre bitiminde bomba patlama animasyonu + çözümler + baştan başlama.
 - **36 Haftalık Ders & Çalışma Planı + 4 Yazılı Provası:** Hafta 8, 17, 26, 35'te 20 soruluk / 25 dk / 100 puanlık yazılı provaları, her haftada 5 soruluk kontrol (180 soru), not defteri odaklı 6 işaretlenebilir çalışma görevi ve "🚀 Haftaya Başla" hızlı geçiş butonu.
 - **Ünite Kelime Listesi (Ünite & Hafta Sıralı), Kelime Etkinlikleri & Kelime Kutusu:** Sonraki ünitenin haftalarını açan kümülatif kelime etkinlikleri + sağ/sol kenardaki 80+ ekstra çeşitli kelime ve listeden tek tıkla Kelime Kutusuna kaydetme.

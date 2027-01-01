@@ -14,6 +14,7 @@
   <script src="js/data-part2.js" defer></script>
   <script src="js/eng-weeks-data.js" defer></script>
   <script src="js/eng-enrich-themes.js" defer></script>
+  <script src="js/eng-enrich-activities.js" defer></script>
   <script src="js/eng-enrich-weeks.js" defer></script>
   <script src="js/eng-extra-data.js" defer></script>
   <script src="js/eng-portals.js" defer></script>
@@ -68,6 +69,10 @@
           <button type="button" class="eng-role-btn" data-role-switch="teacher">👩‍🏫 Öğretmen</button>
           <button type="button" class="eng-role-btn" data-role-switch="parent">👨‍👩‍👧 Veli</button>
         </div>
+        <button type="button" class="eng-icon-btn eng-icon-btn--free" id="free-explore-btn" aria-pressed="false" title="Açıldığında kilitli tüm üniteler, haftalar ve etkinlikler açılır">
+          <span id="free-explore-icon" aria-hidden="true">🔒</span>
+          <span id="free-explore-label">Serbest Gezinme: Kapalı</span>
+        </button>
         <button type="button" class="eng-icon-btn" id="audio-menu-btn" popovertarget="audio-menu" title="Ses ve Melodi Ayarları">
           <span aria-hidden="true">🎵</span>
           <span>Ses &amp; Melodi</span>
@@ -155,14 +160,23 @@
         </div>
       </div>
 
-      <!-- Günlük Seri & Haftalık İlerlemeye Bağlı Ünvan Şeridi -->
-      <div class="eng-gamify-bar" aria-label="Günlük seri ve öğrenci ünvanı">
+      <!-- Günlük Seri, Prestij & Örnek Öğrenci ve Ünvan Şeridi -->
+      <div class="eng-gamify-bar" aria-label="Günlük seri, prestij ve öğrenci ünvanı">
         <div class="gamify-streak-card" id="eng-streak-card" title="Her gün giriş yapıp çalışarak günlük serini büyüt!">
           <span class="gamify-streak-card__flame" aria-hidden="true">🔥</span>
           <div>
             <strong id="eng-streak-days">1 Günlük Seri</strong>
             <span id="eng-streak-best">En iyi seri: 1 gün • Bugün aktif</span>
           </div>
+        </div>
+
+        <div class="gamify-streak-card gamify-prestige-card" id="eng-prestige-card" title="Her doğru soru +10, doğru etkinlik +5, Hata Kutusundan telafi +4 Prestij kazandırır!">
+          <span class="gamify-streak-card__flame" aria-hidden="true">⭐</span>
+          <div style="flex:1;min-width:0;">
+            <strong id="eng-prestige-total">0 Prestij Puanı</strong>
+            <span id="eng-model-student-sub">👑 Örnek Öğrenci: —</span>
+          </div>
+          <button type="button" class="mini-action-btn" id="open-prestige-btn">🏆 Sınıf</button>
         </div>
 
         <div class="gamify-rank-card">
@@ -218,7 +232,7 @@
       </button>
       <button type="button" class="eng-tab" data-tab="activities">
         <span class="eng-tab__dot" id="dot-activities"></span>
-        <span>4. Etkinlikler (4 — Serbest)</span>
+        <span>4. Sıralı Etkinlikler (4)</span>
       </button>
       <button type="button" class="eng-tab" data-tab="test">
         <span class="eng-tab__dot" id="dot-test"></span>
@@ -336,6 +350,21 @@
       <button type="button" class="notes-dialog__close" id="close-ranks-btn" aria-label="Ünvan penceresini kapat">&times;</button>
     </div>
     <div id="ranks-modal-body"></div>
+  </section>
+
+  <!-- Sınıf Prestij Tablosu & Örnek Öğrenci Penceresi -->
+  <div id="prestige-backdrop" class="notes-drawer-backdrop" hidden></div>
+  <section id="prestige-modal" class="ranks-modal" hidden role="dialog" aria-label="Sınıf Prestij Tablosu ve Örnek Öğrenci">
+    <div class="notes-drawer__head">
+      <div>
+        <h3>🏆 Sınıf Prestij Tablosu &amp; 👑 Örnek Öğrenci</h3>
+        <p style="margin:3px 0 0;font-size:0.83rem;color:var(--ink-secondary);">
+          En yüksek Prestij Puanına ulaşan öğrenci sınıfın <strong>Örnek Öğrencisi</strong> seçilir!
+        </p>
+      </div>
+      <button type="button" class="notes-dialog__close" id="close-prestige-btn" aria-label="Prestij tablosunu kapat">&times;</button>
+    </div>
+    <div id="prestige-modal-body"></div>
   </section>
 
   <!-- Ana Sitedeki Ses & Melodi Kontrol Menüsü (Native Popover — book-audio.js) -->

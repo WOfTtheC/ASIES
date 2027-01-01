@@ -10,6 +10,12 @@
   const EXAMS_KEY = 'asies_v1_eng_exams';
   const TASKS_KEY = 'asies_v1_eng_tasks';
   const LOG_KEY = 'asies_v1_eng_activity_log';
+  const PRESTIGE_KEY = 'asies_v1_eng_prestige';
+  const STATS_KEY = 'asies_v1_eng_stats';
+
+  const DIRECT_QUESTION_PRESTIGE = 10;
+  const DIRECT_ACTIVITY_PRESTIGE = 5;
+  const MISTAKE_FIX_PRESTIGE = 4;
 
   let ctx = null; // eng-app.js tarafından init(context) ile bağlanır
 
@@ -22,6 +28,8 @@
     activeExam: null,     // { week, answers: {}, timeLeft, timerId, submitted }
     tasksDone: {},        // { 'w1_t1': '2026-12-31 18:10', ... }
     activityLog: [],      // [{ time, action, detail, score }]
+    prestige: { total: 0, directCorrect: 0, mistakeFixed: 0, awardedIds: {} },
+    stats: { qCorrect: 0, qTotal: 0, actCorrect: 0, actTotal: 0 },
     selectedStudentId: 'active_student',
     teacherSubTab: 'log', // 'log' | 'notes' | 'wordbox' | 'tasks'
     selectedChildId: 'active_student'
@@ -66,6 +74,75 @@
     portalState.tasksDone = readJson(TASKS_KEY, {});
     portalState.activityLog = readJson(LOG_KEY, []);
     if (!Array.isArray(portalState.activityLog)) portalState.activityLog = [];
+
+    const p = readJson(PRESTIGE_KEY, null);
+    portalState.prestige = (p && typeof p === 'object')
+      ? {
+          total: Number(p.total) || 0,
+          directCorrect: Number(p.directCorrect) || 0,
+          mistakeFixed: Number(p.mistakeFixed) || 0,
+          awardedIds: (p.awardedIds && typeof p.awardedIds === 'object') ? p.awardedIds : {}
+        }
+      : { total: 0, directCorrect: 0, mistakeFixed: 0, awardedIds: {} };
+
+    const st = readJson(STATS_KEY, null);
+    portalState.stats = (st && typeof st === 'object')
+      ? {
+          qCorrect: Number(st.qCorrect) || 0,
+          qTotal: Number(st.qTotal) || 0,
+          actCorrect: Number(st.actCorrect) || 0,
+          actTotal: Number(st.actTotal) || 0
+        }
+      : { qCorrect: 0, qTotal: 0, actCorrect: 0, actTotal: 0 };
+  }
+
+  function savePrestige() {
+    writeJson(PRESTIGE_KEY, portalState.prestige);
+  }
+
+  function saveStats() {
+    writeJson(STATS_KEY, portalState.stats);
+  }
+
+  // İlk seferde doğru yapılan soru (+10) veya etkinlik maddesi (+5) için Prestij Puanı
+  function awardDirectPrestige(itemId, isActivity) {
+    if (!itemId) return 0;
+    if (portalState.prestige.awardedIds[itemId]) return 0;
+    const pts = isActivity ? DIRECT_ACTIVITY_PRESTIGE : DIRECT_QUESTION_PRESTIGE;
+    portalState.prestige.awardedIds[itemId] = 'direct';
+    portalState.prestige.total += pts;
+    portalState.prestige.directCorrect += 1;
+    savePrestige();
+    return pts;
+  }
+
+  // Hata Kutusundan sonradan doğru çözülen soru için daha az (+4) Prestij Puanı
+  function awardMistakeFixPrestige(mistakeId) {
+    if (!mistakeId) return 0;
+    if (portalState.prestige.awardedIds[mistakeId]) return 0;
+    portalState.prestige.awardedIds[mistakeId] = 'mistake';
+    portalState.prestige.total += MISTAKE_FIX_PRESTIGE;
+    portalState.prestige.mistakeFixed += 1;
+    savePrestige();
+    logActivity('Hata Telafisi', 'Hata Kutusundan bir soru doğru çözüldü', '+' + MISTAKE_FIX_PRESTIGE + ' Prestij');
+    return MISTAKE_FIX_PRESTIGE;
+  }
+
+  function recordQuestionAccuracy(correctDelta, totalDelta) {
+    portalState.stats.qCorrect += Number(correctDelta) || 0;
+    portalState.stats.qTotal += Number(totalDelta) || 0;
+    saveStats();
+  }
+
+  function recordActivityAccuracy(correctDelta, totalDelta) {
+    portalState.stats.actCorrect += Number(correctDelta) || 0;
+    portalState.stats.actTotal += Number(totalDelta) || 0;
+    saveStats();
+  }
+
+  function getAccuracyPct(correct, total) {
+    if (!total || total <= 0) return null;
+    return Math.round((correct / total) * 100);
   }
 
   function logActivity(action, detail, score) {
@@ -243,13 +320,45 @@
   }
 
   /* ========================================================================
-     2. ÜNİTE KELİME LİSTESİ (HAFTA & ÜNİTE SIRALI) + KELİME ETKİNLİĞİ KİLİDİ
+     2. ÜNİTE & HAFTA SIRALI KİLİT KURALLARI + KELİME LİSTESİ & ETKİNLİKLERİ
      ======================================================================== */
 
+  function isUnitFullyCompleted(themeNumber) {
+    if (!ctx || themeNumber < 1) return true;
+    const themeId = 'theme-' + themeNumber;
+    const allMilestonesDone = ctx.countThemeDone(themeId) >= 6;
+    const vocabDone = Boolean(portalState.vocabGates[themeId]);
+    const themeWeeks = (ctx.state.weeks || []).filter(function (w) { return w.themeNumber === themeNumber; });
+    const allWeeksDone = themeWeeks.length > 0 && themeWeeks.every(function (w) { return Boolean(ctx.state.weeksDone[w.week]); });
+    return allMilestonesDone && vocabDone && allWeeksDone;
+  }
+
+  function getUnitMissingReasons(themeNumber) {
+    if (!ctx || themeNumber < 1) return [];
+    const themeId = 'theme-' + themeNumber;
+    const missing = [];
+    const doneSteps = ctx.countThemeDone(themeId);
+    if (doneSteps < 6) missing.push('THEME ' + themeNumber + ' içerikleri (' + doneSteps + '/6 görev: Konu Kontrolü, 4 Etkinlik, Süreli Test)');
+    if (!portalState.vocabGates[themeId]) missing.push('THEME ' + themeNumber + ' Kelime Etkinliği (7. Sekme)');
+    const themeWeeks = (ctx.state.weeks || []).filter(function (w) { return w.themeNumber === themeNumber; });
+    const doneWeeks = themeWeeks.filter(function (w) { return Boolean(ctx.state.weeksDone[w.week]); }).length;
+    if (doneWeeks < themeWeeks.length) missing.push('THEME ' + themeNumber + ' haftaları (' + doneWeeks + '/' + themeWeeks.length + ' hafta)');
+    return missing;
+  }
+
+  function isThemeUnlocked(themeNumber) {
+    if (ctx && ctx.state.freeExplore) return true;
+    if (!themeNumber || themeNumber <= 1) return true;
+    return isUnitFullyCompleted(themeNumber - 1);
+  }
+
   function isWeekUnlockedByVocab(weekObj) {
-    if (!weekObj || weekObj.themeNumber <= 1) return true;
-    const prevThemeId = 'theme-' + (weekObj.themeNumber - 1);
-    return Boolean(portalState.vocabGates[prevThemeId]);
+    if (!weekObj) return true;
+    if (ctx && ctx.state.freeExplore) return true;
+    if (weekObj.week <= 1) return true;
+    const prevWeekDone = Boolean(ctx && ctx.state.weeksDone[weekObj.week - 1]);
+    const themeOpen = isThemeUnlocked(weekObj.themeNumber);
+    return prevWeekDone && themeOpen;
   }
 
   function getCumulativeWordsGrouped(upToThemeNumber) {
@@ -532,9 +641,11 @@
         }
         vSess.submitted = true;
         let okCount = 0;
+        let gainedPrestige = 0;
         vSess.questions.forEach(function (qItem, qIdx) {
           if (vSess.answers[qIdx] === qItem.answer) {
             okCount++;
+            gainedPrestige += awardDirectPrestige(qItem.id, false);
           } else if (ctx) {
             ctx.recordMistake({
               id: qItem.id,
@@ -547,21 +658,24 @@
             });
           }
         });
+        recordQuestionAccuracy(okCount, vSess.questions.length);
 
         const passed = okCount >= 7;
         if (passed) {
           portalState.vocabGates[theme.id] = true;
           writeJson(VOCAB_GATE_KEY, portalState.vocabGates);
-          logActivity('Kelime Etkinliği', theme.code + ' ünite kelime etkinliği geçildi', okCount + '/' + vSess.questions.length);
+          logActivity('Kelime Etkinliği', theme.code + ' ünite kelime etkinliği geçildi', okCount + '/' + vSess.questions.length + (gainedPrestige ? ' (+' + gainedPrestige + 'P)' : ''));
           if (ctx) {
             ctx.playSfx('ok');
+            ctx.renderThemeStrip();
             ctx.renderProgressUI();
             ctx.renderGamifyUI(true);
-            ctx.showToast('🔓 Tebrikler! ' + theme.code + ' Kelime Etkinliği tamamlandı!');
+            ctx.showToast('🔓 Tebrikler! ' + theme.code + ' Kelime Etkinliği tamamlandı!' + (gainedPrestige ? ' +' + gainedPrestige + ' Prestij ⭐' : ''));
           }
         } else if (ctx) {
           ctx.playSfx('wrong');
-          ctx.showToast('En az 7 doğru gerekli — yanlışlarını Hata Kutusunda görebilirsin.');
+          ctx.renderGamifyUI(false);
+          ctx.showToast('En az 7 doğru gerekli — yanlışlarını Hata Kutusundan çözerek +4 Prestij kazanabilirsin.');
         }
         if (ctx) ctx.renderWorkspace();
       });
@@ -641,13 +755,16 @@
     ae.timedOut = Boolean(timedOut);
 
     let correct = 0;
+    let gainedPrestige = 0;
     exam.questions.forEach(function (qItem, idx) {
       const chosen = ae.answers[idx];
+      const qId = exam.id + '_q' + idx;
       if (chosen === qItem.answer) {
         correct++;
+        gainedPrestige += awardDirectPrestige(qId, false);
       } else if (ctx) {
         ctx.recordMistake({
-          id: exam.id + '_q' + idx,
+          id: qId,
           source: exam.title + ' (Soru ' + (idx + 1) + ')',
           q: qItem.q,
           options: qItem.options,
@@ -657,6 +774,7 @@
         });
       }
     });
+    recordQuestionAccuracy(correct, exam.questions.length);
 
     const score = Math.round((correct / exam.questions.length) * 100);
     const prevBest = portalState.examsDone[ae.week] ? portalState.examsDone[ae.week].score : 0;
@@ -668,13 +786,13 @@
       date: nowFormatted()
     };
     writeJson(EXAMS_KEY, portalState.examsDone);
-    logActivity('Yazılı Provası', exam.title + ' tamamlandı', score + '/100');
+    logActivity('Yazılı Provası', exam.title + ' tamamlandı', score + '/100' + (gainedPrestige ? ' (+' + gainedPrestige + 'P)' : ''));
 
     if (ctx) {
       ctx.playSfx(score >= 70 ? 'ok' : 'wrong');
       ctx.renderProgressUI();
       ctx.renderGamifyUI(true);
-      ctx.showToast(exam.title + ' bitti! Puanın: ' + score + '/100 📝');
+      ctx.showToast(exam.title + ' bitti! Puanın: ' + score + '/100' + (gainedPrestige ? ' • +' + gainedPrestige + ' Prestij ⭐' : ''));
       ctx.renderWorkspace();
     }
   }
@@ -858,6 +976,17 @@
       isLive: true,
       name: activeName,
       grade: activeGrade,
+      prestige: {
+        total: portalState.prestige.total,
+        directCorrect: portalState.prestige.directCorrect,
+        mistakeFixed: portalState.prestige.mistakeFixed
+      },
+      stats: {
+        qCorrect: portalState.stats.qCorrect,
+        qTotal: portalState.stats.qTotal,
+        actCorrect: portalState.stats.actCorrect,
+        actTotal: portalState.stats.actTotal
+      },
       streak: ctx ? ctx.state.streak : { currentStreak: 1, bestStreak: 1, totalDays: 1 },
       weeksDone: activeWeeksDoneArr,
       vocabGates: activeVocabGatesArr,
@@ -878,6 +1007,88 @@
 
     const demos = (global.ENG_DEMO_STUDENTS || []).map(function (d) { return Object.assign({ isLive: false }, d); });
     return [activeRecord].concat(demos);
+  }
+
+  function getPrestigeLeaderboard() {
+    const list = buildStudentSnapshotList().map(function (stu) {
+      const m = calcStudentMetrics(stu);
+      return {
+        student: stu,
+        metrics: m,
+        prestige: (stu.prestige && stu.prestige.total) || 0
+      };
+    });
+    list.sort(function (a, b) { return b.prestige - a.prestige; });
+    list.forEach(function (entry, idx) {
+      entry.position = idx + 1;
+      entry.isModelStudent = idx === 0 && entry.prestige > 0;
+    });
+    return list;
+  }
+
+  function renderPrestigeModal() {
+    const body = document.getElementById('prestige-modal-body');
+    if (!body) return;
+    const board = getPrestigeLeaderboard();
+    const modelEntry = board[0];
+
+    const rowsHtml = board.map(function (entry) {
+      const stu = entry.student;
+      const p = stu.prestige || { total: 0, directCorrect: 0, mistakeFixed: 0 };
+      const medal = entry.position === 1 ? '👑' : (entry.position === 2 ? '🥈' : (entry.position === 3 ? '🥉' : '#' + entry.position));
+      return (
+        '<div class="rank-tier-item is-unlocked' + (entry.isModelStudent ? ' is-current' : '') + '">' +
+          '<div class="rank-tier-item__left">' +
+            '<span class="rank-tier-item__icon" aria-hidden="true">' + medal + '</span>' +
+            '<div>' +
+              '<span class="rank-tier-item__title">' + esc(stu.name) + ' (' + esc(stu.grade) + ')' +
+                (stu.isLive ? ' <span class="unit-badge">Sen</span>' : '') +
+                (entry.isModelStudent ? ' <span class="unit-badge unit-badge--gold">👑 Örnek Öğrenci</span>' : '') +
+              '</span>' +
+              '<span class="rank-tier-item__desc">Direkt Doğru: ' + p.directCorrect + ' • Hata Kutusu Telafisi: ' + p.mistakeFixed + ' • Ünvan: ' + entry.metrics.rank.icon + ' ' + esc(entry.metrics.rank.title) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<span class="unit-badge unit-badge--gold">⭐ ' + p.total + ' Prestij</span>' +
+        '</div>'
+      );
+    }).join('');
+
+    body.innerHTML =
+      '<div class="grammar-formula" style="margin-top:0;margin-bottom:14px;">' +
+        '⭐ İlk seferde doğru soru: <strong>+10 Prestij</strong> • Doğru etkinlik maddesi: <strong>+5 Prestij</strong> • Hata Kutusundan telafi: <strong>+4 Prestij</strong>' +
+      '</div>' +
+      (modelEntry && modelEntry.isModelStudent
+        ? '<div class="review-box review-box--success" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' (<strong>' + modelEntry.prestige + ' Prestij Puanı</strong>)</div>'
+        : '') +
+      '<div class="rank-tier-list">' + rowsHtml + '</div>';
+  }
+
+  function initPrestigeModal() {
+    const openBtn = document.getElementById('open-prestige-btn');
+    const closeBtn = document.getElementById('close-prestige-btn');
+    const backdrop = document.getElementById('prestige-backdrop');
+    const modal = document.getElementById('prestige-modal');
+
+    function openM() {
+      renderPrestigeModal();
+      if (backdrop) backdrop.hidden = false;
+      if (modal) modal.hidden = false;
+    }
+
+    function closeM() {
+      if (backdrop) backdrop.hidden = true;
+      if (modal) modal.hidden = true;
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openM);
+    if (closeBtn) closeBtn.addEventListener('click', closeM);
+    if (backdrop) backdrop.addEventListener('click', closeM);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && !modal.hidden) {
+        closeM();
+      }
+    });
   }
 
   function calcStudentMetrics(stu) {
@@ -907,6 +1118,11 @@
     });
 
     const lastAct = (stu.activityLog && stu.activityLog[0]) ? stu.activityLog[0].time : 'Henüz yok';
+    const st = stu.stats || { qCorrect: 0, qTotal: 0, actCorrect: 0, actTotal: 0 };
+    const qAccPct = getAccuracyPct(st.qCorrect, st.qTotal);
+    const actAccPct = getAccuracyPct(st.actCorrect, st.actTotal);
+    const prestigeTotal = (stu.prestige && stu.prestige.total) || 0;
+
     return {
       t1Weeks: t1Weeks,
       t2Weeks: t2Weeks,
@@ -917,33 +1133,45 @@
       examAvg: examAvg,
       points: points,
       rank: rank,
-      lastAct: lastAct
+      lastAct: lastAct,
+      prestigeTotal: prestigeTotal,
+      qCorrect: st.qCorrect || 0,
+      qTotal: st.qTotal || 0,
+      qAccPct: qAccPct,
+      actCorrect: st.actCorrect || 0,
+      actTotal: st.actTotal || 0,
+      actAccPct: actAccPct
     };
   }
 
   function exportTeacherReportPDF(students) {
     const nowStr = nowFormatted();
+    const board = getPrestigeLeaderboard();
+    const modelStuId = (board[0] && board[0].isModelStudent) ? board[0].student.id : null;
+
     const rowsHtml = students.map(function (stu) {
       const m = calcStudentMetrics(stu);
+      const isModel = stu.id === modelStuId;
       const examSummary = Object.keys(stu.examsDone || {}).length
         ? Object.keys(stu.examsDone).map(function (wk) { return 'H' + wk + ': ' + stu.examsDone[wk].score; }).join(' | ')
         : '—';
-      const missingWeeks = 36 - stu.weeksDone.length;
+      const qAccText = m.qAccPct !== null ? ('%' + m.qAccPct + ' (' + m.qCorrect + '/' + m.qTotal + ')') : '—';
+      const actAccText = m.actAccPct !== null ? ('%' + m.actAccPct + ' (' + m.actCorrect + '/' + m.actTotal + ')') : '—';
       return (
         '<tr>' +
-          '<td><strong>' + esc(stu.name) + '</strong>' + (stu.isLive ? ' (Aktif)' : '') + '</td>' +
+          '<td><strong>' + esc(stu.name) + '</strong>' + (stu.isLive ? ' (Aktif)' : '') + (isModel ? ' — 👑 Örnek Öğrenci' : '') + '</td>' +
           '<td>' + esc(stu.grade) + '</td>' +
+          '<td><strong>' + m.prestigeTotal + '</strong></td>' +
+          '<td>' + esc(qAccText) + '</td>' +
+          '<td>' + esc(actAccText) + '</td>' +
           '<td>%' + m.annualPct + ' (' + stu.weeksDone.length + '/36)</td>' +
-          '<td>%' + m.term1Pct + '</td>' +
-          '<td>%' + m.term2Pct + '</td>' +
+          '<td>%' + m.term1Pct + ' / %' + m.term2Pct + '</td>' +
           '<td>' + (stu.vocabGates ? stu.vocabGates.length : 0) + '/8</td>' +
           '<td>' + esc(examSummary) + '</td>' +
-          '<td>' + (stu.tasksDone ? stu.tasksDone.length : 0) + ' görev</td>' +
-          '<td>' + (stu.notes ? stu.notes.length : 0) + ' not</td>' +
-          '<td>' + (stu.wordBox ? stu.wordBox.length : 0) + ' kelime</td>' +
+          '<td>' + (stu.tasksDone ? stu.tasksDone.length : 0) + '</td>' +
+          '<td>' + (stu.notes ? stu.notes.length : 0) + ' / ' + (stu.wordBox ? stu.wordBox.length : 0) + '</td>' +
           '<td>' + ((stu.streak && stu.streak.currentStreak) || 1) + ' gün</td>' +
           '<td>' + esc(m.rank.title) + '</td>' +
-          '<td>' + missingWeeks + ' hafta kaldı</td>' +
           '<td>' + esc(m.lastAct) + '</td>' +
         '</tr>'
       );
@@ -998,9 +1226,9 @@
         '<h1>ASIES 6. Sınıf İngilizce — Öğretmen Öğrenci Takip Tablosu</h1>' +
         '<p class="meta">Rapor Tarihi: ' + esc(nowStr) + ' • Toplam Öğrenci: ' + students.length + '</p>' +
         '<table><thead><tr>' +
-          '<th>Öğrenci</th><th>Sınıf</th><th>Yıllık</th><th>1. Dönem</th><th>2. Dönem</th>' +
-          '<th>Kelime Etk.</th><th>Yazılı Provaları</th><th>Görevler</th><th>Notlar</th>' +
-          '<th>Kelime Kutusu</th><th>Seri</th><th>Ünvan</th><th>Kalan</th><th>Son Etkinlik</th>' +
+          '<th>Öğrenci</th><th>Sınıf</th><th>Prestij</th><th>Soru Doğruluk</th><th>Etkinlik Doğruluk</th>' +
+          '<th>Yıllık</th><th>1.D / 2.D</th><th>Kelime Etk.</th><th>Yazılılar</th>' +
+          '<th>Görev</th><th>Not / K.Kutusu</th><th>Seri</th><th>Ünvan</th><th>Son Etkinlik</th>' +
         '</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
         '<h2 style="font-size:13pt;margin:14px 0 8px;color:#3A3428;">Öğrenci Bazlı Aktivite, Not Defteri ve Kelime Kutusu Detayları</h2>' +
         detailBlocks +
@@ -1028,29 +1256,35 @@
 
   function renderTeacherPortal(container) {
     const students = buildStudentSnapshotList();
+    const board = getPrestigeLeaderboard();
+    const modelEntry = board[0] && board[0].isModelStudent ? board[0] : null;
     const selected = students.find(function (s) { return s.id === portalState.selectedStudentId; }) || students[0];
     portalState.selectedStudentId = selected.id;
+    const selMetrics = calcStudentMetrics(selected);
     const weeks = (ctx && ctx.state.weeks) || [];
 
     const rowsHtml = students.map(function (stu) {
       const m = calcStudentMetrics(stu);
       const isSel = stu.id === selected.id;
+      const isModel = modelEntry && modelEntry.student.id === stu.id;
       const examText = m.examCount ? (m.examCount + '/4 (Ort: ' + m.examAvg + ')') : '0/4';
+      const qAccTxt = m.qAccPct !== null ? ('%' + m.qAccPct + ' (' + m.qCorrect + '/' + m.qTotal + ')') : '—';
+      const actAccTxt = m.actAccPct !== null ? ('%' + m.actAccPct + ' (' + m.actCorrect + '/' + m.actTotal + ')') : '—';
       return (
         '<tr class="' + (isSel ? 'is-selected-row' : '') + '" data-t-stu="' + esc(stu.id) + '">' +
-          '<td><strong>' + esc(stu.name) + '</strong>' + (stu.isLive ? ' <span class="unit-badge">Canlı</span>' : '') + '</td>' +
+          '<td><strong>' + esc(stu.name) + '</strong>' + (stu.isLive ? ' <span class="unit-badge">Canlı</span>' : '') + (isModel ? ' <span class="unit-badge unit-badge--gold">👑 Örnek</span>' : '') + '</td>' +
           '<td>' + esc(stu.grade) + '</td>' +
+          '<td><strong>⭐ ' + m.prestigeTotal + '</strong></td>' +
+          '<td><strong>' + esc(qAccTxt) + '</strong></td>' +
+          '<td><strong>' + esc(actAccTxt) + '</strong></td>' +
           '<td><strong>%' + m.annualPct + '</strong> (' + stu.weeksDone.length + '/36)</td>' +
-          '<td>%' + m.term1Pct + '</td>' +
-          '<td>%' + m.term2Pct + '</td>' +
+          '<td>%' + m.term1Pct + ' / %' + m.term2Pct + '</td>' +
           '<td>' + (stu.vocabGates ? stu.vocabGates.length : 0) + '/8</td>' +
           '<td>' + esc(examText) + '</td>' +
           '<td>' + (stu.tasksDone ? stu.tasksDone.length : 0) + '</td>' +
-          '<td>' + (stu.notes ? stu.notes.length : 0) + '</td>' +
-          '<td>' + (stu.wordBox ? stu.wordBox.length : 0) + '</td>' +
+          '<td>' + (stu.notes ? stu.notes.length : 0) + ' / ' + (stu.wordBox ? stu.wordBox.length : 0) + '</td>' +
           '<td>🔥 ' + ((stu.streak && stu.streak.currentStreak) || 1) + '</td>' +
           '<td>' + m.rank.icon + ' ' + esc(m.rank.title) + '</td>' +
-          '<td style="font-size:0.78rem;">' + esc(m.lastAct) + '</td>' +
           '<td><button type="button" class="mini-action-btn" data-t-inspect="' + esc(stu.id) + '">İncele</button></td>' +
         '</tr>'
       );
@@ -1131,12 +1365,15 @@
             '<button type="button" class="bookmark-pill" id="teacher-back-student-btn">🎓 Öğrenci Görünümüne Dön</button>' +
           '</div>' +
         '</div>' +
+        (modelEntry
+          ? '<div class="review-box review-box--success" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' (' + esc(modelEntry.student.grade) + ') — <strong>⭐ ' + modelEntry.prestige + ' Prestij Puanı</strong></div>'
+          : '') +
         '<div class="teacher-table-wrap">' +
           '<table class="teacher-table">' +
             '<thead><tr>' +
-              '<th>Öğrenci Adı</th><th>Sınıf</th><th>Yıllık</th><th>1. D.</th><th>2. D.</th>' +
-              '<th>Kelime Etk.</th><th>Yazılılar</th><th>Görev</th><th>Not</th><th>Kelime K.</th>' +
-              '<th>Seri</th><th>Ünvan</th><th>Son Etkinlik</th><th>Detay</th>' +
+              '<th>Öğrenci Adı</th><th>Sınıf</th><th>Prestij</th><th>Soru Doğruluk</th><th>Etkinlik Doğruluk</th>' +
+              '<th>Yıllık</th><th>1.D / 2.D</th><th>Kelime Etk.</th><th>Yazılılar</th>' +
+              '<th>Görev</th><th>Not / K.K.</th><th>Seri</th><th>Ünvan</th><th>Detay</th>' +
             '</tr></thead>' +
             '<tbody>' + rowsHtml + '</tbody>' +
           '</table>' +
@@ -1147,7 +1384,11 @@
         '<div class="roadmap-head">' +
           '<div>' +
             '<h3>🔎 Öğrenci Detayı: ' + esc(selected.name) + ' (' + esc(selected.grade) + ')</h3>' +
-            '<p class="eng-card__lead" style="margin-bottom:0;">Aşağıdaki sekmelerden öğrencinin zaman damgalı işlemlerini, not defterini, kelime kutusunu ve çalışma görevlerini incele.</p>' +
+            '<p class="eng-card__lead" style="margin-bottom:0;">' +
+              '⭐ <strong>' + selMetrics.prestigeTotal + ' Prestij</strong> • ' +
+              'Soru Doğruluk: <strong>' + (selMetrics.qAccPct !== null ? ('%' + selMetrics.qAccPct + ' (' + selMetrics.qCorrect + '/' + selMetrics.qTotal + ')') : 'Henüz yok') + '</strong> • ' +
+              'Etkinlik Doğruluk: <strong>' + (selMetrics.actAccPct !== null ? ('%' + selMetrics.actAccPct + ' (' + selMetrics.actCorrect + '/' + selMetrics.actTotal + ')') : 'Henüz yok') + '</strong>' +
+            '</p>' +
           '</div>' +
         '</div>' +
         '<div class="roadmap-filters">' +
@@ -1190,9 +1431,13 @@
 
   function renderParentPortal(container) {
     const students = buildStudentSnapshotList();
+    const board = getPrestigeLeaderboard();
+    const modelEntry = board[0] && board[0].isModelStudent ? board[0] : null;
     const child = students.find(function (s) { return s.id === portalState.selectedChildId; }) || students[0];
     portalState.selectedChildId = child.id;
     const m = calcStudentMetrics(child);
+    const childRankPos = board.findIndex(function (e) { return e.student.id === child.id; }) + 1;
+    const isChildModel = modelEntry && modelEntry.student.id === child.id;
 
     const selectorHtml = students.map(function (s) {
       return '<option value="' + esc(s.id) + '"' + (s.id === child.id ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(s.grade) + ')' + (s.isLive ? ' — Canlı Öğrenci' : '') + '</option>';
@@ -1248,12 +1493,16 @@
           '</div>' +
         '</div>' +
 
+        (modelEntry
+          ? '<div class="review-box ' + (isChildModel ? 'review-box--success' : '') + '" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' (⭐ ' + modelEntry.prestige + ' Prestij)' + (isChildModel ? ' — <strong>Tebrikler, çocuğunuz şu an Örnek Öğrenci!</strong>' : (' • Çocuğunuzun Prestij Sırası: <strong>#' + childRankPos + '</strong>')) + '</div>'
+          : '') +
+
         '<div class="parent-kpi-grid">' +
-          '<div class="parent-kpi-card"><span>📅 Yıllık İlerleme</span><strong>%' + m.annualPct + '</strong><small>' + child.weeksDone.length + ' / 36 hafta bitti</small></div>' +
-          '<div class="parent-kpi-card"><span>📘 1. Dönem / 2. Dönem</span><strong>%' + m.term1Pct + ' / %' + m.term2Pct + '</strong><small>1.D: ' + m.t1Weeks + '/18 • 2.D: ' + m.t2Weeks + '/18</small></div>' +
-          '<div class="parent-kpi-card"><span>🔥 Günlük Seri</span><strong>' + ((child.streak && child.streak.currentStreak) || 1) + ' Gün</strong><small>En iyi: ' + ((child.streak && child.streak.bestStreak) || 1) + ' gün</small></div>' +
-          '<div class="parent-kpi-card"><span>🏅 Aktif Ünvan</span><strong>' + m.rank.icon + ' ' + esc(m.rank.title) + '</strong><small>' + m.points + ' Ünvan Puanı</small></div>' +
-          '<div class="parent-kpi-card"><span>✅ Görev &amp; Kelime</span><strong>' + (child.tasksDone ? child.tasksDone.length : 0) + ' görev</strong><small>' + (child.notes ? child.notes.length : 0) + ' not • ' + (child.wordBox ? child.wordBox.length : 0) + ' kelime</small></div>' +
+          '<div class="parent-kpi-card"><span>⭐ Prestij Puanı</span><strong>' + m.prestigeTotal + ' Puan</strong><small>Sınıf sırası: #' + childRankPos + (isChildModel ? ' • 👑 Örnek Öğrenci' : '') + '</small></div>' +
+          '<div class="parent-kpi-card"><span>🎯 Soru Doğruluk Oranı</span><strong>' + (m.qAccPct !== null ? ('%' + m.qAccPct) : '—') + '</strong><small>' + m.qCorrect + ' / ' + m.qTotal + ' soru doğru</small></div>' +
+          '<div class="parent-kpi-card"><span>🧩 Etkinlik Doğruluk Oranı</span><strong>' + (m.actAccPct !== null ? ('%' + m.actAccPct) : '—') + '</strong><small>' + m.actCorrect + ' / ' + m.actTotal + ' madde doğru</small></div>' +
+          '<div class="parent-kpi-card"><span>📅 Yıllık &amp; Dönemlik</span><strong>%' + m.annualPct + '</strong><small>1.D: %' + m.term1Pct + ' • 2.D: %' + m.term2Pct + ' (' + child.weeksDone.length + '/36 hafta)</small></div>' +
+          '<div class="parent-kpi-card"><span>🔥 Seri &amp; Ünvan</span><strong>' + m.rank.icon + ' ' + esc(m.rank.title) + '</strong><small>🔥 ' + ((child.streak && child.streak.currentStreak) || 1) + ' gün seri • ' + (child.tasksDone ? child.tasksDone.length : 0) + ' görev</small></div>' +
         '</div>' +
       '</section>' +
 
@@ -1298,13 +1547,23 @@
       ctx = appContext;
       loadAllPortalData();
       initWordBoxDrawer();
+      initPrestigeModal();
       renderWordBoxUI();
     },
     logActivity: logActivity,
+    awardDirectPrestige: awardDirectPrestige,
+    awardMistakeFixPrestige: awardMistakeFixPrestige,
+    recordQuestionAccuracy: recordQuestionAccuracy,
+    recordActivityAccuracy: recordActivityAccuracy,
+    getPrestigeLeaderboard: getPrestigeLeaderboard,
+    renderPrestigeModal: renderPrestigeModal,
     isInWordBox: isInWordBox,
     addToWordBox: addToWordBox,
     removeFromWordBox: removeFromWordBox,
     renderWordBoxUI: renderWordBoxUI,
+    isUnitFullyCompleted: isUnitFullyCompleted,
+    getUnitMissingReasons: getUnitMissingReasons,
+    isThemeUnlocked: isThemeUnlocked,
     isWeekUnlockedByVocab: isWeekUnlockedByVocab,
     renderVocabTab: renderVocabTab,
     getExamBlockHtml: getExamBlockHtml,

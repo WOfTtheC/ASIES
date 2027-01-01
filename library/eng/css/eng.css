@@ -2073,15 +2073,15 @@ html[data-theme="dark"] .eng-toast {
   font-size: 0.9rem;
 }
 
-/* Günlük Seri & Ünvan Şeridi */
+/* Günlük Seri, Prestij & Ünvan Şeridi */
 .eng-gamify-bar {
   display: grid;
-  grid-template-columns: minmax(210px, 270px) minmax(0, 1fr);
+  grid-template-columns: minmax(190px, 235px) minmax(225px, 285px) minmax(0, 1fr);
   gap: 10px;
   margin-bottom: 14px;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 960px) {
   .eng-gamify-bar {
     grid-template-columns: 1fr;
   }
@@ -2672,4 +2672,23 @@ html[data-theme="dark"] .audio-mode-btn.is-active {
   font-family: var(--font-ui);
   font-size: 0.88rem;
   font-weight: 700;
+}
+
+/* Serbest Gezinme Modu ve Kilitli Tema Stili */
+.eng-icon-btn--free.is-active {
+  background: linear-gradient(135deg, var(--eng-gold-soft) 0%, var(--eng-accent-soft) 100%);
+  border-color: var(--nature-olive);
+  color: var(--nature-moss);
+  box-shadow: 0 4px 12px rgba(111, 133, 76, 0.22);
+}
+
+.theme-pill.is-locked-theme {
+  opacity: 0.58;
+  border-style: dashed;
+  background: var(--eng-surface-soft);
+}
+
+.theme-pill.is-locked-theme:hover {
+  transform: none;
+  border-color: var(--eng-border);
 }

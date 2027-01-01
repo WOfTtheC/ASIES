@@ -73,12 +73,11 @@
 
 ## 6. Hüseyin Batuhan Çırnaz — İngilizce Dersi Sorumlusu (`ders/eng`)
 - **Üye:** Hüseyin Batuhan Çırnaz (`@batuhancirnaz266`)
-- **Son Güncelleme:** 2026-12-31
-- **Durum:** Kapsamlı Yeni Sürüm Tamamlandı (Öğretmen/Veli, PDF, Yazılı Provaları, Kelime Kutusu & Etkinlik Kilidi)
+- **Son Güncelleme:** 2027-01-01
+- **Durum:** Sıralı Kilit, Serbest Gezinme, Prestij & Örnek Öğrenci, Doğruluk Oranları Tamamlandı
 - **Yapılanlar:**
-  - `library/eng/js/eng-enrich-themes.js` ve `eng-enrich-weeks.js` eklendi: 4 etkinlik tamamen kilitsiz/serbest hâle getirildi ve tüm tema konu anlatımları (4 bölüm), özetleri (5 kart) ve 4 etkinliği (7 boşluk doldurma, 5 sürükleme, 7 seçenekli, 5 açık uçlu) zenginleştirildi.
-  - Konu Sonu Testleri her temada **20 soru / 15 dakika / 4 can** olarak güncellendi (toplam 160 soru); 36 Haftalık Plan hızlı kontrolleri **5 soruya** (toplam 180 soru) ve not defteri odaklı **6 işaretlenebilir çalışma görevine** çıkarıldı.
-  - `library/eng/js/eng-extra-data.js` ile 8., 17., 26. ve 35. haftalara **20 soruluk / 25 dk / 100 puanlık Yazılı Provaları** (80 soru), yan kenarlar için **80 ekstra çeşitli İngilizce kelime** ve öğretmen/veli demosu için örnek sınıf verileri eklendi.
-  - `library/eng/js/eng-portals.js` ile **📦 Kelime Kutusu**, **7. Sekme: Ünite & Hafta Sıralı Kümülatif Kelime Listesi + Sonraki Ünite Haftası Kilidi Açan Kelime Etkinliği**, tek tıkla **👩‍🏫 Öğretmen Paneli (isim isim takip tablosu, PDF rapor indirme, zaman damgalı aktivite günlüğü, not defteri / kelime kutusu / görev kontrolü)** ve **👨‍👩‍👧 Veli Takip Paneli** oluşturuldu.
-  - Dashboard'a **"🚀 Haftaya Başla"** butonu, **Yıllık İlerleme + 1. Dönem & 2. Dönem İlerleme Barları** ve tüm etkinliklerle dolan genişletilmiş **Ünvan Barı** eklendi.
-- **Sıradaki Adım:** Tarayıcıda Öğrenci, Öğretmen (PDF indirme) ve Veli modlarını test edip `.\scripts\asies-git.ps1 save` ile `ders/eng` dalına göndermek.
+  - `library/eng/js/eng-enrich-activities.js` eklendi: 4 etkinlik tüm 8 temada büyütüldü (Boşluk Doldurma 10, Kelime Sürükleme 8, Seçenekli 10, Açık Uçlu 7 = 280 madde).
+  - **Sıralı Kilit Sistemi & 🔓 Serbest Gezinme Modu:** Üniteler (Theme 1→8), haftalar (1→36) ve 4 etkinlik sırayla kilitlendi (sonraki ünite için önceki ünitenin tüm içerikleri + kelime etkinliği + haftaları tamamlanmalı). Üst bara tek tıkla tüm kilitleri açan **Serbest Gezinme Modu** eklendi (bu modda çözümler yine kaydedilir ve prestij kazandırır).
+  - **⭐ Prestij Puanı & 👑 Örnek Öğrenci:** Direkt doğru soru `+10 Prestij`, doğru etkinlik maddesi `+5 Prestij`, **⚠️ Hata Kutusu**ndan telafi edilen soru `+4 Prestij` olarak eklendi. En çok prestij toplayan öğrenci **👑 Örnek Öğrenci** seçiliyor; Öğrenci dashboard/sınıf tablosunda, Öğretmen ve Veli panellerinde görünüyor.
+  - **🎯 Soru & Etkinlik Doğruluk Oranları (%):** Öğretmen tablosu, Öğretmen PDF raporu, öğrenci detayı ve Veli paneline soru ve etkinlik doğru yanıtlama oranları eklendi.
+- **Sıradaki Adım:** Tarayıcıda kilitli/serbest modları, Prestij & Örnek Öğrenci tablosunu ve Öğretmen/Veli doğruluk oranlarını test edip `.\scripts\asies-git.ps1 save` ile `ders/eng` dalına göndermek.

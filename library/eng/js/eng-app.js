@@ -19,6 +19,7 @@
   const WEEKS_KEY = 'asies_v1_eng_weeks';
   const MISTAKES_KEY = 'asies_v1_eng_mistakes';
   const STREAK_KEY = 'asies_v1_eng_streak';
+  const FREE_EXPLORE_KEY = 'asies_v1_eng_free_explore';
   const THEME_MODE_KEY = 'asies_v1_eng_theme';
   const MILESTONES = ['quickCheck', 'act1', 'act2', 'act3', 'act4', 'timedTest'];
 
@@ -62,6 +63,7 @@
 
   const state = {
     role: 'student',       // 'student' | 'teacher' | 'parent'
+    freeExplore: false,    // Serbest Gezinme Modu (aktifse tüm kilitler açılır)
     themes: [],
     weeks: [],
     seals: [],
@@ -121,7 +123,38 @@
     } catch (e) {
       state.mistakes = [];
     }
+    try {
+      state.freeExplore = localStorage.getItem(FREE_EXPLORE_KEY) === 'true';
+    } catch (e) {
+      state.freeExplore = false;
+    }
     loadAndUpdateStreak();
+  }
+
+  function applyFreeExploreUI() {
+    const btn = document.getElementById('free-explore-btn');
+    const icon = document.getElementById('free-explore-icon');
+    const label = document.getElementById('free-explore-label');
+    if (btn) {
+      btn.classList.toggle('is-active', Boolean(state.freeExplore));
+      btn.setAttribute('aria-pressed', String(Boolean(state.freeExplore)));
+    }
+    if (icon) icon.textContent = state.freeExplore ? '🔓' : '🔒';
+    if (label) label.textContent = state.freeExplore ? 'Serbest Gezinme: Açık' : 'Serbest Gezinme: Kapalı';
+  }
+
+  function toggleFreeExplore(forceVal) {
+    state.freeExplore = typeof forceVal === 'boolean' ? forceVal : !state.freeExplore;
+    try {
+      localStorage.setItem(FREE_EXPLORE_KEY, String(state.freeExplore));
+    } catch (e) {
+      // yoksay
+    }
+    applyFreeExploreUI();
+    showToast(state.freeExplore
+      ? '🔓 Serbest Gezinme Modu AÇIK! Tüm üniteler, haftalar ve etkinlikler serbestçe gezilebilir.'
+      : '🔒 Serbest Gezinme Modu KAPALI! Normal sıralı kilit sistemi devrede.');
+    renderAll();
   }
 
   function saveMistakes() {
@@ -278,6 +311,22 @@
       }
     }
     state.lastRankId = status.current.id;
+
+    // Prestij & Örnek Öğrenci kartını güncelle
+    if (window.EngPortals) {
+      const pTotal = window.EngPortals.state.prestige.total || 0;
+      const board = window.EngPortals.getPrestigeLeaderboard();
+      const myPos = board.findIndex(function (e) { return e.student.id === 'active_student'; }) + 1;
+      const model = board[0] && board[0].isModelStudent ? board[0] : null;
+      const pEl = document.getElementById('eng-prestige-total');
+      const mEl = document.getElementById('eng-model-student-sub');
+      if (pEl) pEl.textContent = pTotal + ' Prestij Puanı (Sıra #' + (myPos || 1) + ')';
+      if (mEl) {
+        mEl.textContent = model
+          ? ('👑 Örnek Öğrenci: ' + model.student.name + ' (' + model.prestige + 'P)')
+          : '👑 İlk Örnek Öğrenci sen olabilirsin!';
+      }
+    }
   }
 
   function recordMistake(entry) {
@@ -757,6 +806,12 @@
       dropdown.querySelectorAll('button[data-jump-theme]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           const tIdx = Number(btn.getAttribute('data-jump-theme'));
+          const targetTheme = state.themes[tIdx];
+          if (targetTheme && window.EngPortals && !window.EngPortals.isThemeUnlocked(targetTheme.number)) {
+            showToast('🔒 ' + targetTheme.code + ' kilitli! Önce önceki üniteyi tamamla veya Serbest Gezinme Modunu aç.');
+            dropdown.hidden = true;
+            return;
+          }
           const tab = btn.getAttribute('data-jump-tab') || 'lesson';
           const sIdx = btn.getAttribute('data-jump-sum');
           stopActiveQuizTimer();
@@ -914,12 +969,15 @@
     strip.innerHTML = state.themes.map(function (t, idx) {
       const done = countThemeDone(t.id);
       const pct = Math.round((done / MILESTONES.length) * 100);
+      const unlocked = !window.EngPortals || window.EngPortals.isThemeUnlocked(t.number);
       const activeCls = idx === state.activeThemeIdx ? ' is-active' : '';
+      const lockCls = !unlocked ? ' is-locked-theme' : '';
+      const badgeStr = !unlocked ? '🔒' : (done === MILESTONES.length ? '✅' : done + '/6');
       return (
-        '<button type="button" class="theme-pill' + activeCls + '" data-theme-idx="' + idx + '" role="tab" aria-selected="' + (idx === state.activeThemeIdx) + '">' +
-          '<span class="theme-pill__icon" aria-hidden="true">' + t.icon + '</span>' +
+        '<button type="button" class="theme-pill' + activeCls + lockCls + '" data-theme-idx="' + idx + '" role="tab" aria-selected="' + (idx === state.activeThemeIdx) + '">' +
+          '<span class="theme-pill__icon" aria-hidden="true">' + (unlocked ? t.icon : '🔒') + '</span>' +
           '<span class="theme-pill__info">' +
-            '<span class="theme-pill__code"><span>' + escapeHtml(t.code) + '</span><span>' + (done === MILESTONES.length ? '✅' : done + '/6') + '</span></span>' +
+            '<span class="theme-pill__code"><span>' + escapeHtml(t.code) + '</span><span>' + badgeStr + '</span></span>' +
             '<span class="theme-pill__title">' + escapeHtml(t.trTitle) + '</span>' +
             '<span class="theme-pill__mini-bar"><span style="width:' + pct + '%"></span></span>' +
           '</span>' +
@@ -930,6 +988,12 @@
     strip.querySelectorAll('.theme-pill').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const idx = Number(btn.getAttribute('data-theme-idx'));
+        const target = state.themes[idx];
+        if (target && window.EngPortals && !window.EngPortals.isThemeUnlocked(target.number)) {
+          const reasons = window.EngPortals.getUnitMissingReasons(target.number - 1);
+          showToast('🔒 ' + target.code + ' kilitli! Eksikler: ' + (reasons.join(' • ') || 'Önceki üniteyi tamamla') + ' (veya Serbest Gezinme Modunu aç).');
+          return;
+        }
         if (idx === state.activeThemeIdx) return;
         stopActiveQuizTimer();
         state.activeThemeIdx = idx;
@@ -1169,11 +1233,17 @@
         }
         cur.submitted = true;
         state.quickAnswers[theme.id] = cur;
-        // Yanlış yapılan soruları Hata Kutusuna ekle
+        let okQc = 0;
+        let gainedP = 0;
+        // Doğrulara Prestij (+10), yanlışları Hata Kutusuna ekle
         theme.quickCheck.forEach(function (item, idx) {
-          if (cur.answers[idx] !== item.answer) {
+          const qid = 'qc_' + theme.id + '_' + idx;
+          if (cur.answers[idx] === item.answer) {
+            okQc++;
+            if (window.EngPortals) gainedP += window.EngPortals.awardDirectPrestige(qid, false);
+          } else {
             recordMistake({
-              id: 'qc_' + theme.id + '_' + idx,
+              id: qid,
               source: theme.code + ' • Konu Öğrenme',
               q: item.q,
               options: item.options,
@@ -1183,8 +1253,10 @@
             });
           }
         });
+        if (window.EngPortals) window.EngPortals.recordQuestionAccuracy(okQc, theme.quickCheck.length);
         playSfx('ok');
         markMilestone(theme.id, 'quickCheck');
+        if (gainedP > 0) showToast('+' + gainedP + ' Prestij Puanı kazandın! ⭐');
         renderWorkspace();
       });
     }
@@ -1412,12 +1484,18 @@
   }
 
   /* ========================================================================
-     SEKME 4: SERBEST 4 ETKİNLİK (KİLİTSİZ — İSTEDİĞİN SIRAYLA YAP!)
+     SEKME 4: SIRALI KİLİTLİ 4 ETKİNLİK (Serbest Gezinme Modunda Tümü Açık!)
      1) Boşluk Doldurma  2) Kelime Sürükleme  3) Seçenekli  4) Açık Uçlu
      ======================================================================== */
 
-  function isStepUnlocked() {
-    return true; // Etkinlikler kilitli değildir; öğrenci istediği sırayla yapabilir!
+  function isStepUnlocked(themeId, stepNum) {
+    if (state.freeExplore) return true;
+    if (stepNum === 1) return true;
+    const tp = getThemeProgress(themeId);
+    if (stepNum === 2) return Boolean(tp.act1);
+    if (stepNum === 3) return Boolean(tp.act1 && tp.act2);
+    if (stepNum === 4) return Boolean(tp.act1 && tp.act2 && tp.act3);
+    return false;
   }
 
   function getFirstUnlockedActivityStep(themeId) {
@@ -1445,14 +1523,19 @@
       { num: 4, key: 'act4', name: '4. Açık Uçlu', icon: '📝' }
     ];
 
+    if (!isStepUnlocked(theme.id, state.activeActivityStep)) {
+      state.activeActivityStep = getFirstUnlockedActivityStep(theme.id);
+    }
+
     const stepperHtml = stepsMeta.map(function (s) {
+      const unlocked = isStepUnlocked(theme.id, s.num);
       const done = Boolean(tp[s.key]);
       const active = state.activeActivityStep === s.num;
-      const cls = 'step-card' + (active ? ' is-active' : '') + (done ? ' is-done' : '');
-      const statusText = done ? '✅ Bitti' : '🔓 Serbest';
+      const cls = 'step-card' + (active ? ' is-active' : '') + (done ? ' is-done' : '') + (!unlocked ? ' is-locked' : '');
+      const statusText = done ? '✅ Bitti' : (unlocked ? (state.freeExplore ? '🔓 Serbest' : '🔓 Açık') : '🔒 Kilitli');
       return (
         '<button type="button" class="' + cls + '" data-act-step="' + s.num + '">' +
-          '<div class="step-card__top"><span>' + s.icon + ' Etkinlik ' + s.num + '</span><span>' + statusText + '</span></div>' +
+          '<div class="step-card__top"><span>' + s.icon + ' Adım ' + s.num + '</span><span>' + statusText + '</span></div>' +
           '<div class="step-card__name">' + escapeHtml(s.name) + '</div>' +
         '</button>'
       );
@@ -1464,7 +1547,12 @@
 
     ws.querySelectorAll('.step-card').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        state.activeActivityStep = Number(btn.getAttribute('data-act-step'));
+        const num = Number(btn.getAttribute('data-act-step'));
+        if (!isStepUnlocked(theme.id, num)) {
+          showToast('🔒 Önce Adım ' + (num - 1) + ' etkinliğini tamamla (veya üstten Serbest Gezinme Modunu aç)!');
+          return;
+        }
+        state.activeActivityStep = num;
         renderWorkspace();
       });
     });
@@ -1547,8 +1635,20 @@
           return;
         }
         sess.submitted = true;
+        let okFb = 0;
+        let gainedFb = 0;
+        act.items.forEach(function (item, idx) {
+          const val = String(sess.data[idx] || '').trim().toLowerCase();
+          const ok = item.answers.some(function (a) { return a.toLowerCase() === val; });
+          if (ok) {
+            okFb++;
+            if (window.EngPortals) gainedFb += window.EngPortals.awardDirectPrestige('fb_' + theme.id + '_' + idx, true);
+          }
+        });
+        if (window.EngPortals) window.EngPortals.recordActivityAccuracy(okFb, act.items.length);
         playSfx('ok');
         markMilestone(theme.id, 'act1');
+        if (gainedFb > 0) showToast('Boşluk Doldurma tamamlandı! +' + gainedFb + ' Prestij ⭐');
         renderWorkspace();
       });
     }
@@ -1707,8 +1807,19 @@
           return;
         }
         sess.submitted = true;
+        let okDnd = 0;
+        let gainedDnd = 0;
+        act.puzzles.forEach(function (puz, pIdx) {
+          const ok = sess.data[pIdx].placed.join(' ') === puz.correct.join(' ');
+          if (ok) {
+            okDnd++;
+            if (window.EngPortals) gainedDnd += window.EngPortals.awardDirectPrestige('dnd_' + theme.id + '_' + pIdx, true);
+          }
+        });
+        if (window.EngPortals) window.EngPortals.recordActivityAccuracy(okDnd, act.puzzles.length);
         playSfx('ok');
         markMilestone(theme.id, 'act2');
+        if (gainedDnd > 0) showToast('Kelime Sürükleme tamamlandı! +' + gainedDnd + ' Prestij ⭐');
         renderWorkspace();
       });
     }
@@ -1808,10 +1919,16 @@
           return;
         }
         sess.submitted = true;
+        let okMc = 0;
+        let gainedMc = 0;
         act.items.forEach(function (item, idx) {
-          if (sess.data[idx] !== item.answer) {
+          const mid = 'mc_' + theme.id + '_' + idx;
+          if (sess.data[idx] === item.answer) {
+            okMc++;
+            if (window.EngPortals) gainedMc += window.EngPortals.awardDirectPrestige(mid, false);
+          } else {
             recordMistake({
-              id: 'mc_' + theme.id + '_' + idx,
+              id: mid,
               source: theme.code + ' • Etkinlik 3 (Seçenekli)',
               q: item.q,
               options: item.options,
@@ -1821,8 +1938,10 @@
             });
           }
         });
+        if (window.EngPortals) window.EngPortals.recordActivityAccuracy(okMc, act.items.length);
         playSfx('ok');
         markMilestone(theme.id, 'act3');
+        if (gainedMc > 0) showToast('Seçenekli Etkinlik bitti! +' + gainedMc + ' Prestij ⭐');
         renderWorkspace();
       });
     }
@@ -1913,8 +2032,22 @@
           return;
         }
         sess.submitted = true;
+        let okOe = 0;
+        let gainedOe = 0;
+        act.items.forEach(function (item, idx) {
+          const text = String(sess.data[idx] || '').trim();
+          const lower = text.toLowerCase();
+          const words = text.split(/\s+/).filter(Boolean);
+          const hasKeyword = item.mustIncludeAny.some(function (k) { return lower.includes(k.toLowerCase()); });
+          if (words.length >= (item.minWords || 3) && hasKeyword) {
+            okOe++;
+            if (window.EngPortals) gainedOe += window.EngPortals.awardDirectPrestige('oe_' + theme.id + '_' + idx, true);
+          }
+        });
+        if (window.EngPortals) window.EngPortals.recordActivityAccuracy(okOe, act.items.length);
         playSfx('ok');
         markMilestone(theme.id, 'act4');
+        if (gainedOe > 0) showToast('Açık Uçlu Etkinlik tamamlandı! +' + gainedOe + ' Prestij ⭐');
         renderWorkspace();
       });
     }
@@ -2220,9 +2353,16 @@
         state.quiz.answers.push({ qIdx: state.quiz.index, chosen: chosen, correct: curQ.answer, isOk: isOk });
 
         if (isOk) {
+          let gp = 0;
+          if (window.EngPortals) {
+            gp = window.EngPortals.awardDirectPrestige('test_' + theme.id + '_' + state.quiz.index, false);
+            window.EngPortals.recordQuestionAccuracy(1, 1);
+            renderGamifyUI(false);
+          }
           playSfx('ok');
-          state.quiz.lastFeedback = { ok: true, text: '✅ Soru ' + (state.quiz.index + 1) + ' doğru! Harika gidiyorsun.' };
+          state.quiz.lastFeedback = { ok: true, text: '✅ Soru ' + (state.quiz.index + 1) + ' doğru!' + (gp ? ' (+' + gp + ' Prestij ⭐)' : '') };
         } else {
+          if (window.EngPortals) window.EngPortals.recordQuestionAccuracy(0, 1);
           recordMistake({
             id: 'test_' + theme.id + '_' + state.quiz.index,
             source: theme.code + ' • Süreli Test',
@@ -2586,11 +2726,29 @@
 
     const examBlockHtml = (curWeekUnlocked && window.EngPortals) ? window.EngPortals.getExamBlockHtml(curWeek.week) : '';
     const prevThemeNum = curWeek.themeNumber - 1;
+    const lockReasons = [];
+    if (curWeek.week > 1 && !state.weeksDone[curWeek.week - 1]) {
+      lockReasons.push('Önce <strong>' + (curWeek.week - 1) + '. Hafta</strong> tamamlanmalı.');
+    }
+    if (prevThemeNum >= 1 && window.EngPortals && !window.EngPortals.isThemeUnlocked(curWeek.themeNumber)) {
+      window.EngPortals.getUnitMissingReasons(prevThemeNum).forEach(function (r) {
+        lockReasons.push(escapeHtml(r) + ' tamamlanmalı.');
+      });
+    }
     const lockedNoticeHtml =
       '<div class="review-box review-box--warn" style="margin-top:0;">' +
         '<h4 style="margin:0 0 6px;font-family:var(--font-book);">🔒 ' + curWeek.week + '. Hafta Henüz Kilitli!</h4>' +
-        '<p style="margin:0 0 12px;"><strong>THEME ' + curWeek.themeNumber + '</strong> haftalarına başlayabilmek için önce <strong>THEME ' + prevThemeNum + '</strong> ünitesinin <strong>Kelime Etkinliğini</strong> (7. Sekme: Kelime Listesi &amp; Etkinlik) tamamlamalısın!</p>' +
-        '<button type="button" class="bookmark-pill bookmark-pill--accent" id="unlock-prev-vocab-btn">🧩 THEME ' + prevThemeNum + ' Kelime Etkinliğine Git &rarr;</button>' +
+        '<p style="margin:0 0 8px;">Bu haftanın içeriklerine geçebilmek için aşağıdaki adımları tamamlamalısın:</p>' +
+        '<ul style="margin:0 0 12px;padding-left:20px;">' + lockReasons.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' +
+        '<div class="eng-btn-row" style="margin-top:0;">' +
+          (curWeek.week > 1 && !state.weeksDone[curWeek.week - 1]
+            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="unlock-prev-week-btn">&larr; ' + (curWeek.week - 1) + '. Haftaya Git</button>'
+            : '') +
+          (prevThemeNum >= 1 && window.EngPortals && !window.EngPortals.isThemeUnlocked(curWeek.themeNumber)
+            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="unlock-prev-vocab-btn">🧩 THEME ' + prevThemeNum + ' Kelime Etkinliğine Git &rarr;</button>'
+            : '') +
+          '<button type="button" class="bookmark-pill" id="unlock-free-mode-btn">🔓 Serbest Gezinme Modunu Aç</button>' +
+        '</div>' +
       '</div>';
 
     const detailInnerHtml = !curWeekUnlocked
@@ -2663,7 +2821,20 @@
         detailInnerHtml +
       '</section>';
 
-    // Kilitli hafta → önceki ünite Kelime Etkinliğine git
+    // Kilitli hafta → önceki hafta / önceki ünite Kelime Etkinliği / Serbest Gezinme
+    const unlockPrevWeekBtn = document.getElementById('unlock-prev-week-btn');
+    if (unlockPrevWeekBtn && curWeek.week > 1) {
+      unlockPrevWeekBtn.addEventListener('click', function () {
+        state.activeWeek = curWeek.week - 1;
+        renderWorkspace();
+      });
+    }
+    const unlockFreeBtn = document.getElementById('unlock-free-mode-btn');
+    if (unlockFreeBtn) {
+      unlockFreeBtn.addEventListener('click', function () {
+        toggleFreeExplore(true);
+      });
+    }
     const unlockVocabBtn = document.getElementById('unlock-prev-vocab-btn');
     if (unlockVocabBtn && prevThemeNum >= 1) {
       unlockVocabBtn.addEventListener('click', function () {
@@ -2811,6 +2982,7 @@
           showToast(curWeek.week + '. hafta tamamlandı olarak işaretlendi! 🎉');
         }
         saveWeeksDone();
+        renderThemeStrip();
         renderProgressUI();
         renderGamifyUI(true);
         renderWorkspace();
@@ -2837,12 +3009,15 @@
         }
         wqState.submitted = true;
         let okN = 0;
+        let gainedW = 0;
         curWeek.miniCheck.forEach(function (qItem, qIdx) {
+          const wqid = 'week_' + curWeek.week + '_' + qIdx;
           if (wqState.answers[qIdx] === qItem.answer) {
             okN++;
+            if (window.EngPortals) gainedW += window.EngPortals.awardDirectPrestige(wqid, false);
           } else {
             recordMistake({
-              id: 'week_' + curWeek.week + '_' + qIdx,
+              id: wqid,
               source: curWeek.week + '. Hafta Kontrolü',
               q: qItem.q,
               options: qItem.options,
@@ -2852,19 +3027,22 @@
             });
           }
         });
+        if (window.EngPortals) window.EngPortals.recordQuestionAccuracy(okN, curWeek.miniCheck.length);
         const allRight = okN === curWeek.miniCheck.length;
         if (allRight) {
           state.weeksDone[curWeek.week] = true;
           saveWeeksDone();
           if (window.EngPortals) {
-            window.EngPortals.logActivity('Hafta Kontrolü', curWeek.week + '. Hafta Hızlı Kontrolü (5 soru) geçildi', okN + '/' + curWeek.miniCheck.length);
+            window.EngPortals.logActivity('Hafta Kontrolü', curWeek.week + '. Hafta Hızlı Kontrolü (5 soru) geçildi', okN + '/' + curWeek.miniCheck.length + (gainedW ? ' (+' + gainedW + 'P)' : ''));
           }
           playSfx('ok');
+          renderThemeStrip();
           renderProgressUI();
           renderGamifyUI(true);
-          showToast('Harika! ' + curWeek.week + '. Hafta tamamlandı! 🎉');
+          showToast('Harika! ' + curWeek.week + '. Hafta tamamlandı!' + (gainedW ? ' +' + gainedW + ' Prestij ⭐' : ' 🎉'));
         } else {
           playSfx('wrong');
+          renderGamifyUI(false);
         }
         renderWorkspace();
       });
@@ -2958,8 +3136,10 @@
         if (!item) return;
         state.mistakeTries[id] = oIdx;
         if (oIdx === item.answer) {
+          const gainedFix = window.EngPortals ? window.EngPortals.awardMistakeFixPrestige(item.id) : 0;
           playSfx('ok');
-          showToast('Doğru çözdün! İstersen Kaldır butonuyla silebilirsin. ✅');
+          renderGamifyUI(true);
+          showToast('Doğru çözdün!' + (gainedFix ? ' +' + gainedFix + ' Prestij Puanı kazandın! ⭐' : ' İstersen Kaldır butonuyla silebilirsin. ✅'));
         } else {
           playSfx('wrong');
         }
@@ -3231,6 +3411,7 @@
         formatMMSS: formatMMSS,
         countThemeDone: countThemeDone,
         recordMistake: recordMistake,
+        renderThemeStrip: renderThemeStrip,
         renderProgressUI: renderProgressUI,
         renderGamifyUI: renderGamifyUI,
         renderWorkspace: renderWorkspace,
@@ -3252,6 +3433,15 @@
         setRole(btn.getAttribute('data-role-switch'));
       });
     });
+
+    // Serbest Gezinme Modu düğmesi
+    applyFreeExploreUI();
+    const freeExploreBtn = document.getElementById('free-explore-btn');
+    if (freeExploreBtn) {
+      freeExploreBtn.addEventListener('click', function () {
+        toggleFreeExplore();
+      });
+    }
 
     // "🚀 Haftaya Başla" Butonu — Doğrudan öğrencinin bulunduğu haftaya götürür
     const startCurrentWeekBtn = document.getElementById('start-current-week-btn');
