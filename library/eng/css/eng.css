@@ -141,25 +141,26 @@ html[data-theme="dark"] select {
 
 .eng-side-rail {
   position: fixed;
-  top: 24px;
-  bottom: 24px;
-  width: 146px;
-  z-index: 2;
+  top: 16px;
+  bottom: 16px;
+  width: 148px;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   pointer-events: none;
-  padding: 12px 6px;
+  padding: 14px 6px;
+  overflow: visible;
 }
 
 .eng-side-rail--left {
-  left: max(8px, calc((100vw - 1180px) / 2 - 160px));
+  left: max(8px, calc((100vw - 1180px) / 2 - 162px));
 }
 
 .eng-side-rail--right {
-  right: max(8px, calc((100vw - 1180px) / 2 - 160px));
+  right: max(8px, calc((100vw - 1180px) / 2 - 162px));
 }
 
 @media (max-width: 1460px) {
@@ -170,9 +171,10 @@ html[data-theme="dark"] select {
 
 .side-figure-card {
   pointer-events: auto;
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
   display: grid;
   place-items: center;
   background: var(--eng-surface);
@@ -186,7 +188,7 @@ html[data-theme="dark"] select {
 .side-figure-card.is-leaving-up {
   animation: none !important;
   opacity: 0;
-  transform: translateY(-28px) scale(0.9);
+  transform: translateY(-24px) scale(0.9);
 }
 
 .side-figure-card:nth-child(even) {
@@ -199,7 +201,7 @@ html[data-theme="dark"] .side-figure-card:nth-child(even) {
 }
 
 .side-figure-card:hover {
-  transform: translateY(-5px) scale(1.08);
+  transform: translateY(-4px) scale(1.08);
   border-color: var(--nature-sage);
 }
 
@@ -208,13 +210,19 @@ html[data-theme="dark"] .side-figure-card:nth-child(even) {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 4px 0;
-  overflow: hidden;
+  gap: 10px;
+  padding: 12px 2px;
+  overflow: visible;
 }
 
 .side-word-chip {
   width: 100%;
+  min-height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 8px 10px;
   border-radius: 12px;
   background: var(--eng-surface);
@@ -249,31 +257,33 @@ html[data-theme="dark"] .side-figure-card:nth-child(even) {
 .side-word-chip.is-leaving-up {
   animation: none !important;
   opacity: 0;
-  transform: translateY(-34px) scale(0.95);
+  transform: translateY(-28px) scale(0.95);
 }
 
 .side-word-chip__en {
   display: block;
   font-family: var(--font-book);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--nature-moss);
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .side-word-chip__tr {
   display: block;
   margin-top: 3px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--ink-secondary);
   line-height: 1.2;
 }
 
 .side-rail-toggle {
   pointer-events: auto;
+  flex-shrink: 0;
+  min-height: 28px;
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid var(--eng-border);
   background: var(--eng-surface);
@@ -2475,6 +2485,29 @@ html[data-theme="dark"] .audio-mode-btn.is-active {
 .vocab-list-row__actions {
   display: flex;
   gap: 5px;
+}
+
+.vocab-locked-unit,
+.vocab-locked-week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--eng-border);
+  background: var(--eng-surface-soft);
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+
+.vocab-locked-unit {
+  margin-bottom: 10px;
+}
+
+.vocab-locked-week {
+  grid-column: 1 / -1;
 }
 
 /* Haftalık Görevler (Not Defteri Odaklı Checkable Liste) */

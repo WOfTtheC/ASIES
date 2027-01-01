@@ -468,12 +468,23 @@
     return questions;
   }
 
+  function isVocabWeekUnlocked(weekNum, themeNumber) {
+    if (ctx && ctx.state.freeExplore) return true;
+    if (!isThemeUnlocked(themeNumber)) return false;
+    return Boolean(ctx && ctx.state.weeksDone && ctx.state.weeksDone[weekNum]);
+  }
+
   function renderVocabTab(ws, theme) {
-    const groups = getCumulativeWordsGrouped(theme.number);
-    const totalWords = groups.reduce(function (sum, g) { return sum + g.entries.length; }, 0);
+    const allGroups = getCumulativeWordsGrouped(8);
+    const isFree = Boolean(ctx && ctx.state.freeExplore);
+    const weeks = (ctx && ctx.state.weeks) || [];
     const gateDone = Boolean(portalState.vocabGates[theme.id]);
-    const unitDoneSteps = ctx ? ctx.countThemeDone(theme.id) : 0;
-    const isUnitComplete = unitDoneSteps >= 6;
+    const activeThemeWeeks = weeks.filter(function (w) { return w.themeId === theme.id; });
+    const activeThemeWeeksDone = activeThemeWeeks.filter(function (w) { return Boolean(ctx && ctx.state.weeksDone && ctx.state.weeksDone[w.week]); }).length;
+    const allActiveWeeksDone = isFree || (activeThemeWeeks.length > 0 && activeThemeWeeksDone === activeThemeWeeks.length);
+
+    let unlockedWordCount = 0;
+    let totalWordCount = 0;
 
     if (!portalState.vocabSession[theme.id]) {
       portalState.vocabSession[theme.id] = {
@@ -485,29 +496,68 @@
     const vSess = portalState.vocabSession[theme.id];
     const letters = ['A', 'B', 'C', 'D'];
 
-    const groupsHtml = groups.map(function (g) {
-      const rowsHtml = g.entries.map(function (e) {
-        const saved = isInWordBox(e.word);
+    const groupsHtml = allGroups.map(function (g) {
+      totalWordCount += g.entries.length;
+      const unitOpen = isFree || isThemeUnlocked(g.theme.number);
+
+      if (!unitOpen) {
         return (
-          '<div class="vocab-list-row">' +
-            '<div class="vocab-list-row__main">' +
-              '<span class="unit-badge">' + esc(e.weekLabel) + '</span>' +
-              '<strong>' + esc(e.word) + '</strong>' +
-              '<span class="vocab-list-row__tr">— ' + esc(e.tr) + '</span>' +
-            '</div>' +
-            '<div class="vocab-list-row__actions">' +
-              '<button type="button" class="mini-action-btn" data-vl-speak="' + esc(e.word) + '" title="Dinle">🔊</button>' +
-              '<button type="button" class="mini-action-btn' + (saved ? ' is-saved' : '') + '" data-vl-box="' + esc(e.word) + '" data-vl-tr="' + esc(e.tr) + '" data-vl-pos="' + esc(e.pos) + '" data-vl-ex="' + esc(e.ex) + '" data-vl-src="' + esc(g.theme.code + ' • ' + e.weekLabel) + '">' +
-                (saved ? '📦 Kutuda ✓' : '📦 Kelime Kutusuna Ekle') +
-              '</button>' +
-            '</div>' +
+          '<div class="vocab-locked-unit">' +
+            '<span>🔒 <strong>' + esc(g.theme.code) + ' — ' + esc(g.theme.trTitle) + '</strong> (' + g.entries.length + ' kelime)</span>' +
+            '<span>Önceki üniteyi ve haftalarını bitirdiğinde açılır</span>' +
           '</div>'
         );
+      }
+
+      // Ünite açık: kelimeleri haftalara göre grupla; tamamlanmamış haftalar kilitli kalsın!
+      const byWeek = {};
+      const weekOrder = [];
+      g.entries.forEach(function (e) {
+        if (!byWeek[e.weekNum]) {
+          byWeek[e.weekNum] = [];
+          weekOrder.push(e.weekNum);
+        }
+        byWeek[e.weekNum].push(e);
+      });
+      weekOrder.sort(function (a, b) { return a - b; });
+
+      let unitUnlockedCount = 0;
+      const rowsHtml = weekOrder.map(function (wkNum) {
+        const list = byWeek[wkNum];
+        const wkOpen = isVocabWeekUnlocked(wkNum, g.theme.number);
+        if (!wkOpen) {
+          return (
+            '<div class="vocab-locked-week">' +
+              '<span>🔒 <strong>' + wkNum + '. Hafta Kelimeleri</strong> (' + list.length + ' kelime kilitli)</span>' +
+              '<span>36 Haftalık Plan’da ' + wkNum + '. Haftayı tamamladığında kelimeler açılır</span>' +
+            '</div>'
+          );
+        }
+        unitUnlockedCount += list.length;
+        unlockedWordCount += list.length;
+        return list.map(function (e) {
+          const saved = isInWordBox(e.word);
+          return (
+            '<div class="vocab-list-row">' +
+              '<div class="vocab-list-row__main">' +
+                '<span class="unit-badge">' + esc(e.weekLabel) + '</span>' +
+                '<strong>' + esc(e.word) + '</strong>' +
+                '<span class="vocab-list-row__tr">— ' + esc(e.tr) + '</span>' +
+              '</div>' +
+              '<div class="vocab-list-row__actions">' +
+                '<button type="button" class="mini-action-btn" data-vl-speak="' + esc(e.word) + '" title="Dinle">🔊</button>' +
+                '<button type="button" class="mini-action-btn' + (saved ? ' is-saved' : '') + '" data-vl-box="' + esc(e.word) + '" data-vl-tr="' + esc(e.tr) + '" data-vl-pos="' + esc(e.pos) + '" data-vl-ex="' + esc(e.ex) + '" data-vl-src="' + esc(g.theme.code + ' • ' + e.weekLabel) + '">' +
+                  (saved ? '📦 Kutuda ✓' : '📦 Kelime Kutusuna Ekle') +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
       }).join('');
 
       return (
         '<div class="vocab-unit-group">' +
-          '<h4>' + g.theme.icon + ' ' + esc(g.theme.code) + ' — ' + esc(g.theme.trTitle) + ' (' + g.entries.length + ' kelime)</h4>' +
+          '<h4>' + g.theme.icon + ' ' + esc(g.theme.code) + ' — ' + esc(g.theme.trTitle) + ' (' + unitUnlockedCount + ' / ' + g.entries.length + ' kelime açık)</h4>' +
           '<div class="vocab-list-grid">' + rowsHtml + '</div>' +
         '</div>'
       );
@@ -565,19 +615,36 @@
         '</div>';
     }
 
+    const vocabGateBodyHtml = !allActiveWeeksDone
+      ? '<div class="review-box review-box--warn" style="margin-top:0;">' +
+          '<strong>🔒 ' + esc(theme.code) + ' Kelime Etkinliği Henüz Kilitli!</strong><br>' +
+          'Bu ünitenin kelime etkinliğini açabilmek için önce <strong>' + esc(theme.code) + '</strong> haftalarının tamamını (' + activeThemeWeeksDone + ' / ' + activeThemeWeeks.length + ' hafta) bitirmelisin (veya üstten <strong>🔓 Serbest Gezinme Modu</strong>nu açabilirsin).' +
+          '<div class="eng-btn-row"><button type="button" class="bookmark-pill bookmark-pill--accent" id="vg-to-roadmap-btn">📅 36 Haftalık Plana Git &rarr;</button></div>' +
+        '</div>'
+      : (
+        qHtml +
+        '<div class="eng-btn-row">' +
+          (!vSess.submitted
+            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="vg-submit-btn">Kelime Etkinliğini Kontrol Et</button>'
+            : '<button type="button" class="bookmark-pill" id="vg-retry-btn">🔄 Tekrar Çöz</button>' +
+              (gateDone ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="vg-to-roadmap-btn">📅 36 Haftalık Plana Git &rarr;</button>' : '')) +
+        '</div>' +
+        reviewHtml
+      );
+
     ws.innerHTML =
       '<section class="eng-card">' +
         '<div class="roadmap-head">' +
           '<div>' +
-            '<h3>📚 Kümülatif Kelime Listesi — ' + esc(theme.code) + '’e Kadar Görülen Tüm Kelimeler (' + totalWords + ' Kelime)</h3>' +
+            '<h3>📚 Kümülatif Kelime Listesi — Açılan Kelimeler (' + unlockedWordCount + ' / ' + totalWordCount + ')</h3>' +
             '<p class="eng-card__lead" style="margin-bottom:0;">' +
-              (isUnitComplete
-                ? '🎉 <strong>' + esc(theme.code) + ' ünitesini tamamladın!</strong> Şu ana kadar gördüğün bütün kelimeler ünite ve hafta sırasına göre aşağıda listelendi.'
-                : 'Theme 1’den ' + esc(theme.code) + '’e kadar tüm kelimeler hafta ve ünite sırasına göre listelenir. İstediğin kelimeleri <strong>📦 Kelime Kutusu</strong>na kaydedebilirsin.') +
+              (isFree
+                ? '🔓 <strong>Serbest Gezinme Modu açık:</strong> Tüm ünite ve haftaların kelimeleri ünite/hafta sırasına göre görüntüleniyor.'
+                : 'Haftaları ve üniteleri tamamladıkça ilgili kelimelerin kilidi açılır; henüz geçmediğin hafta ve üniteler kilitli kalır. Açılan kelimeleri <strong>📦 Kelime Kutusu</strong>na ekleyebilirsin.') +
             '</p>' +
           '</div>' +
           '<span class="unit-badge' + (gateDone ? ' unit-badge--gold' : '') + '">' +
-            (gateDone ? '🔓 Kelime Etkinliği Geçildi' : '🔒 Sonraki Ünite Haftası İçin Etkinliği Bitir') +
+            (gateDone ? '🔓 Kelime Etkinliği Geçildi' : '🔒 Sonraki Ünite İçin Etkinliği Bitir') +
           '</span>' +
         '</div>' +
         groupsHtml +
@@ -590,14 +657,7 @@
             ? '36 Haftalık Plan’da <strong>THEME ' + (theme.number + 1) + '</strong> haftalarına başlayabilmek için bu kelime etkinliğinden en az <strong>7/10</strong> doğru yapmalısın! Tamamlandığında <strong>Ünvan Barın (+15 puan)</strong> da dolar.'
             : '8. Tema kümülatif kelime etkinliğini tamamlayarak <strong>Ünvan Barını (+15 puan)</strong> doldur!') +
         '</p>' +
-        qHtml +
-        '<div class="eng-btn-row">' +
-          (!vSess.submitted
-            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="vg-submit-btn">Kelime Etkinliğini Kontrol Et</button>'
-            : '<button type="button" class="bookmark-pill" id="vg-retry-btn">🔄 Tekrar Çöz</button>' +
-              (gateDone ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="vg-to-roadmap-btn">📅 36 Haftalık Plana Git &rarr;</button>' : '')) +
-        '</div>' +
-        reviewHtml +
+        vocabGateBodyHtml +
       '</section>';
 
     ws.querySelectorAll('[data-vl-speak]').forEach(function (btn) {

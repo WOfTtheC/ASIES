@@ -625,7 +625,7 @@
     const fig2 = baseFigs[(state.sideFigOffset + 2) % baseFigs.length];
     const fig3 = baseFigs[(state.sideFigOffset + 3) % baseFigs.length];
 
-    function buildRailHtml(figTop, railWords, figBottom, showToggle) {
+    function buildRailHtml(figTop, railWords, figBottom, footerBtnHtml) {
       const chipsHtml = railWords.map(function (w) {
         return (
           '<button type="button" class="side-word-chip" data-side-word="' + escapeHtml(w.word) + '" title="Anlamı ve örneği gör">' +
@@ -639,14 +639,15 @@
         '<div class="side-figure-card" aria-hidden="true">' + (FIGURE_SVGS[figTop] || FIGURE_SVGS.book) + '</div>' +
         '<div class="side-word-carousel">' + chipsHtml + '</div>' +
         '<div class="side-figure-card" aria-hidden="true">' + (FIGURE_SVGS[figBottom] || FIGURE_SVGS.star) + '</div>' +
-        (showToggle
-          ? '<button type="button" class="side-rail-toggle" id="toggle-side-motion">' + (state.motionPaused ? '▶ Oynat' : '⏸ Duraklat') + '</button>'
-          : '')
+        footerBtnHtml
       );
     }
 
-    if (leftRail) leftRail.innerHTML = buildRailHtml(fig0, leftWords, fig1, true);
-    if (rightRail) rightRail.innerHTML = buildRailHtml(fig2, rightWords, fig3, false);
+    const leftFooterBtn = '<button type="button" class="side-rail-toggle" id="toggle-side-motion">' + (state.motionPaused ? '▶ Oynat' : '⏸ Duraklat') + '</button>';
+    const rightFooterBtn = '<button type="button" class="side-rail-toggle" id="refresh-side-words" title="Yeni kelimeler getir">↻ Yeni Kelime</button>';
+
+    if (leftRail) leftRail.innerHTML = buildRailHtml(fig0, leftWords, fig1, leftFooterBtn);
+    if (rightRail) rightRail.innerHTML = buildRailHtml(fig2, rightWords, fig3, rightFooterBtn);
 
     // Mobil kompakt şeridi güncelle
     const w0 = batch[0] || words[0];
@@ -657,12 +658,20 @@
       miniTr.textContent = w0.tr;
     }
 
-    // Duraklatma düğmesi
+    // Duraklatma ve sağ simetrik "Yeni Kelime" düğmesi
     const toggleBtn = document.getElementById('toggle-side-motion');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', function () {
         state.motionPaused = !state.motionPaused;
         document.body.classList.toggle('eng-motion-paused', state.motionPaused);
+        renderSideRails();
+      });
+    }
+    const refreshSideBtn = document.getElementById('refresh-side-words');
+    if (refreshSideBtn) {
+      refreshSideBtn.addEventListener('click', function () {
+        state.sideWordOffset += 8;
+        state.sideFigOffset += 2;
         renderSideRails();
       });
     }
