@@ -83,4 +83,5 @@
   - **⏸️ Süreli Teste Ara Verme & Kaldığı Yerden Devam Etme:** 20 soruluk (15 dk / 4 can) Konu Sonu Süreli Testine **"⏸️ Teste Ara Ver ve Çık (Kaydet)"** butonu eklendi; kalan süre, cevaplanan sorular ve kalan can `localStorage` üzerinde (`asies_v1_eng_paused_quizzes`) kaydedilip tekrar başlatıldığında kaldığı yerden devam ediyor.
   - **⬆️ Yan Kenar 4+4 Kelime Kutucuğu & 160 Ekstra Kelime:** Sağ ve sol kenardaki kelime kutucukları simetrik 4+4 (toplam 8 eşzamanlı, üst kutu taşma/kırpılma sorunu giderildi) ve 160 ekstra çeşitli kelime (toplam 271 benzersiz kelime) olarak düzenlendi.
   - **🔒 Kelime Listesi Hafta & Ünite Kilitleri:** 7. Sekme (Kelime Listesi & Etkinlik) artık öğrencinin tamamlamadığı hafta ve ünitelerin kelimelerini kilitli tutar; öğrenci hafta ve üniteleri bitirdikçe (veya Serbest Gezinme Modunu açtığında) kelimeler ve kelime etkinliği açılır.
+  - **👑 Ünvan Seviyesi Destekli Örnek Öğrenci Skoru:** Örnek Öğrenci seçiminde Prestij Puanına ek olarak **Ünvan Seviyesi (`Seviye × 100`)** de belirleyici olarak eklendi.
 - **Sıradaki Adım:** Açık PR #19 üzerinden Ekip Başkanı (**Egemen Gülaçar**) onay ve Merge sürecini tamamlamak.

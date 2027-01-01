@@ -1075,13 +1075,19 @@
       return {
         student: stu,
         metrics: m,
-        prestige: (stu.prestige && stu.prestige.total) || 0
+        prestige: m.prestigeTotal,
+        rankLevel: m.rankLevel,
+        modelScore: m.modelScore
       };
     });
-    list.sort(function (a, b) { return b.prestige - a.prestige; });
+    list.sort(function (a, b) {
+      if (b.modelScore !== a.modelScore) return b.modelScore - a.modelScore;
+      if (b.rankLevel !== a.rankLevel) return b.rankLevel - a.rankLevel;
+      return b.prestige - a.prestige;
+    });
     list.forEach(function (entry, idx) {
       entry.position = idx + 1;
-      entry.isModelStudent = idx === 0 && entry.prestige > 0;
+      entry.isModelStudent = idx === 0 && entry.modelScore > 0;
     });
     return list;
   }
@@ -1105,20 +1111,20 @@
                 (stu.isLive ? ' <span class="unit-badge">Sen</span>' : '') +
                 (entry.isModelStudent ? ' <span class="unit-badge unit-badge--gold">👑 Örnek Öğrenci</span>' : '') +
               '</span>' +
-              '<span class="rank-tier-item__desc">Direkt Doğru: ' + p.directCorrect + ' • Hata Kutusu Telafisi: ' + p.mistakeFixed + ' • Ünvan: ' + entry.metrics.rank.icon + ' ' + esc(entry.metrics.rank.title) + '</span>' +
+              '<span class="rank-tier-item__desc">⭐ ' + p.total + ' Prestij • 🏅 Seviye ' + entry.rankLevel + '/8 (' + entry.metrics.rank.icon + ' ' + esc(entry.metrics.rank.title) + ') • Direkt: ' + p.directCorrect + ' • Hata Telafi: ' + p.mistakeFixed + '</span>' +
             '</div>' +
           '</div>' +
-          '<span class="unit-badge unit-badge--gold">⭐ ' + p.total + ' Prestij</span>' +
+          '<span class="unit-badge unit-badge--gold">🏆 ' + entry.modelScore + ' Skor</span>' +
         '</div>'
       );
     }).join('');
 
     body.innerHTML =
       '<div class="grammar-formula" style="margin-top:0;margin-bottom:14px;">' +
-        '⭐ İlk seferde doğru soru: <strong>+10 Prestij</strong> • Doğru etkinlik maddesi: <strong>+5 Prestij</strong> • Hata Kutusundan telafi: <strong>+4 Prestij</strong>' +
+        '🏆 <strong>Örnek Öğrenci Skoru =</strong> Prestij Puanı (Doğru soru +10, Etkinlik +5, Hata Kutusu +4) + <strong>Ünvan Seviyesi × 100</strong>' +
       '</div>' +
       (modelEntry && modelEntry.isModelStudent
-        ? '<div class="review-box review-box--success" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' (<strong>' + modelEntry.prestige + ' Prestij Puanı</strong>)</div>'
+        ? '<div class="review-box review-box--success" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' — ⭐ ' + modelEntry.prestige + ' Prestij + 🏅 Seviye ' + modelEntry.rankLevel + '/8 (' + esc(modelEntry.metrics.rank.title) + ') = <strong>' + modelEntry.modelScore + ' Skor</strong></div>'
         : '') +
       '<div class="rank-tier-list">' + rowsHtml + '</div>';
   }
@@ -1173,8 +1179,12 @@
 
     const ranks = (ctx && ctx.ENG_RANKS) || [];
     let rank = ranks[0] || { icon: '🌱', title: 'Kelime Kâşifi' };
-    ranks.forEach(function (r) {
-      if (points >= r.minPoints) rank = r;
+    let rankLevel = 1;
+    ranks.forEach(function (r, idx) {
+      if (points >= r.minPoints) {
+        rank = r;
+        rankLevel = idx + 1;
+      }
     });
 
     const lastAct = (stu.activityLog && stu.activityLog[0]) ? stu.activityLog[0].time : 'Henüz yok';
@@ -1182,6 +1192,7 @@
     const qAccPct = getAccuracyPct(st.qCorrect, st.qTotal);
     const actAccPct = getAccuracyPct(st.actCorrect, st.actTotal);
     const prestigeTotal = (stu.prestige && stu.prestige.total) || 0;
+    const modelScore = prestigeTotal + rankLevel * 100;
 
     return {
       t1Weeks: t1Weeks,
@@ -1193,6 +1204,8 @@
       examAvg: examAvg,
       points: points,
       rank: rank,
+      rankLevel: rankLevel,
+      modelScore: modelScore,
       lastAct: lastAct,
       prestigeTotal: prestigeTotal,
       qCorrect: st.qCorrect || 0,
@@ -1426,7 +1439,7 @@
           '</div>' +
         '</div>' +
         (modelEntry
-          ? '<div class="review-box review-box--success" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' (' + esc(modelEntry.student.grade) + ') — <strong>⭐ ' + modelEntry.prestige + ' Prestij Puanı</strong></div>'
+          ? '<div class="review-box review-box--success" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' (' + esc(modelEntry.student.grade) + ') — ⭐ ' + modelEntry.prestige + ' Prestij + 🏅 Seviye ' + modelEntry.rankLevel + '/8 (<strong>' + modelEntry.modelScore + ' Örnek Skor</strong>)</div>'
           : '') +
         '<div class="teacher-table-wrap">' +
           '<table class="teacher-table">' +
@@ -1554,7 +1567,7 @@
         '</div>' +
 
         (modelEntry
-          ? '<div class="review-box ' + (isChildModel ? 'review-box--success' : '') + '" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' (⭐ ' + modelEntry.prestige + ' Prestij)' + (isChildModel ? ' — <strong>Tebrikler, çocuğunuz şu an Örnek Öğrenci!</strong>' : (' • Çocuğunuzun Prestij Sırası: <strong>#' + childRankPos + '</strong>')) + '</div>'
+          ? '<div class="review-box ' + (isChildModel ? 'review-box--success' : '') + '" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' (⭐ ' + modelEntry.prestige + ' Prestij + 🏅 Seviye ' + modelEntry.rankLevel + '/8 • Skor: ' + modelEntry.modelScore + ')' + (isChildModel ? ' — <strong>Tebrikler, çocuğunuz şu an Örnek Öğrenci!</strong>' : (' • Çocuğunuzun Sırası: <strong>#' + childRankPos + '</strong>')) + '</div>'
           : '') +
 
         '<div class="parent-kpi-grid">' +
