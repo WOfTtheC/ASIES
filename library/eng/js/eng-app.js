@@ -3357,6 +3357,9 @@
           renderThemeStrip();
           renderProgressUI();
           renderGamifyUI(true);
+          if (window.EngPopQuiz && window.EngPopQuiz.checkAutoTrigger) {
+            window.EngPopQuiz.checkAutoTrigger();
+          }
           showToast('Harika! ' + curWeek.week + '. Hafta tamamlandı (' + okN + '/' + curWeek.miniCheck.length + ')!' + (gainedW ? ' +' + gainedW + ' Prestij ⭐' : ' 🎉'));
         } else {
           playSfx('wrong');

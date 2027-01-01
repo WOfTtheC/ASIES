@@ -10,24 +10,47 @@
 
   const POPQUIZ_KEY = 'asies_v1_eng_popquiz';
 
+  // Yazılı Provaları (Hafta 8, 17, 26, 35) öncesi 2 hafta kala ve 1 hafta kala otomatik sürpriz tetikleyicileri
+  const EXAM_COUNTDOWN_WEEKS = {
+    6:  { title: '1. Dönem 1. Yazılıya 2 Hafta Kala Sürpriz Pop Quiz', icon: '📝', greeting: '8. Haftadaki 1. Yazılıya 2 hafta kaldı! Şu ana kadar öğrendiğin konulardan sürpriz sorularla hazırlan, ekstra Prestij ve Ünvan puanı kazan!' },
+    7:  { title: '1. Dönem 1. Yazılı Öncesi Hafta Sürpriz Pop Quiz', icon: '🔥', greeting: 'Önümüzdeki hafta 1. Yazılı var! Yazılı öncesi son sürpriz Pop Quiz ile eksiklerini gör ve ekstra puanları kap!' },
+    15: { title: '1. Dönem 2. Yazılıya 2 Hafta Kala Sürpriz Pop Quiz', icon: '📝', greeting: '17. Haftadaki 2. Yazılıya 2 hafta kaldı! Öğrendiğin konulardan karışık tarzda sürpriz sorular hazır!' },
+    16: { title: '1. Dönem 2. Yazılı Öncesi Hafta Sürpriz Pop Quiz', icon: '🔥', greeting: 'Yazılı öncesi haftadasın! Farklı tarzdaki sürpriz sorularla kendini test et, ekstra Prestij ve Ünvan puanı topla!' },
+    24: { title: '2. Dönem 1. Yazılıya 2 Hafta Kala Sürpriz Pop Quiz', icon: '📝', greeting: '26. Haftadaki 2. Dönem 1. Yazılıya 2 hafta kaldı! Şu ana kadarki konularından sürpriz hazırlık görevi açıldı!' },
+    25: { title: '2. Dönem 1. Yazılı Öncesi Hafta Sürpriz Pop Quiz', icon: '🔥', greeting: 'Yazılı öncesi son hafta sürprizi! 5 farklı tarzda soruyla sınava bomba gibi hazırlan!' },
+    33: { title: '2. Dönem 2. Yazılıya 2 Hafta Kala Sürpriz Pop Quiz', icon: '📝', greeting: '35. Haftadaki son yazılıya 2 hafta kaldı! Tüm öğrendiğin konulardan sürpriz tekrar görevi seni bekliyor!' },
+    34: { title: '2. Dönem 2. Yazılı Öncesi Hafta Sürpriz Pop Quiz', icon: '🔥', greeting: 'Yılın son yazılısından hemen önce sürpriz Pop Quiz! Ekstra Prestij (+15) ve Ünvan (+5) puanlarını kap!' }
+  };
+
+  // Yıl içine yayılmış karışık sürpriz tarihler (yazılı dönemlerine 2 hafta / 1 hafta kala + yıl içi habersiz karışık tarihler)
   const SPECIAL_DAYS = {
-    '01-01': { title: 'Yeni Yıl Sürpriz Pop Quiz', icon: '🎆', greeting: 'Mutlu Yıllar! Yeni yıla İngilizce sürpriz görevle başla, ekstra Prestij ve Ünvan Puanı kap!' },
-    '02-14': { title: 'Sevgi & Dostluk Günü Sürprizi', icon: '💛', greeting: 'Arkadaşlık ve paylaşım gününe özel sürpriz Pop Quiz seni bekliyor!' },
-    '03-08': { title: '8 Mart Dünya Kadınlar Günü Sürprizi', icon: '💐', greeting: 'Bilimde ve yaşamda iz bırakan kadınları anarken sürpriz İngilizce görevini çöz!' },
-    '03-18': { title: '18 Mart Çanakkale Zaferi Anma Günü', icon: '🇹🇷', greeting: 'Çanakkale ruhunu saygıyla anarken bugüne özel sürpriz Pop Quiz ile puan kazan!' },
-    '03-21': { title: 'Bahar & Nevruz Bayramı Sürprizi', icon: '🌸', greeting: 'Baharın gelişini neşeli bir İngilizce sürpriz Pop Quiz ile kutla!' },
-    '04-22': { title: '22 Nisan Dünya Günü (Earth Day)', icon: '🌍', greeting: 'Gezegenimiz için Dünya Günü sürpriz Pop Quiz\'i açıldı!' },
-    '04-23': { title: '23 Nisan Çocuk Bayramı Sürprizi', icon: '🎈', greeting: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramın kutlu olsun! Bayram hediyesi ekstra puanlar burada!' },
-    '05-01': { title: '1 Mayıs Bahar & Emek Günü Sürprizi', icon: '🌼', greeting: 'Emek ve dayanışma gününde sürpriz İngilizce sorularıyla ekstra ödül kazan!' },
-    '05-19': { title: '19 Mayıs Gençlik & Spor Bayramı Sürprizi', icon: '🏃', greeting: '19 Mayıs Atatürk\'ü Anma, Gençlik ve Spor Bayramın kutlu olsun! Sürpriz görev hazır!' },
-    '06-05': { title: '5 Haziran Dünya Çevre Günü Sürprizi', icon: '🌿', greeting: 'Doğayı koruma bilinciyle Çevre Günü sürpriz Pop Quiz\'ini çöz!' },
-    '08-30': { title: '30 Ağustos Zafer Bayramı Sürprizi', icon: '🏅', greeting: '30 Ağustos Zafer Bayramı kutlu olsun! Bugüne özel ekstra puanlı Pop Quiz açıldı!' },
-    '09-09': { title: 'Okula Dönüş Sürpriz Pop Quiz', icon: '📚', greeting: 'Yeni eğitim dönemine hızlı ve eğlenceli bir sürpriz Pop Quiz ile başla!' },
-    '09-26': { title: '26 Eylül Avrupa Diller Günü Sürprizi', icon: '🌐', greeting: 'Avrupa Diller Günü\'ne özel çok tarzlı İngilizce sürpriz görev senin için hazır!' },
-    '10-29': { title: '29 Ekim Cumhuriyet Bayramı Sürprizi', icon: '🇹🇷', greeting: 'Cumhuriyet Bayramımız kutlu olsun! Bayram sürprizi ekstra Prestij ve Ünvan puanlarını topla!' },
-    '11-10': { title: '10 Kasım Atatürk\'ü Anma Günü', icon: '🕯️', greeting: 'Atatürk\'ü saygı ve özlemle anarken öğrendiğin konulardan oluşan bugünkü görevi tamamla.' },
-    '11-24': { title: '24 Kasım Öğretmenler Günü Sürprizi', icon: '🍎', greeting: 'Tüm öğretmenlerimizin Öğretmenler Günü kutlu olsun! Bugüne özel sürpriz Pop Quiz hazır!' },
-    '12-21': { title: '21 Aralık Kış Başlangıcı Sürprizi', icon: '❄️', greeting: 'Yılın en uzun gecesinde sıcacık bir sürpriz Pop Quiz ile ekstra puanlar kazan!' }
+    '01-01': { title: '1. Dönem 2. Yazılı Öncesi Sürpriz Pop Quiz', icon: '🔥', greeting: 'Ocak yazılısı öncesi sürpriz! Şu ana kadar öğrendiğin konulardan 5 farklı tarzda soruyla ekstra Prestij ve Ünvan puanı kazan!' },
+    '01-04': { title: 'Yazılı Öncesi Hafta Sürpriz Pop Quiz', icon: '🔥', greeting: 'Yazılı haftasına girerken habersiz sürpriz Pop Quiz! Kendini test et, ekstra puanları topla!' },
+    '01-14': { title: 'Habersiz Sürpriz Tekrar Pop Quiz', icon: '⚡', greeting: 'Bugün sürpriz tekrar günü! Öğrendiğin konulardan karışık soruları çöz, ekstra ödül kazan!' },
+    '02-11': { title: 'Sürpriz İngilizce Meydan Okuması', icon: '🎯', greeting: 'Yeni dönemin ilk sürpriz Pop Quiz\'i! Farklı tarzdaki sorulardan ekstra Prestij ve Ünvan puanı kap!' },
+    '02-25': { title: 'Karışık Tarihli Sürpriz Pop Quiz', icon: '🌟', greeting: 'Hiç beklemediğin bir günde sürpriz görev! Öğrendiğin konulardan 6 soruyu çöz, ekstra puan kazan!' },
+    '03-12': { title: 'Habersiz Hızlı Kontrol Sürprizi', icon: '⚡', greeting: 'Sürpriz zamanı! Şu ana kadar öğrendiğin konuları farklı soru tarzlarıyla pekiştir!' },
+    '03-19': { title: '2. Dönem 1. Yazılıya 2 Hafta Kala Sürprizi', icon: '📝', greeting: 'Yazılılara yaklaşık 2 hafta kaldı! Şimdiden sürpriz Pop Quiz ile hazırlığa başla!' },
+    '03-26': { title: '2. Dönem 1. Yazılı Öncesi Hafta Sürprizi', icon: '🔥', greeting: 'Yazılı öncesi hafta sürprizi! Ekstra Prestij ve Ünvan puanı kazanarak sınava hazır gir!' },
+    '04-02': { title: 'Yazılı Öncesi Son Tekrar Sürprizi', icon: '📝', greeting: 'Yazılı öncesi karışık tarihli sürpriz Pop Quiz açıldı! Öğrendiğin konulardan hemen çöz!' },
+    '04-06': { title: 'Sürpriz Bonus Pop Quiz', icon: '🎁', greeting: 'Bugünün sürpriz İngilizce görevi seni bekliyor! Her doğru cevap +15 Prestij ve +5 Ünvan Puanı!' },
+    '04-17': { title: 'Karışık Tarihli Habersiz Pop Quiz', icon: '⚡', greeting: 'Sürpriz! Öğrendiğin konuları ne kadar hatırlıyorsun? 5 farklı soru tarzıyla kendini dene!' },
+    '05-08': { title: 'Sürpriz İngilizce Hız Testi', icon: '🚀', greeting: 'Beklenmedik anda gelen sürpriz Pop Quiz ile ekstra Prestij ve Ünvan puanlarını topla!' },
+    '05-21': { title: '2. Dönem 2. Yazılıya 2 Hafta Kala Sürprizi', icon: '📝', greeting: 'Son yazılılara 2 hafta kala sürpriz Pop Quiz! Öğrendiğin tüm konulardan karışık sorular hazır!' },
+    '05-27': { title: '2. Dönem 2. Yazılı Öncesi Hafta Sürprizi', icon: '🔥', greeting: 'Yazılı öncesi hafta sürprizi açıldı! Eksiklerini kapat, ekstra Prestij ve Ünvan puanı kazan!' },
+    '06-02': { title: 'Yazılı Öncesi Final Hazırlık Sürprizi', icon: '📝', greeting: 'Yıl sonu yazılıları öncesi sürpriz Pop Quiz ile son provanı yap!' },
+    '06-07': { title: 'Yıl Sonu Karışık Sürpriz Pop Quiz', icon: '🏆', greeting: 'Tüm yıl öğrendiğin konulardan sürpriz final görevi! Ekstra puanlarla zirveye çık!' },
+    '09-17': { title: 'Dönem Başı Habersiz Sürpriz Pop Quiz', icon: '⚡', greeting: 'İlk haftalarda öğrendiklerinle sürpriz bir başlangıç yap, ekstra puanları kap!' },
+    '10-08': { title: 'Karışık Tarihli Sürpriz Tekrar', icon: '🎯', greeting: 'Sürpriz Pop Quiz zamanı! Öğrendiğin konulardan 5 farklı tarzda soru seni bekliyor!' },
+    '10-22': { title: '1. Dönem 1. Yazılıya 2 Hafta Kala Sürprizi', icon: '📝', greeting: '1. Yazılılara 2 hafta kala sürpriz hazırlık! Doğru cevaplardan ekstra Prestij ve Ünvan puanı kazan!' },
+    '10-27': { title: '1. Dönem 1. Yazılı Öncesi Hafta Sürprizi', icon: '🔥', greeting: 'Yazılı öncesi haftada sürpriz Pop Quiz! Şu ana kadar öğrendiğin konularla kendini sına!' },
+    '11-02': { title: 'Yazılı Öncesi Sürpriz Prova', icon: '📝', greeting: 'Yazılı haftası öncesi karışık tarihli sürpriz görev açıldı!' },
+    '11-05': { title: 'Sürpriz Bonus Görevi', icon: '🎁', greeting: 'Habersiz sürpriz Pop Quiz ile ekstra Prestij ve Ünvan puanlarını topla!' },
+    '11-18': { title: 'Karışık Tarihli Sürpriz Pop Quiz', icon: '⚡', greeting: 'Yeni öğrendiğin ünite konularını sürpriz sorularla pekiştir!' },
+    '12-09': { title: 'Habersiz Tekrar Pop Quiz', icon: '🎯', greeting: 'Sürpriz! Şu ana kadar öğrendiğin konulardan farklı tarzdaki 6 soruyu çöz!' },
+    '12-18': { title: '1. Dönem 2. Yazılıya 2 Hafta Kala Sürprizi', icon: '📝', greeting: '2. Yazılılara 2 hafta kaldı! Sürpriz Pop Quiz ile erkenden hazırlan ve ekstra puan kap!' },
+    '12-24': { title: '1. Dönem 2. Yazılı Öncesi Hafta Sürprizi', icon: '🔥', greeting: 'Yazılı öncesi hafta sürpriz Pop Quiz açıldı! 5 farklı tarzda soruyla kendini test et!' },
+    '12-29': { title: 'Yazılı Öncesi Son Sürpriz Pop Quiz', icon: '📝', greeting: 'Ocak yazılısından hemen önce sürpriz hazırlık görevi! Ekstra Prestij & Ünvan puanı seni bekliyor!' }
   };
 
   const STYLE_META = {
@@ -149,28 +172,49 @@
     }
   }
 
+  function getCurrentProgressWeek() {
+    if (!ctx || !ctx.state || !Array.isArray(ctx.state.weeks) || !ctx.state.weeks.length) return 1;
+    const weeks = ctx.state.weeks;
+    for (let i = 0; i < weeks.length; i++) {
+      if (!ctx.state.weeksDone || !ctx.state.weeksDone[weeks[i].week]) {
+        return weeks[i].week;
+      }
+    }
+    return weeks[weeks.length - 1].week;
+  }
+
   function getTodayInfo(dateObj) {
     const d = dateObj || new Date();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const dd = String(d.getDate()).padStart(2, '0');
     const mmdd = mm + '-' + dd;
     const yyyyMmDd = d.getFullYear() + '-' + mm + '-' + dd;
-    let special = SPECIAL_DAYS[mmdd] || null;
-    if (!special && d.getDate() === 1) {
-      special = {
-        title: 'Ay Başı Sürpriz Pop Quiz',
-        icon: '🌟',
-        greeting: 'Yeni aya enerjik bir sürpriz Pop Quiz ile başla, ekstra Prestij ve Ünvan puanlarını kap!'
+
+    // 1) Öncelik: Öğrenci 36 Haftalık Plan'da yazılıdan 2 hafta önce (6,15,24,33) veya yazılı öncesi haftadaysa (7,16,25,34)!
+    const curWeek = getCurrentProgressWeek();
+    const preExamEvent = EXAM_COUNTDOWN_WEEKS[curWeek] || null;
+    if (preExamEvent && !popState.completedDates['week_' + curWeek]) {
+      return {
+        dateKey: 'week_' + curWeek,
+        mmdd: mmdd,
+        isSpecialDay: true,
+        triggerType: 'pre-exam-week',
+        triggerWeek: curWeek,
+        event: preExamEvent
       };
     }
+
+    // 2) Karışık sürpriz takvim tarihleri (yazılı öncesi dönemler + yıl boyu karışık tarihler)
+    const special = SPECIAL_DAYS[mmdd] || null;
     return {
       dateKey: yyyyMmDd,
       mmdd: mmdd,
       isSpecialDay: Boolean(special),
+      triggerType: special ? 'mixed-date' : 'manual',
       event: special || {
-        title: 'Sürpriz Pop Quiz (Özel Gün Modu)',
+        title: 'Sürpriz Pop Quiz (Yazılı Öncesi & Karışık Tekrar)',
         icon: '🎁',
-        greeting: 'Şu ana kadar öğrendiğin konulardan derlenen farklı tarzdaki sürpriz soruları çöz, ekstra Prestij (+15) ve Ünvan Puanı (+5) kazan!'
+        greeting: 'Şu ana kadar öğrendiğin konulardan derlenen 5 farklı tarzdaki sürpriz soruları çöz, ekstra Prestij (+15) ve Ünvan Puanı (+5) kazan!'
       }
     };
   }
@@ -538,6 +582,18 @@
     return popState.bonusRankPoints || 0;
   }
 
+  function checkAutoTrigger() {
+    updatePopQuizButton();
+    const info = getTodayInfo();
+    if (info.isSpecialDay && !popState.completedDates[info.dateKey] && !popState.dismissedDates[info.dateKey]) {
+      setTimeout(function () {
+        if (ctx && ctx.state && ctx.state.role === 'student') {
+          openPopQuizModal(true);
+        }
+      }, 650);
+    }
+  }
+
   function init(appCtx) {
     ctx = appCtx;
     loadPopState();
@@ -562,25 +618,20 @@
       }
     });
 
-    // Özel gündeyse ve öğrenci bugün henüz çözmedi/kapatmadıysa siteye girince sürpriz olarak otomatik aç!
-    const info = getTodayInfo();
-    if (info.isSpecialDay && !popState.completedDates[info.dateKey] && !popState.dismissedDates[info.dateKey]) {
-      setTimeout(function () {
-        if (ctx && ctx.state && ctx.state.role === 'student') {
-          openPopQuizModal(true);
-        }
-      }, 650);
-    }
+    // Yazılı öncesi hafta (2 hafta kala / 1 hafta kala) veya karışık sürpriz tarihteyse otomatik aç!
+    checkAutoTrigger();
   }
 
   global.EngPopQuiz = {
     init: init,
+    EXAM_COUNTDOWN_WEEKS: EXAM_COUNTDOWN_WEEKS,
     SPECIAL_DAYS: SPECIAL_DAYS,
     POP_QUIZ_BANK: POP_QUIZ_BANK,
     getTodayInfo: getTodayInfo,
     getLearnedThemeNumbers: getLearnedThemeNumbers,
     buildPopQuizQuestions: buildPopQuizQuestions,
     getBonusRankPoints: getBonusRankPoints,
+    checkAutoTrigger: checkAutoTrigger,
     openPopQuizModal: openPopQuizModal
   };
 })(window);
