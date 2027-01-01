@@ -20,6 +20,7 @@
   const MISTAKES_KEY = 'asies_v1_eng_mistakes';
   const STREAK_KEY = 'asies_v1_eng_streak';
   const FREE_EXPLORE_KEY = 'asies_v1_eng_free_explore';
+  const PAUSED_QUIZ_KEY = 'asies_v1_eng_paused_quizzes';
   const THEME_MODE_KEY = 'asies_v1_eng_theme';
   const MILESTONES = ['quickCheck', 'act1', 'act2', 'act3', 'act4', 'timedTest'];
 
@@ -2069,14 +2070,91 @@
   }
 
   /* ========================================================================
-     SEKME 5: 20 SORULUK SÜRELİ KONU SONU TESTİ (15 DK + 4 CAN + BOMBA PATLAMA)
+     SEKME 5: 20 SORULUK SÜRELİ KONU SONU TESTİ (15 DK + 4 CAN + ARA VERME)
      ======================================================================== */
 
+  function readPausedQuizzes() {
+    try {
+      const raw = localStorage.getItem(PAUSED_QUIZ_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writePausedQuizzes(map) {
+    try {
+      localStorage.setItem(PAUSED_QUIZ_KEY, JSON.stringify(map));
+    } catch (e) {
+      // yoksay
+    }
+  }
+
+  function getPausedQuiz(themeId) {
+    const map = readPausedQuizzes();
+    const rec = map[themeId];
+    if (!rec || typeof rec !== 'object') return null;
+    if (!rec.timeLeft || rec.timeLeft <= 0) return null;
+    return rec;
+  }
+
+  function savePausedQuiz(quizObj) {
+    if (!quizObj || !quizObj.themeId || quizObj.status !== 'running') return;
+    const map = readPausedQuizzes();
+    map[quizObj.themeId] = {
+      themeId: quizObj.themeId,
+      index: quizObj.index,
+      wrongCount: quizObj.wrongCount,
+      maxWrong: quizObj.maxWrong || 4,
+      timeLeft: Math.max(1, quizObj.timeLeft),
+      answers: Array.isArray(quizObj.answers) ? quizObj.answers.slice() : [],
+      lastFeedback: quizObj.lastFeedback || null,
+      savedAt: new Date().toISOString()
+    };
+    writePausedQuizzes(map);
+  }
+
+  function clearPausedQuiz(themeId) {
+    if (!themeId) return;
+    const map = readPausedQuizzes();
+    if (themeId in map) {
+      delete map[themeId];
+      writePausedQuizzes(map);
+    }
+  }
+
   function stopActiveQuizTimer() {
-    if (state.quiz && state.quiz.timerId) {
+    if (state.quiz) {
+      const wasRunning = state.quiz.status === 'running';
+      if (wasRunning) {
+        savePausedQuiz(state.quiz);
+      }
+      if (state.quiz.timerId) {
+        clearInterval(state.quiz.timerId);
+        state.quiz.timerId = null;
+      }
+      if (wasRunning) {
+        state.quiz = null;
+      }
+    }
+  }
+
+  function pauseAndExitTimedQuiz(theme) {
+    if (!state.quiz || state.quiz.status !== 'running') return;
+    const savedTime = state.quiz.timeLeft;
+    const answeredCount = state.quiz.answers.length;
+    savePausedQuiz(state.quiz);
+    if (state.quiz.timerId) {
       clearInterval(state.quiz.timerId);
       state.quiz.timerId = null;
     }
+    state.quiz = null;
+    if (window.EngPortals && theme) {
+      window.EngPortals.logActivity('Süreli Test (Ara)', theme.code + ' testine ara verildi (' + answeredCount + ' soru kayıtlı)', 'Kalan: ' + formatMMSS(savedTime));
+    }
+    showToast('⏸️ Teste ara verildi! Kalan süren (' + formatMMSS(savedTime) + ') ve cevapların kaydedildi.');
+    renderWorkspace();
   }
 
   function formatMMSS(sec) {
@@ -2085,21 +2163,45 @@
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
-  function startTimedQuiz(theme) {
-    stopActiveQuizTimer();
-    state.quiz = {
-      themeId: theme.id,
-      status: 'running', // running | exploded | finished
-      index: 0,
-      wrongCount: 0,
-      maxWrong: 4,       // 4. yanlışta (4 can bitince) bomba patlar!
-      timeLeft: 900,     // 15 dakika = 900 sn
-      answers: [],       // [{ qIdx, chosen, correct, isOk }]
-      lastFeedback: null,
-      showExplodedReview: false,
-      reason: '',
-      timerId: null
-    };
+  function startTimedQuiz(theme, resumeSaved) {
+    if (state.quiz && state.quiz.timerId) {
+      clearInterval(state.quiz.timerId);
+      state.quiz.timerId = null;
+    }
+    const paused = resumeSaved ? getPausedQuiz(theme.id) : null;
+    if (!paused) {
+      clearPausedQuiz(theme.id);
+    }
+
+    state.quiz = paused
+      ? {
+          themeId: theme.id,
+          status: 'running',
+          index: Math.min(paused.index || 0, Math.max(0, theme.timedTest.length - 1)),
+          wrongCount: paused.wrongCount || 0,
+          maxWrong: 4,
+          timeLeft: Math.max(1, paused.timeLeft),
+          answers: Array.isArray(paused.answers) ? paused.answers.slice() : [],
+          lastFeedback: paused.lastFeedback || { ok: true, text: '▶️ Kaldığın yerden devam ediyorsun! Kalan süre: ' + formatMMSS(paused.timeLeft) },
+          showExplodedReview: false,
+          reason: '',
+          timerId: null
+        }
+      : {
+          themeId: theme.id,
+          status: 'running', // running | exploded | finished
+          index: 0,
+          wrongCount: 0,
+          maxWrong: 4,       // 4. yanlışta (4 can bitince) bomba patlar!
+          timeLeft: 900,     // 15 dakika = 900 sn
+          answers: [],       // [{ qIdx, chosen, correct, isOk }]
+          lastFeedback: null,
+          showExplodedReview: false,
+          reason: '',
+          timerId: null
+        };
+
+    savePausedQuiz(state.quiz);
 
     state.quiz.timerId = setInterval(function () {
       if (!state.quiz || state.quiz.status !== 'running') {
@@ -2113,6 +2215,9 @@
       if (timerWrap && state.quiz.timeLeft <= 60) {
         timerWrap.classList.add('is-urgent');
       }
+      if (state.quiz.timeLeft % 5 === 0 && state.quiz.timeLeft > 0) {
+        savePausedQuiz(state.quiz);
+      }
       if (state.quiz.timeLeft <= 0) {
         triggerBombExplosion('Süre doldu! 15 dakikanın sonuna geldik ve bomba patladı.');
       }
@@ -2122,8 +2227,12 @@
   }
 
   function triggerBombExplosion(reasonText) {
-    stopActiveQuizTimer();
+    if (state.quiz && state.quiz.timerId) {
+      clearInterval(state.quiz.timerId);
+      state.quiz.timerId = null;
+    }
     if (!state.quiz) return;
+    clearPausedQuiz(state.quiz.themeId);
     state.quiz.status = 'exploded';
     state.quiz.reason = reasonText;
     playSfx('boom');
@@ -2160,24 +2269,45 @@
     // Başlangıç ekranı
     if (!qz) {
       const alreadyDone = Boolean(getThemeProgress(theme.id).timedTest);
+      const paused = getPausedQuiz(theme.id);
       const qCount = theme.timedTest.length;
+      const pausedBannerHtml = paused
+        ? '<div class="review-box review-box--success" style="margin-top:0;margin-bottom:14px;">' +
+            '<strong>⏸️ Ara Verilmiş Testin Kayıtlı!</strong><br>' +
+            'Kaldığın Soru: <strong>' + (Math.min(paused.index + 1, qCount)) + ' / ' + qCount + '</strong> • ' +
+            'Cevaplanan: <strong>' + (paused.answers ? paused.answers.length : 0) + '</strong> • ' +
+            'Kalan Süre: <strong>' + formatMMSS(paused.timeLeft) + '</strong> • ' +
+            'Kalan Can: <strong>' + Math.max(0, 4 - (paused.wrongCount || 0)) + '/4</strong>' +
+          '</div>'
+        : '';
+
       ws.innerHTML =
         '<section class="quiz-arena" id="quiz-arena">' +
           '<h3 style="margin-top:0;font-family:var(--font-book);font-size:1.35rem;">💣 Konu Sonu Süreli Test — ' + escapeHtml(theme.code) + '</h3>' +
-          '<p class="eng-card__lead">Bu testte <strong>' + qCount + ' çoktan seçmeli soru</strong> ve toplam <strong>15 dakika</strong> süren var. Dikkatli ol: <strong>4 canın</strong> var — 4. yanlışı yaptığında bomba animasyonla patlar ve baştan başlarsın!</p>' +
+          '<p class="eng-card__lead">Bu testte <strong>' + qCount + ' çoktan seçmeli soru</strong> ve toplam <strong>15 dakika</strong> süren var. Dikkatli ol: <strong>4 canın</strong> var — 4. yanlışı yaptığında bomba animasyonla patlar! İstersen test sırasında <strong>⏸️ Teste Ara Ver ve Çık</strong> butonuna basıp kaldığın süre ve cevapları kaydedebilirsin.</p>' +
+          pausedBannerHtml +
           '<div class="grammar-formula">' +
             '⏱️ Süre: 15:00  •  ❤️ Hak: 4 Can (4. yanlışta patlar!)  •  📝 Soru: ' + qCount + ' Adet  •  ' +
             (alreadyDone ? '✅ Bu testi daha önce geçtin!' : '🎯 Geçince Yıllık İlerleme & Ünvan Barı artar!') +
           '</div>' +
           '<div class="eng-btn-row">' +
-            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="start-quiz-btn">🚀 Testi Başlat (15:00)</button>' +
+            (paused
+              ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="start-quiz-btn">▶️ Testi Başlat — Kaldığın Yerden Devam Et (' + formatMMSS(paused.timeLeft) + ')</button>' +
+                '<button type="button" class="bookmark-pill" id="start-fresh-quiz-btn">🔄 Baştan Başla (15:00)</button>'
+              : '<button type="button" class="bookmark-pill bookmark-pill--accent" id="start-quiz-btn">🚀 Testi Başlat (15:00)</button>') +
             '<button type="button" class="bookmark-pill" id="toggle-sound-btn">' + (state.soundEnabled ? '🔊 Sesler: Açık' : '🔇 Sesler: Kapalı') + '</button>' +
           '</div>' +
         '</section>';
 
       document.getElementById('start-quiz-btn').addEventListener('click', function () {
-        startTimedQuiz(theme);
+        startTimedQuiz(theme, Boolean(paused));
       });
+      const freshBtn = document.getElementById('start-fresh-quiz-btn');
+      if (freshBtn) {
+        freshBtn.addEventListener('click', function () {
+          startTimedQuiz(theme, false);
+        });
+      }
       document.getElementById('toggle-sound-btn').addEventListener('click', function () {
         state.soundEnabled = !state.soundEnabled;
         renderWorkspace();
@@ -2237,11 +2367,16 @@
         });
       }
       document.getElementById('quiz-restart-btn').addEventListener('click', function () {
-        startTimedQuiz(theme);
+        startTimedQuiz(theme, false);
       });
       const ntBtn = document.getElementById('quiz-next-theme-btn');
       if (ntBtn) {
         ntBtn.addEventListener('click', function () {
+          const nextTheme = state.themes[state.activeThemeIdx + 1];
+          if (nextTheme && window.EngPortals && !window.EngPortals.isThemeUnlocked(nextTheme.number)) {
+            showToast('🔒 ' + nextTheme.code + ' açılmadan önce ' + theme.code + ' haftaları ve Kelime Etkinliğini tamamlamalısın!');
+            return;
+          }
           state.activeThemeIdx += 1;
           state.activeTab = 'lesson';
           state.activeSummaryIdx = 0;
@@ -2311,12 +2446,12 @@
             wrongHtml +
           '</div>' +
           '<div class="eng-btn-row">' +
-            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="exploded-restart-btn">🔄 Şimdi Baştan Başla (5:00)</button>' +
+            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="exploded-restart-btn">🔄 Şimdi Baştan Başla (15:00)</button>' +
           '</div>' +
         '</section>';
 
       document.getElementById('exploded-restart-btn').addEventListener('click', function () {
-        startTimedQuiz(theme);
+        startTimedQuiz(theme, false);
       });
       return;
     }
@@ -2325,10 +2460,10 @@
       '<section class="quiz-arena" id="quiz-arena" style="min-height:360px;">' +
         '<div class="quiz-hud">' +
           '<div><strong>Soru ' + (qz.index + 1) + ' / ' + total + '</strong></div>' +
-          '<div class="quiz-timer' + (qz.timeLeft <= 45 ? ' is-urgent' : '') + '" id="quiz-timer-wrap">' +
+          '<div class="quiz-timer' + (qz.timeLeft <= 60 ? ' is-urgent' : '') + '" id="quiz-timer-wrap">' +
             '<span aria-hidden="true">⏱️</span><span id="quiz-timer-val">' + formatMMSS(qz.timeLeft) + '</span>' +
           '</div>' +
-          '<div class="quiz-bomb-meter" title="3. yanlışta bomba patlar!">' +
+          '<div class="quiz-bomb-meter" title="4. yanlışta bomba patlar!">' +
             '<div class="bomb-icon-wrap' + bombStageCls + '" aria-hidden="true">💣</div>' +
             '<div class="bomb-lives" aria-label="Kalan can: ' + livesLeft + '">' + heartsHtml + '</div>' +
           '</div>' +
@@ -2338,8 +2473,9 @@
           '<p class="q-item__text">' + (qz.index + 1) + '. ' + escapeHtml(curQ.q) + '</p>' +
           '<div class="q-options">' + optsHtml + '</div>' +
         '</div>' +
-        '<div class="eng-btn-row">' +
-          '<button type="button" class="mini-action-btn" id="quiz-abort-restart-btn">🔄 Sıfırla</button>' +
+        '<div class="eng-btn-row" style="align-items:center;">' +
+          '<button type="button" class="bookmark-pill" id="quiz-pause-exit-btn">⏸️ Teste Ara Ver ve Çık (Kaydet)</button>' +
+          '<button type="button" class="mini-action-btn" id="quiz-abort-restart-btn">🔄 Baştan Sıfırla</button>' +
           '<button type="button" class="mini-action-btn" id="quiz-toggle-sfx">' + (state.soundEnabled ? '🔊 Ses Açık' : '🔇 Ses Kapalı') + '</button>' +
         '</div>' +
         overlayHtml +
@@ -2385,20 +2521,31 @@
         }
 
         if (state.quiz.index + 1 >= total) {
-          stopActiveQuizTimer();
+          if (state.quiz.timerId) {
+            clearInterval(state.quiz.timerId);
+            state.quiz.timerId = null;
+          }
+          clearPausedQuiz(theme.id);
           state.quiz.status = 'finished';
           markMilestone(theme.id, 'timedTest');
           renderWorkspace();
         } else {
           state.quiz.index += 1;
+          savePausedQuiz(state.quiz);
           renderWorkspace();
         }
       });
     });
 
+    const pauseExitBtn = document.getElementById('quiz-pause-exit-btn');
+    if (pauseExitBtn) {
+      pauseExitBtn.addEventListener('click', function () {
+        pauseAndExitTimedQuiz(theme);
+      });
+    }
     const restartExploded = document.getElementById('exploded-restart-btn');
     if (restartExploded) {
-      restartExploded.addEventListener('click', function () { startTimedQuiz(theme); });
+      restartExploded.addEventListener('click', function () { startTimedQuiz(theme, false); });
     }
     const reviewExploded = document.getElementById('exploded-review-btn');
     if (reviewExploded) {
@@ -2409,7 +2556,7 @@
     }
     const abortBtn = document.getElementById('quiz-abort-restart-btn');
     if (abortBtn) {
-      abortBtn.addEventListener('click', function () { startTimedQuiz(theme); });
+      abortBtn.addEventListener('click', function () { startTimedQuiz(theme, false); });
     }
     const sfxBtn = document.getElementById('quiz-toggle-sfx');
     if (sfxBtn) {
