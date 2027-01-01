@@ -212,7 +212,7 @@
       isSpecialDay: Boolean(special),
       triggerType: special ? 'mixed-date' : 'manual',
       event: special || {
-        title: 'Sürpriz Pop Quiz (Yazılı Öncesi & Karışık Tekrar)',
+        title: 'Sürpriz Pop Quiz!',
         icon: '🎁',
         greeting: 'Şu ana kadar öğrendiğin konulardan derlenen 5 farklı tarzdaki sürpriz soruları çöz, ekstra Prestij (+15) ve Ünvan Puanı (+5) kazan!'
       }
@@ -449,7 +449,7 @@
         '<div class="review-box review-box--success" style="margin-top:0;">' +
           '<h4 style="margin:0 0 6px;font-family:var(--font-book);font-size:1.15rem;">🎉 Sürpriz Pop Quiz Tamamlandı! (' + okCount + ' / ' + total + ' Doğru)</h4>' +
           (s.alreadyRewardedToday
-            ? '<p style="margin:0;">Bugünkü özel gün ödülünü daha önce aldın; bu tekrar harika bir antrenman oldu! 💪</p>'
+            ? '<p style="margin:0;">Bu sürpriz Pop Quiz ödülünü daha önce aldın; bu tekrar harika bir antrenman oldu! 💪</p>'
             : '<p style="margin:0;">Kazandığın Ekstra Ödül: <strong>⭐ +' + s.prestigeEarned + ' Prestij Puanı</strong> &amp; <strong>🏅 +' + s.rankEarned + ' Ünvan Puanı</strong>' + (okCount >= 5 ? ' (🏆 5+/6 Şampiyon Bonusu dahil!)' : '') + '</p>') +
         '</div>' +
         '<div class="eng-btn-row" style="margin-bottom:14px;">' +
@@ -564,12 +564,14 @@
     if (!btn) return;
     const info = getTodayInfo();
     const doneToday = Boolean(popState.completedDates[info.dateKey]);
+    // Öğrenci sürpriz tarihleri önceden bilmesin: buton yalnızca aktif bir sürpriz Pop Quiz gününde/haftasında görünür!
+    btn.hidden = !info.isSpecialDay;
     btn.classList.toggle('is-special-live', info.isSpecialDay && !doneToday);
     if (badge) {
       if (info.isSpecialDay && !doneToday) {
         badge.textContent = 'YENİ!';
         badge.hidden = false;
-      } else if (doneToday) {
+      } else if (info.isSpecialDay && doneToday) {
         badge.textContent = '✓';
         badge.hidden = false;
       } else {

@@ -2,7 +2,7 @@
  * ASIES — 6. Sınıf İngilizce 36 Haftalık Ders ve Çalışma Planı (eng-weeks-data.js)
  * Kaynak: 2026–2027 MEB 6. Sınıf İngilizce Müfredatı (8 Tema) + ÇKÇKL Workbook + Unit 3 Downtown
  * Yapı: 1. Dönem (Hafta 1–18: Theme 1–4) + 2. Dönem (Hafta 19–36: Theme 5–8)
- * Her hafta için odak konu, altın kural, çalışma hedefleri, hedef kelimeler ve 3 soruluk haftalık kontrol.
+ * Her hafta için odak konu, altın kural, çalışma hedefleri, hedef kelimeler ve 10 soruluk haftalık kontrol.
  */
 (function (global) {
   'use strict';
@@ -56,7 +56,7 @@
       goals: [
         'Sıklık zarflarının cümle içindeki yerini Theme 1 Özet bölümünden tekrar et.',
         'Sınıf kuralları için 2 olumlu, 2 olumsuz emir cümlesi ("Listen carefully", "Don’t run") kur.',
-        'Theme 1 "Konuyu Öğrendim mi?" 3 soruluk kontrolünü çöz.'
+        'Theme 1 "Konuyu Öğrendim mi?" konu testlerini (4×10 soru) çöz.'
       ],
       words: [
         { word: 'instruction', tr: 'yönerge / talimat' },
@@ -98,12 +98,12 @@
       week: 4, term: 1, themeId: 'theme-1', themeNumber: 1,
       badge: 'Tema Mührü', badgeType: 'seal',
       title: 'Theme 1 Uygulama Haftası ve Süreli Bomba Testi',
-      focus: 'Theme 1 Sıralı 4 Etkinlik + 10 Soruluk 5 Dakikalık Test',
+      focus: 'Theme 1 Sıralı 4 Etkinlik + 20 Soruluk 15 Dakikalık Test',
       duration: '45 dk', actionTab: 'test',
-      remember: '1. Tema Mührü için 4 sıralı etkinliği (boşluk doldurma, sürükleme, seçenekli, yazma) tamamla ve 10 soruluk süreli testi 3 canla bitir!',
+      remember: '1. Tema Mührü için 4 sıralı etkinliği (boşluk doldurma, sürükleme, seçenekli, yazma), 20 soruluk süreli testi (15 dk / 4 can) ve Ünite Kelime Etkinliğini tamamla!',
       goals: [
         'Theme 1 Sıralı Etkinlikler sekmesindeki 4 aşamayı kilitlerini açarak tamamla.',
-        'Theme 1 10 Soruluk Konu Sonu Testini 5 dakika içinde patlamadan geç.',
+        'Theme 1 20 Soruluk Konu Sonu Testini 15 dakika içinde 4 canla patlamadan geç.',
         'Yanlış yaptığın soruları inceleyip önemli kuralları İngilizce Not Defterine kaydet.'
       ],
       words: [
@@ -202,7 +202,7 @@
       duration: '50 dk', actionTab: 'test',
       remember: '1. Yazılı öncesi Simple Present, Present Continuous, sıklık zarfları, emir cümleleri, Question Tags ve 100–500 sayılarından emin ol!',
       goals: [
-        'Theme 2 Sıralı Etkinliklerin tamamını ve 10 soruluk Süreli Testi bitir.',
+        'Theme 2 Sıralı Etkinliklerin tamamını ve 20 soruluk Süreli Testi (15 dk / 4 can) bitir.',
         'Theme 1 ve Theme 2 Özet sekmelerini 10 dakikada hızlıca gözden geçir.',
         'Not Defterindeki kelimelerden kendine 10 soruluk sözlü prova yap.'
       ],
@@ -322,12 +322,12 @@
       week: 13, term: 1, themeId: 'theme-3', themeNumber: 3,
       badge: 'Tema Mührü', badgeType: 'seal',
       title: 'Theme 3 Etkinlik Haftası ve Süreli Test',
-      focus: 'Theme 3 Sıralı 4 Etkinlik + 10 Soruluk Test (3. Tema Mührü)',
+      focus: 'Theme 3 Sıralı 4 Etkinlik + 20 Soruluk Süreli Test (3. Tema Mührü)',
       duration: '45 dk', actionTab: 'test',
-      remember: 'Comparative (2 şey: -er / more ... than) ile Superlative (grup içinde en: the -est / the most ...) arasındaki farkı karıştırma!',
+      remember: 'Comparative (2 şey: -er / more ... than) ile Superlative (grup içinde en: the -est / the most ...) arasındaki farkı karıştırma! 20 soruluk testi (15 dk / 4 can) ve Kelime Etkinliğini bitir.',
       goals: [
         'Theme 3 Sıralı 4 Etkinliğin tüm kilitlerini açarak tamamla.',
-        'Theme 3 10 Soruluk Süreli Testi 3 canla bitirip 3. Tema Mührünü kazan.',
+        'Theme 3 20 Soruluk Süreli Testi 4 canla bitirip 3. Tema Mührünü kazan.',
         'Kendi kişilik ve kıyafet sözlüğünü Not Defterinde güncelle.'
       ],
       words: [
@@ -446,11 +446,11 @@
       week: 18, term: 1, themeId: 'theme-4', themeNumber: 4,
       badge: 'Tema Mührü', badgeType: 'seal',
       title: '1. Dönem Finali: Theme 4 Süreli Test ve Yarıyıl Özeti',
-      focus: 'Theme 4 10 Soruluk Bomba Testi + 1. Dönem 4 Mühür Tamamlama',
+      focus: 'Theme 4 20 Soruluk Bomba Testi + 1. Dönem 4 Mühür Tamamlama',
       duration: '45 dk', actionTab: 'test',
-      remember: 'Tebrikler! 1. Dönemin son haftasındasın. Theme 4 testini geçerek ilk 4 mührün tamamını koleksiyonuna ekle!',
+      remember: 'Tebrikler! 1. Dönemin son haftasındasın. Theme 4\'ün 20 soruluk testini (15 dk / 4 can) ve Kelime Etkinliğini geçerek ilk 4 mührün tamamını koleksiyonuna ekle!',
       goals: [
-        'Theme 4 10 Soruluk Süreli Testi 5 dakika içinde tamamla.',
+        'Theme 4 20 Soruluk Süreli Testi 15 dakika içinde 4 canla tamamla.',
         'Genel İlerleme Çubuğunda Theme 1–4 adımlarının eksiksiz olduğunu kontrol et.',
         'Yarıyıl tatilinde her hafta 1 İngilizce paragraf okuma hedefi koy.'
       ],
@@ -546,12 +546,12 @@
       week: 22, term: 2, themeId: 'theme-5', themeNumber: 5,
       badge: 'Tema Mührü', badgeType: 'seal',
       title: 'Theme 5 Downtown Pratiği ve Süreli Test',
-      focus: 'Theme 5 Sıralı 4 Etkinlik + 10 Soruluk Süreli Test (5. Tema Mührü)',
+      focus: 'Theme 5 Sıralı 4 Etkinlik + 20 Soruluk Süreli Test (5. Tema Mührü)',
       duration: '45 dk', actionTab: 'test',
-      remember: 'Was/were, Gerund/Infinitive ve Downtown karşılaştırma sorularını pekiştirerek 5. Tema Mührünü kazan!',
+      remember: 'Was/were, Gerund/Infinitive ve Downtown karşılaştırma sorularını pekiştirip 20 soruluk testi (15 dk / 4 can) ve Kelime Etkinliğini tamamlayarak 5. Tema Mührünü kazan!',
       goals: [
         'Theme 5 Sıralı Etkinlikler sekmesindeki 4 görevi eksiksiz tamamla.',
-        'Theme 5 10 Soruluk Süreli Testi patlamadan bitir.',
+        'Theme 5 20 Soruluk Süreli Testi 4 canla patlamadan bitir.',
         'Şehir yaşamı kelimelerini Not Defterine kaydet.'
       ],
       words: [
@@ -650,7 +650,7 @@
       duration: '50 dk', actionTab: 'test',
       remember: '2. Dönem 1. Yazılıda odak noktaları: was/were, Gerund & Infinitive, Downtown/City kelimeleri, ülkeler/mutfaklar ve düzenli Simple Past Tense (-ed)!',
       goals: [
-        'Theme 6 Sıralı 4 Etkinliği ve 10 Soruluk Süreli Testi bitirip 6. Tema Mührünü kazan.',
+        'Theme 6 Sıralı 4 Etkinliği ve 20 Soruluk Süreli Testi (15 dk / 4 can) bitirip 6. Tema Mührünü kazan.',
         'Theme 5 ve Theme 6 Özet sekmelerini 15 dakikada gözden geçir.',
         'Not Defterindeki geçmiş zaman kurallarını ve örneklerini kontrol et.'
       ],
@@ -770,12 +770,12 @@
       week: 31, term: 2, themeId: 'theme-7', themeNumber: 7,
       badge: 'Tema Mührü', badgeType: 'seal',
       title: 'Theme 7 Uygulama Haftası ve Süreli Bomba Testi',
-      focus: 'Theme 7 Sıralı 4 Etkinlik + 10 Soruluk Süreli Test (7. Tema Mührü)',
+      focus: 'Theme 7 Sıralı 4 Etkinlik + 20 Soruluk Süreli Test (7. Tema Mührü)',
       duration: '45 dk', actionTab: 'test',
-      remember: 'Düzensiz fiiller, must/mustn’t ve çevre kelimelerini pekiştirerek 7. Tema Mührünü kazan!',
+      remember: 'Düzensiz fiiller, must/mustn’t ve çevre kelimelerini pekiştirip 20 soruluk testi (15 dk / 4 can) ve Kelime Etkinliğini tamamlayarak 7. Tema Mührünü kazan!',
       goals: [
         'Theme 7 Sıralı Etkinliklerin tamamını bitir.',
-        'Theme 7 10 Soruluk Süreli Testi 5 dakika içinde tamamla.',
+        'Theme 7 20 Soruluk Süreli Testi 15 dakika içinde 4 canla tamamla.',
         'En çok karıştırdığın 5 düzensiz fiili Not Defterinde işaretle.'
       ],
       words: [
@@ -874,7 +874,7 @@
       duration: '50 dk', actionTab: 'test',
       remember: '2. Dönem 2. Yazılı öncesi kontrol listesi: Irregular Past Verbs, must/mustn’t, quantifiers, gezegenler, aşırı hava olayları, be going to vs. will!',
       goals: [
-        'Theme 8 Sıralı 4 Etkinliği ve 10 Soruluk Süreli Bomba Testini tamamla.',
+        'Theme 8 Sıralı 4 Etkinliği ve 20 Soruluk Süreli Bomba Testini (15 dk / 4 can) tamamla.',
         'Theme 7 ve Theme 8 Özet sekmelerini 15 dakikada tekrar et.',
         'Not Defterindeki tüm 2. Dönem ipuçlarını gözden geçir.'
       ],

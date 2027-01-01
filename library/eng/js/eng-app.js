@@ -7,9 +7,9 @@
  *  - Aydınlık / Karanlık mod (engnotes.html ile senkron)
  *  - Yan kenar animasyonlu figürler ve dönen İngilizce kelimeler
  *  - Tıklanabilir kelimeli paragraf + İnteraktif paragraf oluşturucu
- *  - Konu sonu 3 soruluk kontrol + çözümler
- *  - Sıralı kilitli 4 etkinlik (Boşluk Doldurma, Kelime Sürükleme, Seçenekli, Açık Uçlu)
- *  - 10 soruluk 5 dakikalık 3 can / bomba patlamalı konu sonu testi
+ *  - Konu bazlı 4×10 soruluk kontrol + çözümler (320 soru)
+ *  - Sıralı kilitli 4 etkinlik (Boşluk Doldurma, Kelime Sürükleme, Seçenekli, Açık Uçlu — 280 madde)
+ *  - 20 soruluk 15 dakikalık 4 can / ara vermeli / bomba patlamalı konu sonu testi (160 soru)
  *  - Ana menü (AsiesDB) ile canlı senkronize Not Defteri çekmecesi
  */
 (function () {
@@ -354,7 +354,7 @@
       if (pEl) pEl.textContent = pTotal + ' Prestij Puanı (Sıra #' + (myPos || 1) + ')';
       if (mEl) {
         mEl.textContent = model
-          ? ('👑 Örnek Öğrenci: ' + model.student.name + ' (' + model.prestige + 'P)')
+          ? ('👑 Örnek Öğrenci: ' + model.student.name + ' (⭐ ' + model.prestige + ' • Sv.' + model.rankLevel + '/8)')
           : '👑 İlk Örnek Öğrenci sen olabilirsin!';
       }
     }
@@ -1643,8 +1643,14 @@
           content: builtRaw.replace(/[{}]/g, ''),
           meta: { unit: theme.code + ': ' + theme.trTitle, type: 'Paragraf' }
         });
+        let storyP = 0;
+        if (window.EngPortals) {
+          storyP = window.EngPortals.awardDirectPrestige('story_' + theme.id, true);
+          window.EngPortals.logActivity('İnteraktif Paragraf', theme.code + ' kendi paragrafını oluşturup kaydetti', storyP ? ('+' + storyP + 'P') : '📓');
+          renderGamifyUI(true);
+        }
         refreshNotesUI();
-        showToast('Kendi paragrafın Not Defterine kaydedildi! 📓');
+        showToast('Kendi paragrafın Not Defterine kaydedildi! 📓' + (storyP ? (' +' + storyP + ' Prestij ⭐') : ''));
       });
     }
 
@@ -3085,7 +3091,7 @@
         '</div>' +
         '<div style="padding-top:16px;border-top:1.5px dashed var(--eng-border);">' +
           '<h3>⚡ ' + curWeek.week + '. Hafta Hızlı Kontrol (' + curWeek.miniCheck.length + ' Soru)</h3>' +
-          '<p class="eng-card__lead">' + curWeek.miniCheck.length + ' soruyu doğru yanıtla; haftan otomatik tamamlandı olarak kaydedilsin ve Ünvan Barın dolsun!</p>' +
+          '<p class="eng-card__lead">En az ' + Math.ceil(curWeek.miniCheck.length * 0.7) + '/' + curWeek.miniCheck.length + ' doğru yanıtla; haftan otomatik tamamlandı olarak kaydedilsin, Prestij ve Ünvan Barın dolsun!</p>' +
           quizHtml +
           '<div class="eng-btn-row">' +
             (!wqState.submitted
@@ -3306,7 +3312,7 @@
       });
     }
 
-    // Haftalık 3 soruluk hızlı kontrol
+    // Haftalık 10 soruluk hızlı kontrol
     ws.querySelectorAll('[data-wq]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (wqState.submitted) return;
@@ -3848,7 +3854,9 @@
     // URL hash ile doğrudan tema veya hafta seçme desteği (#theme-5, #week-12 vb.)
     const hash = window.location.hash.replace('#', '');
     if (hash) {
-      if (hash.startsWith('week-')) {
+      if (hash === 'popquiz' && window.EngPopQuiz) {
+        setTimeout(function () { window.EngPopQuiz.openPopQuizModal(false); }, 300);
+      } else if (hash.startsWith('week-')) {
         const wNum = Number(hash.replace('week-', ''));
         if (wNum >= 1 && wNum <= state.weeks.length) {
           state.activeWeek = wNum;

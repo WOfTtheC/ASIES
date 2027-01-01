@@ -1007,8 +1007,12 @@
       delete portalState.tasksDone[taskId];
     } else {
       portalState.tasksDone[taskId] = nowFormatted();
-      logActivity('Çalışma Görevi', taskText.slice(0, 75), '✅');
-      if (ctx) ctx.playSfx('ok');
+      const gainedT = awardDirectPrestige('task_' + taskId, true);
+      logActivity('Çalışma Görevi', taskText.slice(0, 75), gainedT ? ('✅ +' + gainedT + 'P') : '✅');
+      if (ctx) {
+        ctx.playSfx('ok');
+        if (gainedT > 0) ctx.showToast('Görev tamamlandı! +' + gainedT + ' Prestij ⭐ ve +1 Ünvan Puanı!');
+      }
     }
     writeJson(TASKS_KEY, portalState.tasksDone);
     if (ctx) {
@@ -1132,7 +1136,7 @@
 
     body.innerHTML =
       '<div class="grammar-formula" style="margin-top:0;margin-bottom:14px;">' +
-        '🏆 <strong>Örnek Öğrenci Skoru =</strong> Prestij Puanı (Doğru soru +10, Etkinlik +5, Hata Kutusu +4) + <strong>Ünvan Seviyesi × 100</strong>' +
+        '🏆 <strong>Örnek Öğrenci Skoru =</strong> Prestij Puanı (Doğru soru +10, Etkinlik/Görev +5, Hata Kutusu +4, Sürpriz Pop Quiz +15) + <strong>Ünvan Seviyesi × 100</strong>' +
       '</div>' +
       (modelEntry && modelEntry.isModelStudent
         ? '<div class="review-box review-box--success" style="margin-top:0;margin-bottom:14px;">👑 <strong>Sınıfın Örnek Öğrencisi:</strong> ' + esc(modelEntry.student.name) + ' — ⭐ ' + modelEntry.prestige + ' Prestij + 🏅 Seviye ' + modelEntry.rankLevel + '/8 (' + esc(modelEntry.metrics.rank.title) + ') = <strong>' + modelEntry.modelScore + ' Skor</strong></div>'

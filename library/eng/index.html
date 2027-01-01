@@ -81,9 +81,9 @@
           <span aria-hidden="true">🎵</span>
           <span>Ses &amp; Melodi</span>
         </button>
-        <button type="button" class="eng-icon-btn eng-icon-btn--popquiz" id="open-popquiz-btn" title="Özel Gün Sürpriz Pop Quiz — Öğrendiğin konulardan ekstra Prestij & Ünvan puanı kazan!">
+        <button type="button" class="eng-icon-btn eng-icon-btn--popquiz" id="open-popquiz-btn" hidden title="Sürpriz Pop Quiz — Öğrendiğin konulardan ekstra Prestij & Ünvan puanı kazan!">
           <span aria-hidden="true">🎁</span>
-          <span>Pop Quiz</span>
+          <span>Sürpriz Quiz</span>
           <span class="eng-badge-count eng-badge-count--gold" id="eng-popquiz-badge" hidden>YENİ!</span>
         </button>
         <button type="button" class="eng-icon-btn eng-icon-btn--mistake" id="open-mistakes-btn" title="Yanlış Yaptığım Sorular (Hata Kutusu)">
@@ -129,7 +129,7 @@
       <div class="eng-dashboard__top">
         <div class="eng-dashboard__hello">
           <h2 id="eng-student-greeting">Hoş geldin! 6. Sınıf İngilizce seni bekliyor.</h2>
-          <p>Bulunduğun haftadan hemen devam et, etkinlikleri dilediğin sırayla çöz ve ünvanını yükselt!</p>
+          <p>Bulunduğun haftadan hemen devam et, ünite ve etkinlik kilitlerini adım adım aç (veya Serbest Gezinme ile dilediğini keşfet), Prestij ve Ünvanını yükselt!</p>
           <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <button type="button" class="bookmark-pill bookmark-pill--accent start-week-cta" id="start-current-week-btn">
               🚀 Haftaya Başla (1. Hafta)
@@ -179,7 +179,7 @@
           </div>
         </div>
 
-        <div class="gamify-streak-card gamify-prestige-card" id="eng-prestige-card" title="Her doğru soru +10, doğru etkinlik +5, Hata Kutusundan telafi +4 Prestij kazandırır!">
+        <div class="gamify-streak-card gamify-prestige-card" id="eng-prestige-card" title="Doğru soru +10, doğru etkinlik & görev +5, Hata Kutusundan telafi +4, Sürpriz Pop Quiz +15 Prestij kazandırır!">
           <span class="gamify-streak-card__flame" aria-hidden="true">⭐</span>
           <div style="flex:1;min-width:0;">
             <strong id="eng-prestige-total">0 Prestij Puanı</strong>
@@ -353,7 +353,7 @@
       <div>
         <h3>🏅 İngilizce Ünvan Yolculuğu</h3>
         <p style="margin:3px 0 0;font-size:0.83rem;color:var(--ink-secondary);">
-          36 Haftalık Plan ilerlemen (her hafta +10 puan) ve Günlük Serin (her gün +5 puan) arttıkça yeni ünvanlar kazanırsın!
+          Haftalık ilerlemen, konu testlerin, yazılı provaların, kelime etkinliklerin, çalışma görevlerin, Sürpriz Pop Quiz'lerin ve Günlük Serin arttıkça yeni ünvanlar kazanırsın!
         </p>
       </div>
       <button type="button" class="notes-dialog__close" id="close-ranks-btn" aria-label="Ünvan penceresini kapat">&times;</button>
@@ -376,9 +376,9 @@
     <div id="prestige-modal-body"></div>
   </section>
 
-  <!-- Özel Gün Sürpriz Pop Quiz Penceresi -->
+  <!-- Sürpriz Pop Quiz Penceresi (Tarihler öğrenciye gösterilmez; yalnızca sürpriz anlarda açılır) -->
   <div id="popquiz-backdrop" class="notes-drawer-backdrop" hidden></div>
-  <section id="popquiz-modal" class="ranks-modal popquiz-modal" hidden role="dialog" aria-label="Özel Gün Sürpriz Pop Quiz">
+  <section id="popquiz-modal" class="ranks-modal popquiz-modal" hidden role="dialog" aria-label="Sürpriz Pop Quiz">
     <div class="notes-drawer__head">
       <div>
         <h3 id="popquiz-modal-title">🎁 Sürpriz Pop Quiz</h3>
