@@ -208,15 +208,15 @@ html[data-theme="dark"] .side-figure-card:nth-child(even) {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 6px 0;
+  gap: 8px;
+  padding: 4px 0;
   overflow: hidden;
 }
 
 .side-word-chip {
   width: 100%;
-  padding: 10px 11px;
-  border-radius: 13px;
+  padding: 8px 10px;
+  border-radius: 12px;
   background: var(--eng-surface);
   border: 1px solid var(--eng-border);
   box-shadow: var(--shadow-card);
@@ -229,11 +229,15 @@ html[data-theme="dark"] .side-figure-card:nth-child(even) {
 }
 
 .side-word-chip:nth-child(2) {
-  animation-delay: 0.08s, -1.9s;
+  animation-delay: 0.07s, -1.6s;
 }
 
 .side-word-chip:nth-child(3) {
-  animation-delay: 0.16s, -3.8s;
+  animation-delay: 0.14s, -3.2s;
+}
+
+.side-word-chip:nth-child(4) {
+  animation-delay: 0.21s, -4.8s;
 }
 
 .side-word-chip:hover {

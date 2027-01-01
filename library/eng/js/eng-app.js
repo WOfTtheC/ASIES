@@ -574,13 +574,13 @@
       if (!active || t.id !== active.id) addFromTheme(t);
     });
 
-    // Çoğunlukla farklı/ekstra kelimeler (her 3 kelimenin 2'si ekstra, 1'i ünite kelimesi)
+    // Çoğunlukla farklı/ekstra kelimeler (her 4 kelimenin 3'ü ekstra, 1'i ünite kelimesi)
     const pool = [];
     const seenAll = {};
     let ei = 0;
     let ui = 0;
     while (ei < extraWords.length || ui < unitWords.length) {
-      for (let k = 0; k < 2 && ei < extraWords.length; k++) {
+      for (let k = 0; k < 3 && ei < extraWords.length; k++) {
         const ew = extraWords[ei++];
         const ek = ew.word.toLowerCase();
         if (!seenAll[ek]) { seenAll[ek] = true; pool.push(ew); }
@@ -615,10 +615,10 @@
       return out;
     }
 
-    // Sol ve sağ kenar için birbirinden tamamen farklı 6 kelime seç
-    const batch = pickDistinctWords(state.sideWordOffset, Math.min(6, words.length));
-    const leftWords = batch.slice(0, 3);
-    const rightWords = batch.slice(3, 6);
+    // Sol ve sağ kenar için birbirinden tamamen farklı 8 kelime seç (4 sol + 4 sağ)
+    const batch = pickDistinctWords(state.sideWordOffset, Math.min(8, words.length));
+    const leftWords = batch.slice(0, 4);
+    const rightWords = batch.slice(4, 8);
 
     const fig0 = baseFigs[state.sideFigOffset % baseFigs.length];
     const fig1 = baseFigs[(state.sideFigOffset + 1) % baseFigs.length];
@@ -689,7 +689,7 @@
       chips.forEach(function (c) { c.classList.add('is-leaving-up'); });
       figs.forEach(function (f) { f.classList.add('is-leaving-up'); });
       setTimeout(function () {
-        state.sideWordOffset += 6; // 6 tamamen yeni ve farklı kelime alttan gelsin
+        state.sideWordOffset += 8; // 8 tamamen yeni ve farklı kelime alttan gelsin (4 sol + 4 sağ)
         state.sideFigOffset += 2;
         renderSideRails();
       }, 360);

@@ -21,7 +21,7 @@ library/eng/
     ├── eng-enrich-themes.js     # Konu sonu testlerini 20 soruya çıkarma + zenginleştirilmiş konu, özet ve etkinlikler
     ├── eng-enrich-activities.js # 4 etkinliği büyütme (10 boşluk doldurma, 8 sürükleme, 10 seçenekli, 7 açık uçlu = 280 madde)
     ├── eng-enrich-weeks.js      # 36 haftanın 5 soruluk hızlı kontrolleri (180 soru) + not defteri odaklı 6 haftalık görev
-    ├── eng-extra-data.js    # 4 adet 20 soruluk (25 dk / 100 puan) Yazılı Provası + 80 ekstra kenar kelimesi + örnek sınıf verisi
+    ├── eng-extra-data.js        # 4 adet 20 soruluk (25 dk / 100 puan) Yazılı Provası + 160 ekstra kenar kelimesi + örnek sınıf verisi
     ├── eng-portals.js       # Kelime Kutusu, Ünite Kelime Listesi/Etkinliği kilidi, Yazılı Provası, Öğretmen (PDF) & Veli Panelleri
     └── eng-app.js           # Ana uygulama motoru, Yıllık/1.-2. Dönem barları, Haftaya Başla, Hata Kutusu, Seri/Ünvan ve AsiesDB senkronizasyonu
 ```
@@ -44,6 +44,6 @@ library/eng/
 - **🎯 Soru & Etkinlik Doğruluk Oranları:** Öğretmen (tablo + PDF rapor + öğrenci detayı) ve Veli panellerinde öğrencinin soru ve etkinlik doğru yanıtlama yüzdeleri ayrı ayrı takip edilir.
 - **Konu Sonu 20 Soruluk Süreli Test:** 15:00 geri sayım + 4 can + **⏸️ Teste Ara Ver ve Çık** (kalan süre ve cevaplanan sorular kaydedilir; tekrar başlatınca kaldığı yerden devam eder) — 4. yanlışta veya süre bitiminde bomba patlama animasyonu + çözümler.
 - **36 Haftalık Ders & Çalışma Planı + 4 Yazılı Provası:** Hafta 8, 17, 26, 35'te 20 soruluk / 25 dk / 100 puanlık yazılı provaları, her haftada 5 soruluk kontrol (180 soru), not defteri odaklı 6 işaretlenebilir çalışma görevi ve "🚀 Haftaya Başla" hızlı geçiş butonu.
-- **Ünite Kelime Listesi (Ünite & Hafta Sıralı), Kelime Etkinlikleri & Kelime Kutusu:** Sonraki ünitenin haftalarını açan kümülatif kelime etkinlikleri + sağ/sol kenardaki 80+ ekstra çeşitli kelime ve listeden tek tıkla Kelime Kutusuna kaydetme.
+- **Ünite Kelime Listesi (Ünite & Hafta Sıralı), Kelime Etkinlikleri & Kelime Kutusu:** Sonraki ünitenin haftalarını açan kümülatif kelime etkinlikleri + sağ ve solda 4'er kutucukta (8 eşzamanlı) aşağıdan yukarı akan **160 ekstra çeşitli kelime** + ünite kelimeleri (270+ benzersiz kelime) ve tek tıkla Kelime Kutusuna kaydetme.
 - **Yıllık İlerleme + 1. Dönem & 2. Dönem İlerleme Barları** ve tüm etkinliklerle dolan **8 Kademeli Ünvan Sistemi + Günlük Seri**.
 - **Tek Tıkla Öğrenci / Öğretmen / Veli Modları:** Öğretmen panelinde isim isim tüm sınıf tablosu, zaman damgalı aktivite günlüğü, not defteri/kelime kutusu/görev kontrolü ve **PDF rapor indirme**; Veli panelinde çocuk takip ekranı.
