@@ -14,10 +14,14 @@
   <script src="js/data-part2.js" defer></script>
   <script src="js/eng-weeks-data.js" defer></script>
   <script src="js/eng-enrich-themes.js" defer></script>
+  <script src="js/eng-enrich-lessons.js" defer></script>
+  <script src="js/eng-topic-checks-1.js" defer></script>
+  <script src="js/eng-topic-checks-2.js" defer></script>
   <script src="js/eng-enrich-activities.js" defer></script>
   <script src="js/eng-enrich-weeks.js" defer></script>
   <script src="js/eng-extra-data.js" defer></script>
   <script src="js/eng-portals.js" defer></script>
+  <script src="js/eng-popquiz.js" defer></script>
   <script src="js/eng-app.js" defer></script>
 </head>
 <body>
@@ -76,6 +80,11 @@
         <button type="button" class="eng-icon-btn" id="audio-menu-btn" popovertarget="audio-menu" title="Ses ve Melodi Ayarları">
           <span aria-hidden="true">🎵</span>
           <span>Ses &amp; Melodi</span>
+        </button>
+        <button type="button" class="eng-icon-btn eng-icon-btn--popquiz" id="open-popquiz-btn" title="Özel Gün Sürpriz Pop Quiz — Öğrendiğin konulardan ekstra Prestij & Ünvan puanı kazan!">
+          <span aria-hidden="true">🎁</span>
+          <span>Pop Quiz</span>
+          <span class="eng-badge-count eng-badge-count--gold" id="eng-popquiz-badge" hidden>YENİ!</span>
         </button>
         <button type="button" class="eng-icon-btn eng-icon-btn--mistake" id="open-mistakes-btn" title="Yanlış Yaptığım Sorular (Hata Kutusu)">
           <span aria-hidden="true">⚠️</span>
@@ -222,7 +231,7 @@
     <nav class="eng-tabs" id="eng-tabs" aria-label="Ünite bölümleri">
       <button type="button" class="eng-tab is-active" data-tab="lesson">
         <span class="eng-tab__dot" id="dot-lesson"></span>
-        <span>1. Konu Anlatımı &amp; Kontrol (10)</span>
+        <span>1. Konu Anlatımı &amp; Kontrol (4×10)</span>
       </button>
       <button type="button" class="eng-tab" data-tab="summary">
         <span>2. Özet &amp; Anahtar Kelimeler</span>
@@ -365,6 +374,21 @@
       <button type="button" class="notes-dialog__close" id="close-prestige-btn" aria-label="Prestij tablosunu kapat">&times;</button>
     </div>
     <div id="prestige-modal-body"></div>
+  </section>
+
+  <!-- Özel Gün Sürpriz Pop Quiz Penceresi -->
+  <div id="popquiz-backdrop" class="notes-drawer-backdrop" hidden></div>
+  <section id="popquiz-modal" class="ranks-modal popquiz-modal" hidden role="dialog" aria-label="Özel Gün Sürpriz Pop Quiz">
+    <div class="notes-drawer__head">
+      <div>
+        <h3 id="popquiz-modal-title">🎁 Sürpriz Pop Quiz</h3>
+        <p id="popquiz-modal-sub" style="margin:3px 0 0;font-size:0.84rem;color:var(--ink-secondary);">
+          Öğrendiğin konulardan farklı tarzdaki soruları çöz, ekstra Prestij ve Ünvan Puanı kazan!
+        </p>
+      </div>
+      <button type="button" class="notes-dialog__close" id="close-popquiz-btn" aria-label="Pop Quiz penceresini kapat">&times;</button>
+    </div>
+    <div id="popquiz-modal-body"></div>
   </section>
 
   <!-- Ana Sitedeki Ses & Melodi Kontrol Menüsü (Native Popover — book-audio.js) -->

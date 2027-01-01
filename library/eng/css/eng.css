@@ -2729,3 +2729,339 @@ html[data-theme="dark"] .audio-mode-btn.is-active {
   transform: none;
   border-color: var(--eng-border);
 }
+
+/* ========================================================================
+   ZENGİN KONU ANLATIMI (TABLO, DİYALOG, SIK HATA) & SADE ÖZET KARTLARI
+   ======================================================================== */
+
+.lesson-table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+  border-radius: 10px;
+  border: 1px solid var(--eng-border);
+  background: var(--eng-surface-strong);
+}
+
+.lesson-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.lesson-mini-table th,
+.lesson-mini-table td {
+  padding: 8px 11px;
+  text-align: left;
+  border-bottom: 1px solid var(--eng-border);
+}
+
+.lesson-mini-table th {
+  background: var(--eng-accent-soft);
+  color: var(--nature-moss);
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.lesson-mini-table tr:last-child td {
+  border-bottom: none;
+}
+
+.lesson-dialogue {
+  margin: 12px 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(111, 133, 76, 0.28);
+  background: var(--eng-surface-strong);
+}
+
+.lesson-dialogue__label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--eng-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}
+
+.lesson-dialogue__row {
+  padding: 4px 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.lesson-dialogue__row small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  margin-top: 1px;
+}
+
+.lesson-watchout {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border-left: 3.5px solid var(--eng-danger);
+  background: var(--eng-danger-soft);
+  color: var(--ink-primary);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+/* Sade & Akılda Kalıcı Özet Kutuları */
+.summary-cheat-box {
+  margin: 0 0 14px;
+  padding: 12px 15px;
+  border-radius: 13px;
+  border: 1.5px solid var(--eng-gold);
+  background: linear-gradient(135deg, var(--eng-gold-soft) 0%, var(--eng-surface-strong) 100%);
+}
+
+.summary-cheat-box__title {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--nature-moss);
+  margin-bottom: 6px;
+}
+
+.summary-cheat-box ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+
+.summary-simple-rule {
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: var(--eng-accent-soft);
+  border-left: 3.5px solid var(--nature-olive);
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+}
+
+.summary-mini-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .summary-mini-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.summary-mini-card {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--eng-border);
+  background: var(--eng-surface-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary-mini-card strong {
+  color: var(--nature-moss);
+  font-size: 0.88rem;
+}
+
+.summary-mini-card span {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+/* ========================================================================
+   KONU BAZLI "KONUYU ÖĞRENDİM Mİ?" SEÇİCİ (SADE & DÜZENLİ 4×10)
+   ======================================================================== */
+
+.qc-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 700px) {
+  .qc-topic-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.qc-topic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1.5px solid var(--eng-border);
+  background: var(--eng-surface-strong);
+  color: var(--ink-primary);
+  text-align: left;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.qc-topic-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--nature-sage);
+}
+
+.qc-topic-card.is-active {
+  border-color: var(--nature-olive);
+  background: var(--eng-accent-soft);
+  box-shadow: 0 5px 14px rgba(111, 133, 76, 0.18);
+}
+
+.qc-topic-card.is-done {
+  border-color: var(--eng-success);
+}
+
+.qc-topic-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.qc-topic-card__badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--eng-surface-soft);
+  border: 1px solid var(--eng-border);
+  font-size: 0.73rem;
+  color: var(--nature-moss);
+}
+
+.qc-topic-card.is-done .qc-topic-card__badge {
+  background: var(--eng-success-soft);
+  border-color: var(--eng-success);
+  color: var(--eng-success);
+}
+
+.qc-topic-card__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.qc-active-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--eng-accent-soft) 0%, var(--eng-gold-soft) 100%);
+  border: 1px solid var(--eng-border-strong);
+  font-size: 0.86rem;
+}
+
+/* ========================================================================
+   ÖZEL GÜN SÜRPRİZ POP QUIZ BUTONU & MODAL STİLLERİ
+   ======================================================================== */
+
+.eng-icon-btn--popquiz {
+  border-color: rgba(186, 138, 42, 0.5);
+  background: linear-gradient(135deg, var(--eng-gold-soft) 0%, var(--eng-surface-strong) 100%);
+}
+
+.eng-icon-btn--popquiz.is-special-live {
+  border-color: var(--eng-gold);
+  box-shadow: 0 0 0 3px rgba(186, 138, 42, 0.22);
+  animation: popQuizPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes popQuizPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(186, 138, 42, 0.2); }
+  50% { box-shadow: 0 0 0 6px rgba(186, 138, 42, 0.34); }
+}
+
+.eng-badge-count--gold {
+  background: var(--eng-gold);
+  color: #fff;
+  font-size: 0.67rem;
+  padding: 1px 6px;
+}
+
+.popquiz-modal {
+  max-width: 680px;
+}
+
+.popquiz-scope-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: var(--eng-gold-soft);
+  border: 1px solid rgba(186, 138, 42, 0.38);
+  font-size: 0.81rem;
+  color: var(--ink-primary);
+}
+
+.pq-progress-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pq-style-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--eng-accent-soft);
+  color: var(--nature-moss);
+  border: 1px solid var(--eng-border-strong);
+}
+
+.pq-tag--tf { background: rgba(72, 138, 199, 0.14); color: #245b8f; border-color: rgba(72, 138, 199, 0.35); }
+.pq-tag--spot { background: var(--eng-danger-soft); color: var(--eng-danger); border-color: rgba(184, 74, 57, 0.35); }
+.pq-tag--dialogue { background: var(--eng-accent-soft); color: var(--nature-moss); }
+.pq-tag--riddle { background: var(--eng-gold-soft); color: #875d0f; border-color: rgba(186, 138, 42, 0.45); }
+.pq-tag--cloze { background: var(--eng-success-soft); color: var(--eng-success); border-color: rgba(46, 125, 79, 0.35); }
+
+.pq-dialogue-box {
+  margin-bottom: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--eng-surface-strong);
+  border: 1.5px dashed var(--nature-sage);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pq-dialogue-line {
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.pq-tf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pq-opt-tf {
+  justify-content: center;
+  text-align: center;
+  font-weight: 800;
+  padding: 14px 12px;
+  font-size: 0.95rem;
+}

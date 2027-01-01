@@ -116,6 +116,16 @@
     return pts;
   }
 
+  // Özel Gün Sürpriz Pop Quiz gibi etkinliklerden kazanılan ekstra Prestij Puanı
+  function awardBonusPrestige(points, correctCount, label) {
+    const pts = Number(points) || 0;
+    if (pts <= 0) return 0;
+    portalState.prestige.total += pts;
+    portalState.prestige.directCorrect += Number(correctCount) || 0;
+    savePrestige();
+    return pts;
+  }
+
   // Hata Kutusundan sonradan doğru çözülen soru için daha az (+4) Prestij Puanı
   function awardMistakeFixPrestige(mistakeId) {
     if (!mistakeId) return 0;
@@ -1053,6 +1063,7 @@
       examsDone: portalState.examsDone,
       milestonesDone: activeMilestones,
       tasksDone: Object.keys(portalState.tasksDone),
+      bonusRankPoints: (global.EngPopQuiz ? global.EngPopQuiz.getBonusRankPoints() : 0) + (ctx && ctx.countTopicQcDone ? ctx.countTopicQcDone() * 3 : 0),
       notes: activeNotes.map(function (n) {
         return {
           title: n.title || 'Başlıksız Not',
@@ -1174,6 +1185,7 @@
       + examKeys.length * 15
       + (stu.milestonesDone || 0) * 2
       + (stu.tasksDone ? stu.tasksDone.length : 0)
+      + (Number(stu.bonusRankPoints) || 0)
       + ((stu.streak && stu.streak.currentStreak) || 1) * 5
       + ((stu.streak && stu.streak.bestStreak) || 1) * 2;
 
@@ -1625,6 +1637,7 @@
     },
     logActivity: logActivity,
     awardDirectPrestige: awardDirectPrestige,
+    awardBonusPrestige: awardBonusPrestige,
     awardMistakeFixPrestige: awardMistakeFixPrestige,
     recordQuestionAccuracy: recordQuestionAccuracy,
     recordActivityAccuracy: recordActivityAccuracy,
