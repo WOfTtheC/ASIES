@@ -617,6 +617,18 @@
       const modal = document.getElementById('popquiz-modal');
       if (e.key === 'Escape' && modal && !modal.hidden) {
         closePopQuizModal();
+        return;
+      }
+      // Gizli sunum/test kısayolu: Alt + Shift + P (tarayıcı kısayollarıyla çakışmaz, öğrenci arayüzünde görünmez)
+      if (e.altKey && e.shiftKey && String(e.key || '').toLowerCase() === 'p') {
+        e.preventDefault();
+        openPopQuizModal(true);
+      }
+    });
+
+    global.addEventListener('hashchange', function () {
+      if (global.location && global.location.hash === '#popquiz') {
+        openPopQuizModal(true);
       }
     });
 
