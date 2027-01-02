@@ -13,6 +13,15 @@
   <script src="js/data-part1.js" defer></script>
   <script src="js/data-part2.js" defer></script>
   <script src="js/eng-weeks-data.js" defer></script>
+  <script src="js/eng-enrich-themes.js" defer></script>
+  <script src="js/eng-enrich-lessons.js" defer></script>
+  <script src="js/eng-topic-checks-1.js" defer></script>
+  <script src="js/eng-topic-checks-2.js" defer></script>
+  <script src="js/eng-enrich-activities.js" defer></script>
+  <script src="js/eng-enrich-weeks.js" defer></script>
+  <script src="js/eng-extra-data.js" defer></script>
+  <script src="js/eng-portals.js" defer></script>
+  <script src="js/eng-popquiz.js" defer></script>
   <script src="js/eng-app.js" defer></script>
 </head>
 <body>
@@ -59,14 +68,33 @@
         <a class="eng-icon-btn" href="../../web_sitesi/index.html" title="ASIES Ana Menü">
           <span>&larr; Ana Kitap</span>
         </a>
+        <div class="eng-role-switch" role="group" aria-label="Görünüm modu seçimi">
+          <button type="button" class="eng-role-btn is-active" data-role-switch="student">🎓 Öğrenci</button>
+          <button type="button" class="eng-role-btn" data-role-switch="teacher">👩‍🏫 Öğretmen</button>
+          <button type="button" class="eng-role-btn" data-role-switch="parent">👨‍👩‍👧 Veli</button>
+        </div>
+        <button type="button" class="eng-icon-btn eng-icon-btn--free" id="free-explore-btn" aria-pressed="false" title="Açıldığında kilitli tüm üniteler, haftalar ve etkinlikler açılır">
+          <span id="free-explore-icon" aria-hidden="true">🔒</span>
+          <span id="free-explore-label">Serbest Gezinme: Kapalı</span>
+        </button>
         <button type="button" class="eng-icon-btn" id="audio-menu-btn" popovertarget="audio-menu" title="Ses ve Melodi Ayarları">
           <span aria-hidden="true">🎵</span>
           <span>Ses &amp; Melodi</span>
+        </button>
+        <button type="button" class="eng-icon-btn eng-icon-btn--popquiz" id="open-popquiz-btn" hidden title="Sürpriz Pop Quiz — Öğrendiğin konulardan ekstra Prestij & Ünvan puanı kazan!">
+          <span aria-hidden="true">🎁</span>
+          <span>Sürpriz Quiz</span>
+          <span class="eng-badge-count eng-badge-count--gold" id="eng-popquiz-badge" hidden>YENİ!</span>
         </button>
         <button type="button" class="eng-icon-btn eng-icon-btn--mistake" id="open-mistakes-btn" title="Yanlış Yaptığım Sorular (Hata Kutusu)">
           <span aria-hidden="true">⚠️</span>
           <span>Hata Kutusu</span>
           <span class="eng-badge-count eng-badge-count--danger" id="eng-mistakes-count">0</span>
+        </button>
+        <button type="button" class="eng-icon-btn" id="open-wordbox-btn" title="Kaydettiğim Kelimeler (Kelime Kutusu)">
+          <span aria-hidden="true">📦</span>
+          <span>Kelime Kutusu</span>
+          <span class="eng-badge-count" id="eng-wordbox-count">0</span>
         </button>
         <button type="button" class="eng-icon-btn" id="theme-toggle-btn" aria-pressed="false" title="Aydınlık / Karanlık Mod">
           <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
@@ -91,33 +119,73 @@
       <button type="button" class="mini-action-btn" id="mini-ticker-next">Sonraki &rarr;</button>
     </div>
 
-    <!-- Sade Dashboard: Hoş Geldin + İlerleme Barı + 8 Tema Seçici -->
+    <!-- Öğretmen / Veli Portal Alanı (Mod Seçilince Açılır) -->
+    <section id="eng-portal-view" hidden aria-live="polite"></section>
+
+    <!-- Öğrenci Ana Çalışma Görünümü -->
+    <div id="student-main-view">
+    <!-- Sade Dashboard: Hoş Geldin + Haftaya Başla + Yıllık / 1. & 2. Dönem İlerleme + 8 Tema Seçici -->
     <section class="eng-dashboard" aria-label="Çalışma Özeti ve İlerleme">
       <div class="eng-dashboard__top">
         <div class="eng-dashboard__hello">
           <h2 id="eng-student-greeting">Hoş geldin! 6. Sınıf İngilizce seni bekliyor.</h2>
-          <p>Bir tema seç, konu anlatımını oku, etkinlikleri sırayla bitir ve süreli testi geç!</p>
+          <p>Bulunduğun haftadan hemen devam et, ünite ve etkinlik kilitlerini adım adım aç (veya Serbest Gezinme ile dilediğini keşfet), Prestij ve Ünvanını yükselt!</p>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="bookmark-pill bookmark-pill--accent start-week-cta" id="start-current-week-btn">
+              🚀 Haftaya Başla (1. Hafta)
+            </button>
+          </div>
         </div>
 
-        <div class="eng-progress-box" aria-label="Genel İlerleme">
+        <div class="eng-progress-box" aria-label="Yıllık ve Dönemlik İlerleme">
           <div class="eng-progress-box__row">
-            <span id="global-progress-detail">Genel İlerleme (0 / 48 adım)</span>
+            <span id="global-progress-detail">Yıllık İlerleme (0 / 96 adım)</span>
             <span class="eng-progress-box__pct" id="global-progress-pct">%0</span>
           </div>
           <div class="eng-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="global-progress-bar">
             <div class="eng-progress-fill" id="global-progress-fill"></div>
           </div>
+
+          <div class="eng-term-bars">
+            <div class="eng-term-bar-item">
+              <div class="eng-term-bar-item__row">
+                <span>📘 1. Dönem</span>
+                <strong id="term1-progress-pct">%0</strong>
+              </div>
+              <div class="eng-progress-track eng-progress-track--sm">
+                <div class="eng-progress-fill" id="term1-progress-fill"></div>
+              </div>
+            </div>
+            <div class="eng-term-bar-item">
+              <div class="eng-term-bar-item__row">
+                <span>🌿 2. Dönem</span>
+                <strong id="term2-progress-pct">%0</strong>
+              </div>
+              <div class="eng-progress-track eng-progress-track--sm">
+                <div class="eng-progress-fill" id="term2-progress-fill"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Günlük Seri & Haftalık İlerlemeye Bağlı Ünvan Şeridi -->
-      <div class="eng-gamify-bar" aria-label="Günlük seri ve öğrenci ünvanı">
+      <!-- Günlük Seri, Prestij & Örnek Öğrenci ve Ünvan Şeridi -->
+      <div class="eng-gamify-bar" aria-label="Günlük seri, prestij ve öğrenci ünvanı">
         <div class="gamify-streak-card" id="eng-streak-card" title="Her gün giriş yapıp çalışarak günlük serini büyüt!">
           <span class="gamify-streak-card__flame" aria-hidden="true">🔥</span>
           <div>
             <strong id="eng-streak-days">1 Günlük Seri</strong>
             <span id="eng-streak-best">En iyi seri: 1 gün • Bugün aktif</span>
           </div>
+        </div>
+
+        <div class="gamify-streak-card gamify-prestige-card" id="eng-prestige-card" title="Doğru soru +10, doğru etkinlik & görev +5, Hata Kutusundan telafi +4, Sürpriz Pop Quiz +15 Prestij kazandırır!">
+          <span class="gamify-streak-card__flame" aria-hidden="true">⭐</span>
+          <div style="flex:1;min-width:0;">
+            <strong id="eng-prestige-total">0 Prestij Puanı</strong>
+            <span id="eng-model-student-sub">👑 Örnek Öğrenci: —</span>
+          </div>
+          <button type="button" class="mini-action-btn" id="open-prestige-btn">🏆 Sınıf</button>
         </div>
 
         <div class="gamify-rank-card">
@@ -159,11 +227,11 @@
       </div>
     </section>
 
-    <!-- 6 Sade Çalışma Sekmesi -->
+    <!-- 7 Sade Çalışma Sekmesi -->
     <nav class="eng-tabs" id="eng-tabs" aria-label="Ünite bölümleri">
       <button type="button" class="eng-tab is-active" data-tab="lesson">
         <span class="eng-tab__dot" id="dot-lesson"></span>
-        <span>1. Konu Anlatımı &amp; Kontrol</span>
+        <span>1. Konu Anlatımı &amp; Kontrol (4×10)</span>
       </button>
       <button type="button" class="eng-tab" data-tab="summary">
         <span>2. Özet &amp; Anahtar Kelimeler</span>
@@ -177,11 +245,15 @@
       </button>
       <button type="button" class="eng-tab" data-tab="test">
         <span class="eng-tab__dot" id="dot-test"></span>
-        <span>5. Konu Sonu Testi (10 Soru)</span>
+        <span>5. Konu Sonu Testi (20 Soru)</span>
       </button>
       <button type="button" class="eng-tab" data-tab="roadmap">
         <span class="eng-tab__dot" id="dot-roadmap"></span>
         <span>6. 36 Haftalık Plan</span>
+      </button>
+      <button type="button" class="eng-tab" data-tab="vocab">
+        <span class="eng-tab__dot" id="dot-vocab"></span>
+        <span>7. Kelime Listesi &amp; Etkinlik</span>
       </button>
     </nav>
 
@@ -189,6 +261,7 @@
     <main id="eng-workspace" aria-live="polite">
       <!-- eng-app.js tarafından seçili sekme çizilir -->
     </main>
+    </div>
 
     <footer class="book-footer">
       <span>ASIES İngilizce • 2026–2027 MEB 6. Sınıf + ÇKÇKL + Downtown Müfredatı</span>
@@ -248,6 +321,31 @@
     <div id="mistakes-list"></div>
   </aside>
 
+  <!-- Kelime Kutusu Yan Paneli (Merak Edilen & Seçilen Kelimeler) -->
+  <div id="wordbox-backdrop" class="notes-drawer-backdrop" hidden></div>
+  <aside id="wordbox-drawer" class="notes-drawer mistakes-drawer" hidden aria-label="Kelime Kutusu">
+    <div class="notes-drawer__head">
+      <div>
+        <h3>📦 Kelime Kutusu</h3>
+        <p style="margin:3px 0 0;font-size:0.83rem;color:var(--ink-secondary);">
+          Sağ-sol kenardan ve Kelime Listesinden seçip kaydettiğin özel İngilizce kelimelerin burada toplanır.
+        </p>
+      </div>
+      <button type="button" class="notes-dialog__close" id="close-wordbox-btn" aria-label="Kelime kutusunu kapat">&times;</button>
+    </div>
+
+    <div class="mistakes-toolbar" style="flex-wrap:wrap;">
+      <span id="wordbox-summary-text" style="font-size:0.84rem;font-weight:700;color:var(--ink-secondary);">0 kelime</span>
+      <div style="display:flex;gap:5px;">
+        <button type="button" class="mini-action-btn is-active" data-wb-filter="all">Tümü</button>
+        <button type="button" class="mini-action-btn" data-wb-filter="learning">Çalışıyorum</button>
+        <button type="button" class="mini-action-btn" data-wb-filter="mastered">Öğrendim ✅</button>
+      </div>
+    </div>
+
+    <div id="wordbox-list"></div>
+  </aside>
+
   <!-- Ünvan Yolculuğu Penceresi -->
   <div id="ranks-backdrop" class="notes-drawer-backdrop" hidden></div>
   <section id="ranks-modal" class="ranks-modal" hidden role="dialog" aria-label="İngilizce Ünvan Yolculuğu">
@@ -255,12 +353,42 @@
       <div>
         <h3>🏅 İngilizce Ünvan Yolculuğu</h3>
         <p style="margin:3px 0 0;font-size:0.83rem;color:var(--ink-secondary);">
-          36 Haftalık Plan ilerlemen (her hafta +10 puan) ve Günlük Serin (her gün +5 puan) arttıkça yeni ünvanlar kazanırsın!
+          Haftalık ilerlemen, konu testlerin, yazılı provaların, kelime etkinliklerin, çalışma görevlerin, Sürpriz Pop Quiz'lerin ve Günlük Serin arttıkça yeni ünvanlar kazanırsın!
         </p>
       </div>
       <button type="button" class="notes-dialog__close" id="close-ranks-btn" aria-label="Ünvan penceresini kapat">&times;</button>
     </div>
     <div id="ranks-modal-body"></div>
+  </section>
+
+  <!-- Sınıf Prestij Tablosu & Örnek Öğrenci Penceresi -->
+  <div id="prestige-backdrop" class="notes-drawer-backdrop" hidden></div>
+  <section id="prestige-modal" class="ranks-modal" hidden role="dialog" aria-label="Sınıf Prestij Tablosu ve Örnek Öğrenci">
+    <div class="notes-drawer__head">
+      <div>
+        <h3>🏆 Sınıf Prestij Tablosu &amp; 👑 Örnek Öğrenci</h3>
+        <p style="margin:3px 0 0;font-size:0.83rem;color:var(--ink-secondary);">
+          <strong>Prestij Puanı</strong> ve <strong>Ünvan Seviyesi</strong> birlikte değerlendirilerek en yüksek skora ulaşan öğrenci sınıfın <strong>Örnek Öğrencisi</strong> seçilir!
+        </p>
+      </div>
+      <button type="button" class="notes-dialog__close" id="close-prestige-btn" aria-label="Prestij tablosunu kapat">&times;</button>
+    </div>
+    <div id="prestige-modal-body"></div>
+  </section>
+
+  <!-- Sürpriz Pop Quiz Penceresi (Tarihler öğrenciye gösterilmez; yalnızca sürpriz anlarda açılır) -->
+  <div id="popquiz-backdrop" class="notes-drawer-backdrop" hidden></div>
+  <section id="popquiz-modal" class="ranks-modal popquiz-modal" hidden role="dialog" aria-label="Sürpriz Pop Quiz">
+    <div class="notes-drawer__head">
+      <div>
+        <h3 id="popquiz-modal-title">🎁 Sürpriz Pop Quiz</h3>
+        <p id="popquiz-modal-sub" style="margin:3px 0 0;font-size:0.84rem;color:var(--ink-secondary);">
+          Öğrendiğin konulardan farklı tarzdaki soruları çöz, ekstra Prestij ve Ünvan Puanı kazan!
+        </p>
+      </div>
+      <button type="button" class="notes-dialog__close" id="close-popquiz-btn" aria-label="Pop Quiz penceresini kapat">&times;</button>
+    </div>
+    <div id="popquiz-modal-body"></div>
   </section>
 
   <!-- Ana Sitedeki Ses & Melodi Kontrol Menüsü (Native Popover — book-audio.js) -->

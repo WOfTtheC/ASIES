@@ -15,10 +15,19 @@ library/eng/
 ├── css/
 │   └── eng.css         # Ortak ASIES temasını (theme.css) genişleten stiller, Karanlık Mod, Kenar Animasyonları, Bomba Animasyonu
 └── js/
-    ├── data-part1.js      # Theme 1 – Theme 4 veri bankası
-    ├── data-part2.js      # Theme 5 – Theme 8 veri bankası
-    ├── eng-weeks-data.js  # 36 haftalık ders ve çalışma planı + 8 tema mührü + 108 haftalık kontrol sorusu
-    └── eng-app.js         # Uygulama motoru, arama, ilerleme barı, kilitli etkinlikler, süreli bomba testi, 36 haftalık plan ve AsiesDB senkronizasyonu
+    ├── data-part1.js        # Theme 1 – Theme 4 temel veri bankası
+    ├── data-part2.js        # Theme 5 – Theme 8 temel veri bankası
+    ├── eng-weeks-data.js    # 36 haftalık ders ve çalışma planı + 8 tema mührü
+    ├── eng-enrich-themes.js     # Konu sonu testlerini 20 soruya çıkarma + 4. konu bölümü, özet ve etkinlik genişletmeleri
+    ├── eng-enrich-lessons.js    # 32 konu anlatımı için tablo, örnek diyalog & sık hata kutuları + sade özetler & mini kartlar
+    ├── eng-topic-checks-1.js    # Theme 1–4 konu bazlı "Konuyu Öğrendim mi?" soruları (4 ünite × 4 konu × 10 soru = 160 soru)
+    ├── eng-topic-checks-2.js    # Theme 5–8 konu bazlı "Konuyu Öğrendim mi?" soruları (4 ünite × 4 konu × 10 soru = 160 soru)
+    ├── eng-enrich-activities.js # 4 etkinliği büyütme (10 boşluk doldurma, 8 sürükleme, 10 seçenekli, 7 açık uçlu = 280 madde)
+    ├── eng-enrich-weeks.js      # 36 haftanın 10 soruluk hızlı kontrolleri (360 soru) + not defteri odaklı 6 haftalık görev
+    ├── eng-extra-data.js        # 4 adet 20 soruluk (25 dk / 100 puan) Yazılı Provası + 160 ekstra kenar kelimesi + örnek sınıf verisi
+    ├── eng-portals.js           # Kelime Kutusu, Ünite Kelime Listesi/Etkinliği kilidi, Yazılı Provası, Öğretmen (PDF) & Veli Panelleri
+    ├── eng-popquiz.js           # Özel gün sürpriz Pop Quiz (5 farklı soru tarzı, öğrenilen konulara göre dinamik, +15 Prestij / +5 Ünvan)
+    └── eng-app.js               # Ana uygulama motoru, Yıllık/1.-2. Dönem barları, Haftaya Başla, Hata Kutusu, Seri/Ünvan ve AsiesDB senkronizasyonu
 ```
 
 ## 3. Ortak ASIES Entegrasyonu
@@ -28,13 +37,18 @@ library/eng/
 
 ## 4. Özellik Listesi
 - **8 Tema:** School Life, Classroom Life, Personal Life, Family Life, Neighbourhood & City (+Downtown), World & Culture, Nature & Global Problems, Universe & Future.
-- **Konu Anlatımı + "Konuyu Öğrendim mi?" (Her Temada 10 Çoktan Seçmeli Soru + Çözümler = 80 Soru)**
+- **Zenginleştirilmiş Konu Anlatımı + Konu Bazlı "Konuyu Öğrendim mi?" (8 Ünite × 4 Konu × 10 Soru = 320 Soru):** Her ünitenin 4 konu anlatımı bölümü özet tablolar, gerçek hayat örnek diyalogları ve "⚠️ Sık Yapılan Hata" kutularıyla zenginleştirildi. "Konuyu Öğrendim mi?" bölümünde öğrenci sade 4 konu kartından dilediğini seçerek yalnızca o konunun 10 sorusunu çözer.
+- **🎁 Sürpriz Pop Quiz (Yazılı Öncesi & Karışık Tarihler — Gizli Takvim):** Yazılılara **2 hafta kala** (6., 15., 24., 33. haftalar), **yazılı öncesi haftada** (7., 16., 25., 34. haftalar) ve yıl içine yayılmış **27 karışık sürpriz tarihte** siteye girildiğinde otomatik açılır. Tarihler öğrenciye önceden gösterilmez (normal günlerde üst bar butonu gizlidir). Öğrencinin şu ana kadar öğrendiği konulardan 5 farklı tarzda (Doğru/Yanlış, Hata Avcısı, Diyalog Tamamla, Kelime Bilmecesi, Eksik Parça) sürpriz 6 soruluk Pop Quiz çıkar; her doğru cevap **+15 Ekstra Prestij** ve **+5 Ekstra Ünvan Puanı** (5+/6 başarıda ekstra bonus) kazandırır.
 - **Hata Kutusu (Üst Bar):** Konu öğrenme, seçenekli etkinlik, süreli test ve haftalık kontrollerde yanlış yapılan sorular otomatik kaydedilir; öğrenci istediği zaman tekrar çözebilir veya listeden kaldırabilir.
 - **Günlük Seri & 8 Kademeli Ünvan Sistemi:** Günlük aktif çalışma serisi (`🔥`) ve 36 haftalık plan ilerlemesine göre yükselen 8 İngilizce ünvanı (`🌱 Kelime Kâşifi` → `👑 İngilizce Baş Bilgesi`).
 - **Ana Site Ses & Melodi Entegrasyonu:** `book-audio.js` ile 5 çalışma melodisi, ses yüksekliği ayarı, müzik ve sayfa sesi kontrolleri.
-- **Özet Bilgi (Konu Seçmeli) & Anahtar Kelimeler** (sesli telaffuz + tek tıkla not alma)
+- **Sade & Zengin Özet Bilgiler (Konu Seçmeli) & Anahtar Kelimeler:** Her ünite için "⚡ 1 Dakikada Ünite Özeti", 6 sade konu başlığı, 1 satırlık "✨ Basit Kural" ve 3'lü hızlı hatırlatma mini kartları + sesli telaffuz & tek tıkla not alma.
 - **Tıklanabilir Kelimeli Ünite Paragrafı** + **İnteraktif Cümle-Seçmeli Paragraf Oluşturucu**
-- **Sıralı Kilitli 4 Etkinlik:** 1) Boşluk Doldurma → 2) Kelime Sürükleme (Drag & Drop + Tıkla-Yerleştir) → 3) Seçenekli → 4) Açık Uçlu Yazma (her etkinlik sonunda doğru cevap & çözümler)
-- **Konu Sonu 10 Soruluk Süreli Test:** 5:00 geri sayım + 3 can — 3. yanlışta veya süre bitiminde bomba patlama animasyonu + çözümler + baştan başlama
-- **36 Haftalık Ders & Çalışma Planı:** 1. Dönem (Hafta 1–18) ve 2. Dönem (Hafta 19–36) yazılı hazırlık, ara tatil tekrarı, 8 Tema Mührü, haftalık görevler, hedef kelimeler ve 3 soruluk haftalık kontrol testleri
-- **Aydınlık / Karanlık Mod**, **Global Arama Çubuğu (Konular, Kelimeler, 36 Haftalık Plan ve ASIES Siteleri)** ve **Aşağıdan Yukarı Akan Animasyonlu Yan Kenar Figürleri & Farklı İngilizce Kelimeler**
+- **Sıralı Kilit Sistemi + 🔓 Serbest Gezinme Modu:** Üniteler (Theme 1→8), haftalar (1→36) ve 4 etkinlik (Boşluk Doldurma 10, Kelime Sürükleme 8, Seçenekli 10, Açık Uçlu 7 = 280 madde) sırayla kilitlidir; tek tıkla açılan **Serbest Gezinme Modu** tüm kilitleri açar ve çözümler yine kaydedilir.
+- **⭐ Prestij Puanı & 👑 Örnek Öğrenci Sistemi:** İlk seferde doğru her soru **+10 Prestij**, doğru etkinlik maddesi / haftalık çalışma görevi / interaktif paragraf **+5 Prestij**, Hata Kutusundan telafi edilip doğru çözülen soru **+4 Prestij**, Sürpriz Pop Quiz doğrusu **+15 Prestij** kazandırır (tüm soru, etkinlik ve görevleri kapsar); **Prestij Puanı + (Ünvan Seviyesi × 100)** formülüyle en yüksek skora ulaşan sınıf lideri **👑 Örnek Öğrenci** seçilir ve Öğrenci, Öğretmen, Veli panellerinde görünür.
+- **🎯 Soru & Etkinlik Doğruluk Oranları:** Öğretmen (tablo + PDF rapor + öğrenci detayı) ve Veli panellerinde öğrencinin soru ve etkinlik doğru yanıtlama yüzdeleri ayrı ayrı takip edilir.
+- **Konu Sonu 20 Soruluk Süreli Test:** 15:00 geri sayım + 4 can + **⏸️ Teste Ara Ver ve Çık** (kalan süre ve cevaplanan sorular kaydedilir; tekrar başlatınca kaldığı yerden devam eder) — 4. yanlışta veya süre bitiminde bomba patlama animasyonu + çözümler.
+- **36 Haftalık Ders & Çalışma Planı + 4 Yazılı Provası:** Hafta 8, 17, 26, 35'te 20 soruluk / 25 dk / 100 puanlık yazılı provaları, her haftada **10 soruluk kontrol (360 soru)**, not defteri odaklı 6 işaretlenebilir çalışma görevi ve "🚀 Haftaya Başla" hızlı geçiş butonu.
+- **Ünite Kelime Listesi (Ünite & Hafta Sıralı), Kelime Etkinlikleri & Kelime Kutusu:** Sonraki ünitenin haftalarını açan kümülatif kelime etkinlikleri + sağ ve solda 4'er kutucukta (8 eşzamanlı) aşağıdan yukarı akan **160 ekstra çeşitli kelime** + ünite kelimeleri (270+ benzersiz kelime) ve tek tıkla Kelime Kutusuna kaydetme.
+- **Yıllık İlerleme + 1. Dönem & 2. Dönem İlerleme Barları** ve tüm etkinliklerle dolan **8 Kademeli Ünvan Sistemi + Günlük Seri**.
+- **Tek Tıkla Öğrenci / Öğretmen / Veli Modları:** Öğretmen panelinde isim isim tüm sınıf tablosu, zaman damgalı aktivite günlüğü, not defteri/kelime kutusu/görev kontrolü ve **PDF rapor indirme**; Veli panelinde çocuk takip ekranı.

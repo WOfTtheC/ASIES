@@ -7,9 +7,9 @@
  *  - Aydınlık / Karanlık mod (engnotes.html ile senkron)
  *  - Yan kenar animasyonlu figürler ve dönen İngilizce kelimeler
  *  - Tıklanabilir kelimeli paragraf + İnteraktif paragraf oluşturucu
- *  - Konu sonu 3 soruluk kontrol + çözümler
- *  - Sıralı kilitli 4 etkinlik (Boşluk Doldurma, Kelime Sürükleme, Seçenekli, Açık Uçlu)
- *  - 10 soruluk 5 dakikalık 3 can / bomba patlamalı konu sonu testi
+ *  - Konu bazlı 4×10 soruluk kontrol + çözümler (320 soru)
+ *  - Sıralı kilitli 4 etkinlik (Boşluk Doldurma, Kelime Sürükleme, Seçenekli, Açık Uçlu — 280 madde)
+ *  - 20 soruluk 15 dakikalık 4 can / ara vermeli / bomba patlamalı konu sonu testi (160 soru)
  *  - Ana menü (AsiesDB) ile canlı senkronize Not Defteri çekmecesi
  */
 (function () {
@@ -19,6 +19,9 @@
   const WEEKS_KEY = 'asies_v1_eng_weeks';
   const MISTAKES_KEY = 'asies_v1_eng_mistakes';
   const STREAK_KEY = 'asies_v1_eng_streak';
+  const FREE_EXPLORE_KEY = 'asies_v1_eng_free_explore';
+  const PAUSED_QUIZ_KEY = 'asies_v1_eng_paused_quizzes';
+  const TOPIC_QC_KEY = 'asies_v1_eng_topic_qc';
   const THEME_MODE_KEY = 'asies_v1_eng_theme';
   const MILESTONES = ['quickCheck', 'act1', 'act2', 'act3', 'act4', 'timedTest'];
 
@@ -61,12 +64,15 @@
   };
 
   const state = {
+    role: 'student',       // 'student' | 'teacher' | 'parent'
+    freeExplore: false,    // Serbest Gezinme Modu (aktifse tüm kilitler açılır)
     themes: [],
     weeks: [],
     seals: [],
     activeThemeIdx: 0,
     activeTab: 'lesson',
     activeSummaryIdx: 0,
+    activeQcTopicIdx: 0,
     activeActivityStep: 1, // 1..4
     activeWeek: 1,         // 1..36
     weekFilter: 'all',     // 'all' | 'term1' | 'term2' | 'theme' | 'special'
@@ -77,7 +83,8 @@
     streak: { currentStreak: 1, bestStreak: 1, totalDays: 1, lastActiveDate: '' },
     lastRankId: null,
     storyChoices: {},      // { [themeId]: [optIdx, optIdx, optIdx] }
-    quickAnswers: {},      // { [themeId]: { answers: {}, submitted: false } }
+    quickAnswers: {},      // { [topicKey]: { answers: {}, submitted: false } }
+    topicQcDone: {},       // { [topicId]: { score, total } }
     activityState: {},     // transient per-session input state
     progress: {},          // { [themeId]: { quickCheck: bool, act1..4: bool, timedTest: bool } }
     sideWordOffset: 0,
@@ -120,7 +127,44 @@
     } catch (e) {
       state.mistakes = [];
     }
+    try {
+      state.freeExplore = localStorage.getItem(FREE_EXPLORE_KEY) === 'true';
+    } catch (e) {
+      state.freeExplore = false;
+    }
+    try {
+      const rawTqc = localStorage.getItem(TOPIC_QC_KEY);
+      state.topicQcDone = rawTqc ? JSON.parse(rawTqc) : {};
+    } catch (e) {
+      state.topicQcDone = {};
+    }
     loadAndUpdateStreak();
+  }
+
+  function applyFreeExploreUI() {
+    const btn = document.getElementById('free-explore-btn');
+    const icon = document.getElementById('free-explore-icon');
+    const label = document.getElementById('free-explore-label');
+    if (btn) {
+      btn.classList.toggle('is-active', Boolean(state.freeExplore));
+      btn.setAttribute('aria-pressed', String(Boolean(state.freeExplore)));
+    }
+    if (icon) icon.textContent = state.freeExplore ? '🔓' : '🔒';
+    if (label) label.textContent = state.freeExplore ? 'Serbest Gezinme: Açık' : 'Serbest Gezinme: Kapalı';
+  }
+
+  function toggleFreeExplore(forceVal) {
+    state.freeExplore = typeof forceVal === 'boolean' ? forceVal : !state.freeExplore;
+    try {
+      localStorage.setItem(FREE_EXPLORE_KEY, String(state.freeExplore));
+    } catch (e) {
+      // yoksay
+    }
+    applyFreeExploreUI();
+    showToast(state.freeExplore
+      ? '🔓 Serbest Gezinme Modu AÇIK! Tüm üniteler, haftalar ve etkinlikler serbestçe gezilebilir.'
+      : '🔒 Serbest Gezinme Modu KAPALI! Normal sıralı kilit sistemi devrede.');
+    renderAll();
   }
 
   function saveMistakes() {
@@ -186,17 +230,45 @@
     }
   }
 
+  function countTopicQcDone() {
+    return Object.keys(state.topicQcDone || {}).filter(function (k) {
+      const rec = state.topicQcDone[k];
+      return rec && rec.score >= 7;
+    }).length;
+  }
+
+  function saveTopicQcDone() {
+    try {
+      localStorage.setItem(TOPIC_QC_KEY, JSON.stringify(state.topicQcDone));
+    } catch (e) {
+      // yoksay
+    }
+  }
+
   function computeRankStatus() {
     const weeksCompleted = countWeeksDone();
     let totalMilestones = 0;
     state.themes.forEach(function (t) {
       totalMilestones += countThemeDone(t.id);
     });
+    const vocabGatesDone = window.EngPortals ? window.EngPortals.countVocabGatesDone() : 0;
+    const examsDone = window.EngPortals ? window.EngPortals.countExamsDone() : 0;
+    const tasksDone = window.EngPortals ? window.EngPortals.countTasksDone() : 0;
+    const popBonusRank = window.EngPopQuiz ? window.EngPopQuiz.getBonusRankPoints() : 0;
+    const topicQcRank = countTopicQcDone() * 3;
     const curStreak = state.streak ? (state.streak.currentStreak || 1) : 1;
     const bestStreak = state.streak ? (state.streak.bestStreak || 1) : 1;
 
-    // Haftalık ilerleme (her hafta +10p) + Günlük seri (aktif seri +5p, en iyi seri +2p) + Tema adımları (+2p)
-    const points = weeksCompleted * 10 + curStreak * 5 + bestStreak * 2 + totalMilestones * 2;
+    // Haftalar (+10p) + Kelime Etkinlikleri (+15p) + Yazılı Provaları (+15p) + Tema Adımları (+2p) + Görevler (+1p) + Konu Testleri (+3p) + Sürpriz Pop Quiz Bonus + Günlük Seri (+5p/+2p)
+    const points = weeksCompleted * 10
+      + vocabGatesDone * 15
+      + examsDone * 15
+      + totalMilestones * 2
+      + tasksDone
+      + topicQcRank
+      + popBonusRank
+      + curStreak * 5
+      + bestStreak * 2;
 
     let currentIdx = 0;
     for (let i = 0; i < ENG_RANKS.length; i++) {
@@ -216,6 +288,11 @@
     return {
       points: points,
       weeksCompleted: weeksCompleted,
+      vocabGatesDone: vocabGatesDone,
+      examsDone: examsDone,
+      tasksDone: tasksDone,
+      popBonusRank: popBonusRank,
+      topicQcRank: topicQcRank,
       totalMilestones: totalMilestones,
       curStreak: curStreak,
       bestStreak: bestStreak,
@@ -265,6 +342,22 @@
       }
     }
     state.lastRankId = status.current.id;
+
+    // Prestij & Örnek Öğrenci kartını güncelle
+    if (window.EngPortals) {
+      const pTotal = window.EngPortals.state.prestige.total || 0;
+      const board = window.EngPortals.getPrestigeLeaderboard();
+      const myPos = board.findIndex(function (e) { return e.student.id === 'active_student'; }) + 1;
+      const model = board[0] && board[0].isModelStudent ? board[0] : null;
+      const pEl = document.getElementById('eng-prestige-total');
+      const mEl = document.getElementById('eng-model-student-sub');
+      if (pEl) pEl.textContent = pTotal + ' Prestij Puanı (Sıra #' + (myPos || 1) + ')';
+      if (mEl) {
+        mEl.textContent = model
+          ? ('👑 Örnek Öğrenci: ' + model.student.name + ' (⭐ ' + model.prestige + ' • Sv.' + model.rankLevel + '/8)')
+          : '👑 İlk Örnek Öğrenci sen olabilirsin!';
+      }
+    }
   }
 
   function recordMistake(entry) {
@@ -330,11 +423,26 @@
     const wasNew = !tp[key];
     tp[key] = true;
     saveProgress();
+    if (wasNew && window.EngPortals) {
+      const labels = {
+        quickCheck: 'Konu Öğrenme Kontrolü (10 Soru)',
+        act1: 'Etkinlik 1 (Boşluk Doldurma)',
+        act2: 'Etkinlik 2 (Kelime Sürükleme)',
+        act3: 'Etkinlik 3 (Seçenekli)',
+        act4: 'Etkinlik 4 (Açık Uçlu)',
+        timedTest: 'Konu Sonu Testi (20 Soru / 15 dk)'
+      };
+      window.EngPortals.logActivity('Ünite İlerlemesi', themeId.toUpperCase().replace('-', ' ') + ' • ' + (labels[key] || key) + ' tamamlandı', '✅');
+    }
     renderProgressUI();
     renderThemeStrip();
     renderGamifyUI(true);
     if (wasNew) {
-      showToast('İlerleme kaydedildi! 🎉');
+      if (countThemeDone(themeId) >= MILESTONES.length) {
+        showToast('🎉 Ünite tamamlandı! Kelime Listesi & Etkinlik sekmesinden kelimelerini pekiştir!');
+      } else {
+        showToast('İlerleme kaydedildi! 🎉');
+      }
     }
   }
 
@@ -473,26 +581,46 @@
   }
 
   function getDiverseSideWordPool() {
-    const pool = [];
-    const seen = {};
+    const extraWords = (window.ENG_EXTRA_SIDE_WORDS || []).map(function (w) {
+      return Object.assign({ source: 'Genel İngilizce (Kenar)' }, w);
+    });
+    const unitWords = [];
+    const seenUnit = {};
     const active = getActiveTheme();
 
     function addFromTheme(t) {
       if (!t || !t.keywords) return;
       t.keywords.forEach(function (w) {
         const key = String(w.word || '').toLowerCase();
-        if (key && !seen[key]) {
-          seen[key] = true;
-          pool.push(w);
+        if (key && !seenUnit[key]) {
+          seenUnit[key] = true;
+          unitWords.push(Object.assign({ source: t.code + ' Kelimesi' }, w));
         }
       });
     }
 
-    // Aktif temanın kelimeleriyle başla, sonra tüm diğer temalardan farklı kelimeleri havuza ekle
     addFromTheme(active);
     state.themes.forEach(function (t) {
       if (!active || t.id !== active.id) addFromTheme(t);
     });
+
+    // Çoğunlukla farklı/ekstra kelimeler (her 4 kelimenin 3'ü ekstra, 1'i ünite kelimesi)
+    const pool = [];
+    const seenAll = {};
+    let ei = 0;
+    let ui = 0;
+    while (ei < extraWords.length || ui < unitWords.length) {
+      for (let k = 0; k < 3 && ei < extraWords.length; k++) {
+        const ew = extraWords[ei++];
+        const ek = ew.word.toLowerCase();
+        if (!seenAll[ek]) { seenAll[ek] = true; pool.push(ew); }
+      }
+      if (ui < unitWords.length) {
+        const uw = unitWords[ui++];
+        const uk = uw.word.toLowerCase();
+        if (!seenAll[uk]) { seenAll[uk] = true; pool.push(uw); }
+      }
+    }
     return pool;
   }
 
@@ -517,17 +645,17 @@
       return out;
     }
 
-    // Sol ve sağ kenar için birbirinden tamamen farklı 6 kelime seç
-    const batch = pickDistinctWords(state.sideWordOffset, Math.min(6, words.length));
-    const leftWords = batch.slice(0, 3);
-    const rightWords = batch.slice(3, 6);
+    // Sol ve sağ kenar için birbirinden tamamen farklı 8 kelime seç (4 sol + 4 sağ)
+    const batch = pickDistinctWords(state.sideWordOffset, Math.min(8, words.length));
+    const leftWords = batch.slice(0, 4);
+    const rightWords = batch.slice(4, 8);
 
     const fig0 = baseFigs[state.sideFigOffset % baseFigs.length];
     const fig1 = baseFigs[(state.sideFigOffset + 1) % baseFigs.length];
     const fig2 = baseFigs[(state.sideFigOffset + 2) % baseFigs.length];
     const fig3 = baseFigs[(state.sideFigOffset + 3) % baseFigs.length];
 
-    function buildRailHtml(figTop, railWords, figBottom, showToggle) {
+    function buildRailHtml(figTop, railWords, figBottom, footerBtnHtml) {
       const chipsHtml = railWords.map(function (w) {
         return (
           '<button type="button" class="side-word-chip" data-side-word="' + escapeHtml(w.word) + '" title="Anlamı ve örneği gör">' +
@@ -541,14 +669,15 @@
         '<div class="side-figure-card" aria-hidden="true">' + (FIGURE_SVGS[figTop] || FIGURE_SVGS.book) + '</div>' +
         '<div class="side-word-carousel">' + chipsHtml + '</div>' +
         '<div class="side-figure-card" aria-hidden="true">' + (FIGURE_SVGS[figBottom] || FIGURE_SVGS.star) + '</div>' +
-        (showToggle
-          ? '<button type="button" class="side-rail-toggle" id="toggle-side-motion">' + (state.motionPaused ? '▶ Oynat' : '⏸ Duraklat') + '</button>'
-          : '')
+        footerBtnHtml
       );
     }
 
-    if (leftRail) leftRail.innerHTML = buildRailHtml(fig0, leftWords, fig1, true);
-    if (rightRail) rightRail.innerHTML = buildRailHtml(fig2, rightWords, fig3, false);
+    const leftFooterBtn = '<button type="button" class="side-rail-toggle" id="toggle-side-motion">' + (state.motionPaused ? '▶ Oynat' : '⏸ Duraklat') + '</button>';
+    const rightFooterBtn = '<button type="button" class="side-rail-toggle" id="refresh-side-words" title="Yeni kelimeler getir">↻ Yeni Kelime</button>';
+
+    if (leftRail) leftRail.innerHTML = buildRailHtml(fig0, leftWords, fig1, leftFooterBtn);
+    if (rightRail) rightRail.innerHTML = buildRailHtml(fig2, rightWords, fig3, rightFooterBtn);
 
     // Mobil kompakt şeridi güncelle
     const w0 = batch[0] || words[0];
@@ -559,7 +688,7 @@
       miniTr.textContent = w0.tr;
     }
 
-    // Duraklatma düğmesi
+    // Duraklatma ve sağ simetrik "Yeni Kelime" düğmesi
     const toggleBtn = document.getElementById('toggle-side-motion');
     if (toggleBtn) {
       toggleBtn.addEventListener('click', function () {
@@ -568,14 +697,22 @@
         renderSideRails();
       });
     }
+    const refreshSideBtn = document.getElementById('refresh-side-words');
+    if (refreshSideBtn) {
+      refreshSideBtn.addEventListener('click', function () {
+        state.sideWordOffset += 8;
+        state.sideFigOffset += 2;
+        renderSideRails();
+      });
+    }
 
-    // Kenardaki kelimelere tıklayınca sözlük kartını aç
+    // Kenardaki kelimelere tıklayınca sözlük & Kelime Kutusuna ekleme kartını aç
     document.querySelectorAll('.side-word-chip').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         const wordName = btn.getAttribute('data-side-word');
         const found = words.find(function (w) { return w.word === wordName; });
         if (found) {
-          openWordPopover(btn, found.word, { tr: found.tr, pos: found.pos, ex: found.ex });
+          openWordPopover(btn, found.word, { tr: found.tr, pos: found.pos, ex: found.ex, source: found.source || 'Yan Kenar' });
         }
         e.stopPropagation();
       });
@@ -591,7 +728,7 @@
       chips.forEach(function (c) { c.classList.add('is-leaving-up'); });
       figs.forEach(function (f) { f.classList.add('is-leaving-up'); });
       setTimeout(function () {
-        state.sideWordOffset += 6; // 6 tamamen yeni ve farklı kelime alttan gelsin
+        state.sideWordOffset += 8; // 8 tamamen yeni ve farklı kelime alttan gelsin (4 sol + 4 sağ)
         state.sideFigOffset += 2;
         renderSideRails();
       }, 360);
@@ -709,6 +846,12 @@
       dropdown.querySelectorAll('button[data-jump-theme]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           const tIdx = Number(btn.getAttribute('data-jump-theme'));
+          const targetTheme = state.themes[tIdx];
+          if (targetTheme && window.EngPortals && !window.EngPortals.isThemeUnlocked(targetTheme.number)) {
+            showToast('🔒 ' + targetTheme.code + ' kilitli! Önce önceki üniteyi tamamla veya Serbest Gezinme Modunu aç.');
+            dropdown.hidden = true;
+            return;
+          }
           const tab = btn.getAttribute('data-jump-tab') || 'lesson';
           const sIdx = btn.getAttribute('data-jump-sum');
           stopActiveQuizTimer();
@@ -760,23 +903,79 @@
      DASHBOARD, İLERLEME BARI & TEMA ŞERİDİ
      ======================================================================== */
 
+  function getRecommendedCurrentWeek() {
+    if (!state.weeks.length) return 1;
+    for (let i = 0; i < state.weeks.length; i++) {
+      const w = state.weeks[i];
+      if (!state.weeksDone[w.week]) {
+        return w.week;
+      }
+    }
+    return state.weeks[state.weeks.length - 1].week;
+  }
+
   function renderProgressUI() {
-    const totalMilestones = state.themes.length * MILESTONES.length;
-    let totalDone = 0;
+    // 1. Dönem: Theme 1–4 (24 adım) + Hafta 1–18 (18) + 4 Kelime Etkinliği + 2 Yazılı (H8, H17) = 48
+    // 2. Dönem: Theme 5–8 (24 adım) + Hafta 19–36 (18) + 4 Kelime Etkinliği + 2 Yazılı (H26, H35) = 48
+    // Yıllık Toplam: 96 adım
+    let t1Done = 0;
+    let t2Done = 0;
+    const t1Total = 48;
+    const t2Total = 48;
+
     state.themes.forEach(function (t) {
-      totalDone += countThemeDone(t.id);
+      const d = countThemeDone(t.id);
+      if (t.number <= 4) t1Done += d;
+      else t2Done += d;
     });
-    const pct = totalMilestones ? Math.round((totalDone / totalMilestones) * 100) : 0;
+    state.weeks.forEach(function (w) {
+      if (state.weeksDone[w.week]) {
+        if (w.term === 1) t1Done += 1;
+        else t2Done += 1;
+      }
+    });
+    if (window.EngPortals) {
+      const vg = window.EngPortals.state.vocabGates || {};
+      const ex = window.EngPortals.state.examsDone || {};
+      ['theme-1', 'theme-2', 'theme-3', 'theme-4'].forEach(function (id) { if (vg[id]) t1Done += 1; });
+      ['theme-5', 'theme-6', 'theme-7', 'theme-8'].forEach(function (id) { if (vg[id]) t2Done += 1; });
+      if (ex[8]) t1Done += 1;
+      if (ex[17]) t1Done += 1;
+      if (ex[26]) t2Done += 1;
+      if (ex[35]) t2Done += 1;
+    }
+
+    const totalDone = t1Done + t2Done;
+    const totalAll = t1Total + t2Total;
+    const pct = totalAll ? Math.round((totalDone / totalAll) * 100) : 0;
+    const t1Pct = Math.round((t1Done / t1Total) * 100);
+    const t2Pct = Math.round((t2Done / t2Total) * 100);
 
     const detailEl = document.getElementById('global-progress-detail');
     const pctEl = document.getElementById('global-progress-pct');
     const fillEl = document.getElementById('global-progress-fill');
     const barEl = document.getElementById('global-progress-bar');
 
-    if (detailEl) detailEl.textContent = 'Genel İlerleme (' + totalDone + ' / ' + totalMilestones + ' adım)';
+    if (detailEl) detailEl.textContent = 'Yıllık İlerleme (' + totalDone + ' / ' + totalAll + ' adım)';
     if (pctEl) pctEl.textContent = '%' + pct;
     if (fillEl) fillEl.style.width = pct + '%';
     if (barEl) barEl.setAttribute('aria-valuenow', String(pct));
+
+    const t1PctEl = document.getElementById('term1-progress-pct');
+    const t1FillEl = document.getElementById('term1-progress-fill');
+    const t2PctEl = document.getElementById('term2-progress-pct');
+    const t2FillEl = document.getElementById('term2-progress-fill');
+    if (t1PctEl) t1PctEl.textContent = '%' + t1Pct;
+    if (t1FillEl) t1FillEl.style.width = t1Pct + '%';
+    if (t2PctEl) t2PctEl.textContent = '%' + t2Pct;
+    if (t2FillEl) t2FillEl.style.width = t2Pct + '%';
+
+    // Haftaya Başla butonunu dinamik güncelle
+    const startWeekBtn = document.getElementById('start-current-week-btn');
+    if (startWeekBtn) {
+      const curW = getRecommendedCurrentWeek();
+      startWeekBtn.textContent = '🚀 Haftaya Başla (' + curW + '. Hafta)';
+    }
 
     // Aktif ünite ilerlemesi
     const active = getActiveTheme();
@@ -793,10 +992,14 @@
       const tabAct = document.querySelector('.eng-tab[data-tab="activities"]');
       const tabTest = document.querySelector('.eng-tab[data-tab="test"]');
       const tabRoadmap = document.querySelector('.eng-tab[data-tab="roadmap"]');
+      const tabVocab = document.querySelector('.eng-tab[data-tab="vocab"]');
       if (tabLesson) tabLesson.classList.toggle('is-done', Boolean(tp.quickCheck));
       if (tabAct) tabAct.classList.toggle('is-done', Boolean(tp.act1 && tp.act2 && tp.act3 && tp.act4));
       if (tabTest) tabTest.classList.toggle('is-done', Boolean(tp.timedTest));
       if (tabRoadmap) tabRoadmap.classList.toggle('is-done', state.weeks.length > 0 && countWeeksDone() === state.weeks.length);
+      if (tabVocab && window.EngPortals) {
+        tabVocab.classList.toggle('is-done', Boolean(window.EngPortals.state.vocabGates[active.id]));
+      }
     }
   }
 
@@ -806,12 +1009,15 @@
     strip.innerHTML = state.themes.map(function (t, idx) {
       const done = countThemeDone(t.id);
       const pct = Math.round((done / MILESTONES.length) * 100);
+      const unlocked = !window.EngPortals || window.EngPortals.isThemeUnlocked(t.number);
       const activeCls = idx === state.activeThemeIdx ? ' is-active' : '';
+      const lockCls = !unlocked ? ' is-locked-theme' : '';
+      const badgeStr = !unlocked ? '🔒' : (done === MILESTONES.length ? '✅' : done + '/6');
       return (
-        '<button type="button" class="theme-pill' + activeCls + '" data-theme-idx="' + idx + '" role="tab" aria-selected="' + (idx === state.activeThemeIdx) + '">' +
-          '<span class="theme-pill__icon" aria-hidden="true">' + t.icon + '</span>' +
+        '<button type="button" class="theme-pill' + activeCls + lockCls + '" data-theme-idx="' + idx + '" role="tab" aria-selected="' + (idx === state.activeThemeIdx) + '">' +
+          '<span class="theme-pill__icon" aria-hidden="true">' + (unlocked ? t.icon : '🔒') + '</span>' +
           '<span class="theme-pill__info">' +
-            '<span class="theme-pill__code"><span>' + escapeHtml(t.code) + '</span><span>' + (done === MILESTONES.length ? '✅' : done + '/6') + '</span></span>' +
+            '<span class="theme-pill__code"><span>' + escapeHtml(t.code) + '</span><span>' + badgeStr + '</span></span>' +
             '<span class="theme-pill__title">' + escapeHtml(t.trTitle) + '</span>' +
             '<span class="theme-pill__mini-bar"><span style="width:' + pct + '%"></span></span>' +
           '</span>' +
@@ -822,10 +1028,17 @@
     strip.querySelectorAll('.theme-pill').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const idx = Number(btn.getAttribute('data-theme-idx'));
+        const target = state.themes[idx];
+        if (target && window.EngPortals && !window.EngPortals.isThemeUnlocked(target.number)) {
+          const reasons = window.EngPortals.getUnitMissingReasons(target.number - 1);
+          showToast('🔒 ' + target.code + ' kilitli! Eksikler: ' + (reasons.join(' • ') || 'Önceki üniteyi tamamla') + ' (veya Serbest Gezinme Modunu aç).');
+          return;
+        }
         if (idx === state.activeThemeIdx) return;
         stopActiveQuizTimer();
         state.activeThemeIdx = idx;
         state.activeSummaryIdx = 0;
+        state.activeQcTopicIdx = 0;
         state.activeActivityStep = getFirstUnlockedActivityStep(state.themes[idx].id);
         state.quiz = null;
         renderAll();
@@ -853,18 +1066,20 @@
   function openWordPopover(anchorEl, word, info) {
     const pop = document.getElementById('word-popover');
     if (!pop) return;
+    const inBox = window.EngPortals && window.EngPortals.isInWordBox(word);
     pop.innerHTML =
       '<div class="word-popover__top">' +
         '<div>' +
           '<h4 class="word-popover__word">' + escapeHtml(word) + '</h4>' +
-          '<span class="word-popover__pos">' + escapeHtml(info.pos || 'kelime') + '</span>' +
+          '<span class="word-popover__pos">' + escapeHtml(info.pos || 'kelime') + (info.source ? ' • ' + escapeHtml(info.source) : '') + '</span>' +
         '</div>' +
         '<button type="button" class="mini-action-btn" id="close-word-pop" aria-label="Kapat">&times;</button>' +
       '</div>' +
       '<p class="word-popover__tr">🇹🇷 ' + escapeHtml(info.tr) + '</p>' +
       (info.ex ? '<p class="word-popover__ex"><em>"' + escapeHtml(info.ex) + '"</em></p>' : '') +
-      '<div class="keyword-card__btns">' +
+      '<div class="keyword-card__btns" style="flex-wrap:wrap;">' +
         '<button type="button" class="mini-action-btn" id="pop-speak-btn">🔊 Dinle</button>' +
+        '<button type="button" class="mini-action-btn' + (inBox ? ' is-saved' : '') + '" id="pop-save-box-btn">' + (inBox ? '📦 Kelime Kutunda ✓' : '📦 Kelime Kutusuna Ekle') + '</button>' +
         '<button type="button" class="mini-action-btn" id="pop-save-note-btn">📓 Notlarıma Ekle</button>' +
       '</div>';
 
@@ -886,6 +1101,22 @@
     });
     document.getElementById('pop-speak-btn').addEventListener('click', function () {
       speakEnglish(word);
+    });
+    document.getElementById('pop-save-box-btn').addEventListener('click', function () {
+      if (window.EngPortals) {
+        if (window.EngPortals.isInWordBox(word)) {
+          window.EngPortals.removeFromWordBox(word);
+        } else {
+          window.EngPortals.addToWordBox({
+            word: word,
+            tr: info.tr,
+            pos: info.pos || 'kelime',
+            ex: info.ex || '',
+            source: info.source || (getActiveTheme() ? getActiveTheme().code : 'İngilizce')
+          });
+        }
+      }
+      pop.hidden = true;
     });
     document.getElementById('pop-save-note-btn').addEventListener('click', function () {
       quickSaveWordToNotes(word, info.tr, info.ex);
@@ -922,7 +1153,7 @@
   }
 
   /* ========================================================================
-     SEKME 1: KONU ANLATIMI + "KONUYU ÖĞRENDİM Mİ?" (3 ÇOKTAN SEÇMELİ SORU)
+     SEKME 1: ZENGİN KONU ANLATIMI + KONU BAZLI "KONUYU ÖĞRENDİM Mİ?" (4×10 SORU)
      ======================================================================== */
 
   function renderLessonTab(ws, theme) {
@@ -935,21 +1166,91 @@
           '</li>'
         );
       }).join('');
+
+      let tableHtml = '';
+      if (Array.isArray(sec.tableHeaders) && Array.isArray(sec.tableRows) && sec.tableRows.length) {
+        tableHtml =
+          '<div class="lesson-table-wrap">' +
+            '<table class="lesson-mini-table">' +
+              '<thead><tr>' + sec.tableHeaders.map(function (h) { return '<th>' + escapeHtml(h) + '</th>'; }).join('') + '</tr></thead>' +
+              '<tbody>' + sec.tableRows.map(function (row) {
+                return '<tr>' + row.map(function (c) { return '<td>' + escapeHtml(c) + '</td>'; }).join('') + '</tr>';
+              }).join('') + '</tbody>' +
+            '</table>' +
+          '</div>';
+      }
+
+      let dialogueHtml = '';
+      if (Array.isArray(sec.dialogue) && sec.dialogue.length) {
+        dialogueHtml =
+          '<div class="lesson-dialogue">' +
+            '<div class="lesson-dialogue__label">🗣️ Gerçek Hayat Örnek Diyalogu</div>' +
+            sec.dialogue.map(function (d) {
+              return (
+                '<div class="lesson-dialogue__row">' +
+                  '<strong>' + escapeHtml(d.spk) + ':</strong> ' +
+                  '<span>' + escapeHtml(d.en) + '</span>' +
+                  '<small>' + escapeHtml(d.tr) + '</small>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+      }
+
+      const watchOutHtml = sec.watchOut
+        ? '<div class="lesson-watchout"><strong>⚠️ Sık Yapılan Hata:</strong> ' + escapeHtml(sec.watchOut) + '</div>'
+        : '';
+
       return (
         '<article class="grammar-block">' +
           '<h4>' + escapeHtml(sec.title) + '</h4>' +
           '<p>' + sec.body + '</p>' +
           '<div class="grammar-formula">' + escapeHtml(sec.formula) + '</div>' +
+          tableHtml +
           '<ul class="example-list">' + exHtml + '</ul>' +
+          dialogueHtml +
           '<div class="grammar-tip"><strong>💡 İpucu:</strong> ' + escapeHtml(sec.tip) + '</div>' +
+          watchOutHtml +
         '</article>'
       );
     }).join('');
 
-    const qcState = state.quickAnswers[theme.id] || { answers: {}, submitted: false };
+    // Konu bazlı 10'ar soruluk kontrol listesi (her konu sade bir sekme/hap olarak seçilir)
+    const topics = (Array.isArray(theme.quickCheckTopics) && theme.quickCheckTopics.length)
+      ? theme.quickCheckTopics
+      : [{ id: theme.id + '_all', shortTitle: 'Genel Konu Kontrolü', icon: '🎯', questions: theme.quickCheck || [] }];
+
+    if (state.activeQcTopicIdx < 0 || state.activeQcTopicIdx >= topics.length) {
+      state.activeQcTopicIdx = 0;
+    }
+    const activeTopic = topics[state.activeQcTopicIdx];
+    const topicKey = activeTopic.id;
+    const qcQuestions = activeTopic.questions || [];
+    const qcState = state.quickAnswers[topicKey] || { answers: {}, submitted: false };
     const letters = ['A', 'B', 'C', 'D'];
 
-    const qcHtml = theme.quickCheck.map(function (item, qIdx) {
+    const completedTopicsInTheme = topics.filter(function (tp) {
+      const rec = state.topicQcDone[tp.id];
+      return rec && rec.score >= 7;
+    }).length;
+
+    const topicSelectorHtml = topics.map(function (tp, tIdx) {
+      const isActive = tIdx === state.activeQcTopicIdx;
+      const saved = state.topicQcDone[tp.id];
+      const passed = saved && saved.score >= 7;
+      const badge = saved ? (saved.score + '/' + saved.total + (passed ? ' ✅' : '')) : (tp.questions.length + ' Soru');
+      return (
+        '<button type="button" class="qc-topic-card' + (isActive ? ' is-active' : '') + (passed ? ' is-done' : '') + '" data-qc-topic="' + tIdx + '">' +
+          '<span class="qc-topic-card__top">' +
+            '<span>' + (tp.icon || '🎯') + ' Konu ' + (tIdx + 1) + '</span>' +
+            '<span class="qc-topic-card__badge">' + escapeHtml(badge) + '</span>' +
+          '</span>' +
+          '<span class="qc-topic-card__title">' + escapeHtml(tp.shortTitle) + '</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    const qcHtml = qcQuestions.map(function (item, qIdx) {
       const chosen = qcState.answers[qIdx];
       const optsHtml = item.options.map(function (opt, oIdx) {
         let cls = 'q-opt';
@@ -975,11 +1276,11 @@
       );
     }).join('');
 
-    const totalQc = theme.quickCheck.length;
+    const totalQc = qcQuestions.length;
     let reviewHtml = '';
     if (qcState.submitted) {
       let correctCount = 0;
-      const details = theme.quickCheck.map(function (item, idx) {
+      const details = qcQuestions.map(function (item, idx) {
         const isOk = qcState.answers[idx] === item.answer;
         if (isOk) correctCount++;
         return (
@@ -990,13 +1291,13 @@
           '</div>'
         );
       }).join('');
-      const boxCls = correctCount === totalQc ? 'review-box review-box--success' : 'review-box';
+      const boxCls = correctCount >= 7 ? 'review-box review-box--success' : 'review-box';
       const wrongCount = totalQc - correctCount;
       reviewHtml =
         '<div class="' + boxCls + '">' +
-          '<strong>Sonuç: ' + correctCount + ' / ' + totalQc + ' Doğru!</strong> ' +
+          '<strong>' + escapeHtml(activeTopic.shortTitle) + ' Sonucu: ' + correctCount + ' / ' + totalQc + ' Doğru!</strong> ' +
           (wrongCount === 0
-            ? 'Konuyu harika öğrendin! 🎉'
+            ? 'Bu konuyu kusursuz öğrendin! 🎉'
             : wrongCount + ' yanlış sorun yukarıdaki <strong>⚠️ Hata Kutusu</strong>\'na da eklendi; istediğin zaman tekrar çözebilirsin:') +
           details +
         '</div>';
@@ -1009,26 +1310,45 @@
         sectionsHtml +
       '</section>' +
       '<section class="eng-card" id="quick-check-card">' +
-        '<h3>🎯 Konuyu Öğrendim mi? (' + totalQc + ' Soruluk Kontrol)</h3>' +
-        '<p class="eng-card__lead">Konuyu ne kadar kavradığını ölçmek için ' + totalQc + ' soruyu çöz. Yanlış yaptığın sorular otomatik olarak üstteki <strong>⚠️ Hata Kutusu</strong>\'na eklenir.</p>' +
+        '<div class="roadmap-head" style="margin-bottom:10px;">' +
+          '<div>' +
+            '<h3 style="margin-bottom:4px;">🎯 Konuyu Öğrendim mi? (Konu Seç • Her Konuda 10 Soru)</h3>' +
+            '<p class="eng-card__lead" style="margin-bottom:0;">Aşağıdan test etmek istediğin konuyu seç; yalnızca seçtiğin konunun 10 sorusu sade şekilde açılır.</p>' +
+          '</div>' +
+          '<span class="unit-badge unit-badge--gold">✅ Tamamlanan: ' + completedTopicsInTheme + ' / ' + topics.length + ' Konu</span>' +
+        '</div>' +
+        '<div class="qc-topic-grid">' + topicSelectorHtml + '</div>' +
+        '<div class="qc-active-banner">' +
+          '<strong>' + (activeTopic.icon || '🎯') + ' Seçili Konu (' + (state.activeQcTopicIdx + 1) + '/' + topics.length + '): ' + escapeHtml(activeTopic.shortTitle) + '</strong>' +
+          '<span>' + totalQc + ' Soru • Doğru başına +10 Prestij ⭐</span>' +
+        '</div>' +
         qcHtml +
         '<div class="eng-btn-row">' +
           (!qcState.submitted
-            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="qc-submit-btn">Cevapları Kontrol Et</button>'
-            : '<button type="button" class="bookmark-pill" id="qc-retry-btn">🔄 Tekrar Çöz</button>' +
-              '<button type="button" class="bookmark-pill bookmark-pill--accent" id="qc-next-tab-btn">Özet ve Kelimelere Geç &rarr;</button>') +
+            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="qc-submit-btn">Cevapları Kontrol Et (' + totalQc + ' Soru)</button>'
+            : '<button type="button" class="bookmark-pill" id="qc-retry-btn">🔄 Bu Konuyu Tekrar Çöz</button>' +
+              (state.activeQcTopicIdx < topics.length - 1
+                ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="qc-next-topic-btn">Sonraki Konuya Geç &rarr;</button>'
+                : '<button type="button" class="bookmark-pill bookmark-pill--accent" id="qc-next-tab-btn">Özet ve Kelimelere Geç &rarr;</button>')) +
         '</div>' +
         reviewHtml +
       '</section>';
 
+    ws.querySelectorAll('[data-qc-topic]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.activeQcTopicIdx = Number(btn.getAttribute('data-qc-topic'));
+        renderWorkspace();
+      });
+    });
+
     ws.querySelectorAll('.q-opt[data-qc-q]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        if (!state.quickAnswers[theme.id]) {
-          state.quickAnswers[theme.id] = { answers: {}, submitted: false };
+        if (!state.quickAnswers[topicKey]) {
+          state.quickAnswers[topicKey] = { answers: {}, submitted: false };
         }
         const q = Number(btn.getAttribute('data-qc-q'));
         const o = Number(btn.getAttribute('data-qc-o'));
-        state.quickAnswers[theme.id].answers[q] = o;
+        state.quickAnswers[topicKey].answers[q] = o;
         renderWorkspace();
       });
     });
@@ -1036,19 +1356,24 @@
     const submitBtn = document.getElementById('qc-submit-btn');
     if (submitBtn) {
       submitBtn.addEventListener('click', function () {
-        const cur = state.quickAnswers[theme.id] || { answers: {}, submitted: false };
-        if (Object.keys(cur.answers).length < theme.quickCheck.length) {
-          showToast('Lütfen ' + theme.quickCheck.length + ' sorunun tamamını işaretle!');
+        const cur = state.quickAnswers[topicKey] || { answers: {}, submitted: false };
+        if (Object.keys(cur.answers).length < qcQuestions.length) {
+          showToast('Lütfen bu konudaki ' + qcQuestions.length + ' sorunun tamamını işaretle!');
           return;
         }
         cur.submitted = true;
-        state.quickAnswers[theme.id] = cur;
-        // Yanlış yapılan soruları Hata Kutusuna ekle
-        theme.quickCheck.forEach(function (item, idx) {
-          if (cur.answers[idx] !== item.answer) {
+        state.quickAnswers[topicKey] = cur;
+        let okQc = 0;
+        let gainedP = 0;
+        qcQuestions.forEach(function (item, idx) {
+          const qid = 'qc_' + topicKey + '_' + idx;
+          if (cur.answers[idx] === item.answer) {
+            okQc++;
+            if (window.EngPortals) gainedP += window.EngPortals.awardDirectPrestige(qid, false);
+          } else {
             recordMistake({
-              id: 'qc_' + theme.id + '_' + idx,
-              source: theme.code + ' • Konu Öğrenme',
+              id: qid,
+              source: theme.code + ' • ' + activeTopic.shortTitle,
               q: item.q,
               options: item.options,
               answer: item.answer,
@@ -1057,8 +1382,17 @@
             });
           }
         });
-        playSfx('ok');
+        const prevBest = state.topicQcDone[topicKey] ? state.topicQcDone[topicKey].score : 0;
+        state.topicQcDone[topicKey] = { score: Math.max(prevBest, okQc), total: qcQuestions.length };
+        saveTopicQcDone();
+        if (window.EngPortals) {
+          window.EngPortals.recordQuestionAccuracy(okQc, qcQuestions.length);
+          window.EngPortals.logActivity('Konu Kontrolü', theme.code + ' — ' + activeTopic.shortTitle, okQc + '/' + qcQuestions.length + (gainedP ? ' (+' + gainedP + 'P)' : ''));
+        }
+        playSfx(okQc >= 7 ? 'ok' : 'wrong');
         markMilestone(theme.id, 'quickCheck');
+        if (gainedP > 0) showToast('+' + gainedP + ' Prestij Puanı kazandın! ⭐');
+        renderGamifyUI(true);
         renderWorkspace();
       });
     }
@@ -1066,7 +1400,15 @@
     const retryBtn = document.getElementById('qc-retry-btn');
     if (retryBtn) {
       retryBtn.addEventListener('click', function () {
-        state.quickAnswers[theme.id] = { answers: {}, submitted: false };
+        state.quickAnswers[topicKey] = { answers: {}, submitted: false };
+        renderWorkspace();
+      });
+    }
+
+    const nextTopicBtn = document.getElementById('qc-next-topic-btn');
+    if (nextTopicBtn) {
+      nextTopicBtn.addEventListener('click', function () {
+        state.activeQcTopicIdx = Math.min(topics.length - 1, state.activeQcTopicIdx + 1);
         renderWorkspace();
       });
     }
@@ -1081,11 +1423,18 @@
   }
 
   /* ========================================================================
-     SEKME 2: ÖZET BİLGİ (KONU SEÇMELİ) & ANAHTAR KELİMELER
+     SEKME 2: SADE & ZENGİN ÖZET BİLGİ (KONU SEÇMELİ) & ANAHTAR KELİMELER
      ======================================================================== */
 
   function renderSummaryTab(ws, theme) {
     const activeSum = theme.summaries[state.activeSummaryIdx] || theme.summaries[0];
+
+    const cheatHtml = (Array.isArray(theme.quickCheat) && theme.quickCheat.length)
+      ? '<div class="summary-cheat-box">' +
+          '<div class="summary-cheat-box__title">⚡ 1 Dakikada ' + escapeHtml(theme.code) + ' Özeti (En Basit Hâliyle)</div>' +
+          '<ul>' + theme.quickCheat.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') + '</ul>' +
+        '</div>'
+      : '';
 
     const pillsHtml = theme.summaries.map(function (s, idx) {
       return (
@@ -1095,9 +1444,26 @@
       );
     }).join('');
 
+    const simpleRuleHtml = activeSum.simpleRule
+      ? '<div class="summary-simple-rule"><strong>✨ Basit Kural:</strong> ' + escapeHtml(activeSum.simpleRule) + '</div>'
+      : '';
+
     const pointsHtml = activeSum.points.map(function (pt) {
       return '<li>' + escapeHtml(pt) + '</li>';
     }).join('');
+
+    const miniCardsHtml = (Array.isArray(activeSum.miniCards) && activeSum.miniCards.length)
+      ? '<div class="summary-mini-cards">' +
+          activeSum.miniCards.map(function (mc) {
+            return (
+              '<div class="summary-mini-card">' +
+                '<strong>' + escapeHtml(mc.en) + '</strong>' +
+                '<span>' + escapeHtml(mc.tr) + '</span>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>'
+      : '';
 
     const kwHtml = theme.keywords.map(function (kw, idx) {
       return (
@@ -1108,8 +1474,9 @@
           '</div>' +
           '<div class="keyword-card__tr">🇹🇷 ' + escapeHtml(kw.tr) + '</div>' +
           '<p class="keyword-card__ex"><em>' + escapeHtml(kw.ex) + '</em></p>' +
-          '<div class="keyword-card__btns">' +
+          '<div class="keyword-card__btns" style="flex-wrap:wrap;">' +
             '<button type="button" class="mini-action-btn" data-kw-speak="' + idx + '">🔊 Dinle</button>' +
+            '<button type="button" class="mini-action-btn' + (window.EngPortals && window.EngPortals.isInWordBox(kw.word) ? ' is-saved' : '') + '" data-kw-box="' + idx + '">' + (window.EngPortals && window.EngPortals.isInWordBox(kw.word) ? '📦 Kutuda ✓' : '📦 Kelime Kutusu') + '</button>' +
             '<button type="button" class="mini-action-btn" data-kw-save="' + idx + '">📓 Not Al</button>' +
           '</div>' +
         '</div>'
@@ -1118,12 +1485,15 @@
 
     ws.innerHTML =
       '<section class="eng-card">' +
-        '<h3>📌 Özet Bilgiler (Konu Seç)</h3>' +
-        '<p class="eng-card__lead">Aşağıdan hangi alt konuyu seçersen, o konunun en önemli kuralları ve özet bilgileri anında açılır.</p>' +
+        '<h3>📌 Sade ve Akılda Kalıcı Özet Bilgiler (Konu Seç)</h3>' +
+        '<p class="eng-card__lead">Karmaşık cümleler olmadan, tek bakışta öğreneceğin sade kurallar ve hızlı hatırlatma kartları!</p>' +
+        cheatHtml +
         '<div class="summary-topic-pills">' + pillsHtml + '</div>' +
         '<div class="grammar-block" style="margin-bottom:0;">' +
           '<h4>' + escapeHtml(activeSum.topic) + '</h4>' +
+          simpleRuleHtml +
           '<ul class="summary-points">' + pointsHtml + '</ul>' +
+          miniCardsHtml +
         '</div>' +
       '</section>' +
       '<section class="eng-card">' +
@@ -1150,6 +1520,26 @@
       btn.addEventListener('click', function () {
         const kw = theme.keywords[Number(btn.getAttribute('data-kw-save'))];
         if (kw) quickSaveWordToNotes(kw.word, kw.tr, kw.ex);
+      });
+    });
+
+    ws.querySelectorAll('[data-kw-box]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const kw = theme.keywords[Number(btn.getAttribute('data-kw-box'))];
+        if (kw && window.EngPortals) {
+          if (window.EngPortals.isInWordBox(kw.word)) {
+            window.EngPortals.removeFromWordBox(kw.word);
+          } else {
+            window.EngPortals.addToWordBox({
+              word: kw.word,
+              tr: kw.tr,
+              pos: kw.pos,
+              ex: kw.ex,
+              source: theme.code + ' Anahtar Kelime'
+            });
+          }
+          renderWorkspace();
+        }
       });
     });
   }
@@ -1253,8 +1643,14 @@
           content: builtRaw.replace(/[{}]/g, ''),
           meta: { unit: theme.code + ': ' + theme.trTitle, type: 'Paragraf' }
         });
+        let storyP = 0;
+        if (window.EngPortals) {
+          storyP = window.EngPortals.awardDirectPrestige('story_' + theme.id, true);
+          window.EngPortals.logActivity('İnteraktif Paragraf', theme.code + ' kendi paragrafını oluşturup kaydetti', storyP ? ('+' + storyP + 'P') : '📓');
+          renderGamifyUI(true);
+        }
         refreshNotesUI();
-        showToast('Kendi paragrafın Not Defterine kaydedildi! 📓');
+        showToast('Kendi paragrafın Not Defterine kaydedildi! 📓' + (storyP ? (' +' + storyP + ' Prestij ⭐') : ''));
       });
     }
 
@@ -1265,11 +1661,12 @@
   }
 
   /* ========================================================================
-     SEKME 4: SIRALI KİLİTLİ 4 ETKİNLİK
+     SEKME 4: SIRALI KİLİTLİ 4 ETKİNLİK (Serbest Gezinme Modunda Tümü Açık!)
      1) Boşluk Doldurma  2) Kelime Sürükleme  3) Seçenekli  4) Açık Uçlu
      ======================================================================== */
 
   function isStepUnlocked(themeId, stepNum) {
+    if (state.freeExplore) return true;
     if (stepNum === 1) return true;
     const tp = getThemeProgress(themeId);
     if (stepNum === 2) return Boolean(tp.act1);
@@ -1312,7 +1709,7 @@
       const done = Boolean(tp[s.key]);
       const active = state.activeActivityStep === s.num;
       const cls = 'step-card' + (active ? ' is-active' : '') + (done ? ' is-done' : '') + (!unlocked ? ' is-locked' : '');
-      const statusText = done ? '✅ Bitti' : (unlocked ? '🔓 Açık' : '🔒 Kilitli');
+      const statusText = done ? '✅ Bitti' : (unlocked ? (state.freeExplore ? '🔓 Serbest' : '🔓 Açık') : '🔒 Kilitli');
       return (
         '<button type="button" class="' + cls + '" data-act-step="' + s.num + '">' +
           '<div class="step-card__top"><span>' + s.icon + ' Adım ' + s.num + '</span><span>' + statusText + '</span></div>' +
@@ -1329,7 +1726,7 @@
       btn.addEventListener('click', function () {
         const num = Number(btn.getAttribute('data-act-step'));
         if (!isStepUnlocked(theme.id, num)) {
-          showToast('🔒 Önce Adım ' + (num - 1) + ' etkinliğini tamamlamalısın!');
+          showToast('🔒 Önce Adım ' + (num - 1) + ' etkinliğini tamamla (veya üstten Serbest Gezinme Modunu aç)!');
           return;
         }
         state.activeActivityStep = num;
@@ -1415,8 +1812,20 @@
           return;
         }
         sess.submitted = true;
+        let okFb = 0;
+        let gainedFb = 0;
+        act.items.forEach(function (item, idx) {
+          const val = String(sess.data[idx] || '').trim().toLowerCase();
+          const ok = item.answers.some(function (a) { return a.toLowerCase() === val; });
+          if (ok) {
+            okFb++;
+            if (window.EngPortals) gainedFb += window.EngPortals.awardDirectPrestige('fb_' + theme.id + '_' + idx, true);
+          }
+        });
+        if (window.EngPortals) window.EngPortals.recordActivityAccuracy(okFb, act.items.length);
         playSfx('ok');
         markMilestone(theme.id, 'act1');
+        if (gainedFb > 0) showToast('Boşluk Doldurma tamamlandı! +' + gainedFb + ' Prestij ⭐');
         renderWorkspace();
       });
     }
@@ -1575,8 +1984,19 @@
           return;
         }
         sess.submitted = true;
+        let okDnd = 0;
+        let gainedDnd = 0;
+        act.puzzles.forEach(function (puz, pIdx) {
+          const ok = sess.data[pIdx].placed.join(' ') === puz.correct.join(' ');
+          if (ok) {
+            okDnd++;
+            if (window.EngPortals) gainedDnd += window.EngPortals.awardDirectPrestige('dnd_' + theme.id + '_' + pIdx, true);
+          }
+        });
+        if (window.EngPortals) window.EngPortals.recordActivityAccuracy(okDnd, act.puzzles.length);
         playSfx('ok');
         markMilestone(theme.id, 'act2');
+        if (gainedDnd > 0) showToast('Kelime Sürükleme tamamlandı! +' + gainedDnd + ' Prestij ⭐');
         renderWorkspace();
       });
     }
@@ -1676,10 +2096,16 @@
           return;
         }
         sess.submitted = true;
+        let okMc = 0;
+        let gainedMc = 0;
         act.items.forEach(function (item, idx) {
-          if (sess.data[idx] !== item.answer) {
+          const mid = 'mc_' + theme.id + '_' + idx;
+          if (sess.data[idx] === item.answer) {
+            okMc++;
+            if (window.EngPortals) gainedMc += window.EngPortals.awardDirectPrestige(mid, false);
+          } else {
             recordMistake({
-              id: 'mc_' + theme.id + '_' + idx,
+              id: mid,
               source: theme.code + ' • Etkinlik 3 (Seçenekli)',
               q: item.q,
               options: item.options,
@@ -1689,8 +2115,10 @@
             });
           }
         });
+        if (window.EngPortals) window.EngPortals.recordActivityAccuracy(okMc, act.items.length);
         playSfx('ok');
         markMilestone(theme.id, 'act3');
+        if (gainedMc > 0) showToast('Seçenekli Etkinlik bitti! +' + gainedMc + ' Prestij ⭐');
         renderWorkspace();
       });
     }
@@ -1747,7 +2175,7 @@
       }).join('');
       reviewHtml =
         '<div class="review-box review-box--success">' +
-          '<strong>🎉 Tüm Etkinlikler Tamamlandı! (' + goodCount + ' / ' + act.items.length + ' hedef yapı sağlandı)</strong> — Şimdi 10 Soruluk Konu Sonu Testine hazırsın!' +
+          '<strong>🎉 Açık Uçlu Etkinlik Tamamlandı! (' + goodCount + ' / ' + act.items.length + ' hedef yapı sağlandı)</strong> — Şimdi 20 Soruluk Konu Sonu Testine geçebilirsin!' +
           list +
         '</div>';
     }
@@ -1760,7 +2188,7 @@
         (!sess.submitted
           ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="oe-check-btn">Değerlendir ve Örnek Çözümleri Gör</button>'
           : '<button type="button" class="bookmark-pill" id="oe-retry-btn">🔄 Yeniden Yaz</button>' +
-            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="oe-to-test-btn">Konu Sonu Testine Geç (10 Soru) &rarr;</button>') +
+            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="oe-to-test-btn">Konu Sonu Testine Geç (20 Soru) &rarr;</button>') +
       '</div>' +
       reviewHtml;
 
@@ -1777,12 +2205,26 @@
           return String(sess.data[idx] || '').trim().length >= 5;
         });
         if (!allWritten) {
-          showToast('Lütfen 3 açık uçlu soruya da en az bir kısa cümle yaz!');
+          showToast('Lütfen ' + act.items.length + ' açık uçlu soruya da en az bir kısa cümle yaz!');
           return;
         }
         sess.submitted = true;
+        let okOe = 0;
+        let gainedOe = 0;
+        act.items.forEach(function (item, idx) {
+          const text = String(sess.data[idx] || '').trim();
+          const lower = text.toLowerCase();
+          const words = text.split(/\s+/).filter(Boolean);
+          const hasKeyword = item.mustIncludeAny.some(function (k) { return lower.includes(k.toLowerCase()); });
+          if (words.length >= (item.minWords || 3) && hasKeyword) {
+            okOe++;
+            if (window.EngPortals) gainedOe += window.EngPortals.awardDirectPrestige('oe_' + theme.id + '_' + idx, true);
+          }
+        });
+        if (window.EngPortals) window.EngPortals.recordActivityAccuracy(okOe, act.items.length);
         playSfx('ok');
         markMilestone(theme.id, 'act4');
+        if (gainedOe > 0) showToast('Açık Uçlu Etkinlik tamamlandı! +' + gainedOe + ' Prestij ⭐');
         renderWorkspace();
       });
     }
@@ -1804,14 +2246,91 @@
   }
 
   /* ========================================================================
-     SEKME 5: 10 SORULUK SÜRELİ KONU SONU TESTİ (5 DK + 3 CAN + BOMBA PATLAMA)
+     SEKME 5: 20 SORULUK SÜRELİ KONU SONU TESTİ (15 DK + 4 CAN + ARA VERME)
      ======================================================================== */
 
+  function readPausedQuizzes() {
+    try {
+      const raw = localStorage.getItem(PAUSED_QUIZ_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writePausedQuizzes(map) {
+    try {
+      localStorage.setItem(PAUSED_QUIZ_KEY, JSON.stringify(map));
+    } catch (e) {
+      // yoksay
+    }
+  }
+
+  function getPausedQuiz(themeId) {
+    const map = readPausedQuizzes();
+    const rec = map[themeId];
+    if (!rec || typeof rec !== 'object') return null;
+    if (!rec.timeLeft || rec.timeLeft <= 0) return null;
+    return rec;
+  }
+
+  function savePausedQuiz(quizObj) {
+    if (!quizObj || !quizObj.themeId || quizObj.status !== 'running') return;
+    const map = readPausedQuizzes();
+    map[quizObj.themeId] = {
+      themeId: quizObj.themeId,
+      index: quizObj.index,
+      wrongCount: quizObj.wrongCount,
+      maxWrong: quizObj.maxWrong || 4,
+      timeLeft: Math.max(1, quizObj.timeLeft),
+      answers: Array.isArray(quizObj.answers) ? quizObj.answers.slice() : [],
+      lastFeedback: quizObj.lastFeedback || null,
+      savedAt: new Date().toISOString()
+    };
+    writePausedQuizzes(map);
+  }
+
+  function clearPausedQuiz(themeId) {
+    if (!themeId) return;
+    const map = readPausedQuizzes();
+    if (themeId in map) {
+      delete map[themeId];
+      writePausedQuizzes(map);
+    }
+  }
+
   function stopActiveQuizTimer() {
-    if (state.quiz && state.quiz.timerId) {
+    if (state.quiz) {
+      const wasRunning = state.quiz.status === 'running';
+      if (wasRunning) {
+        savePausedQuiz(state.quiz);
+      }
+      if (state.quiz.timerId) {
+        clearInterval(state.quiz.timerId);
+        state.quiz.timerId = null;
+      }
+      if (wasRunning) {
+        state.quiz = null;
+      }
+    }
+  }
+
+  function pauseAndExitTimedQuiz(theme) {
+    if (!state.quiz || state.quiz.status !== 'running') return;
+    const savedTime = state.quiz.timeLeft;
+    const answeredCount = state.quiz.answers.length;
+    savePausedQuiz(state.quiz);
+    if (state.quiz.timerId) {
       clearInterval(state.quiz.timerId);
       state.quiz.timerId = null;
     }
+    state.quiz = null;
+    if (window.EngPortals && theme) {
+      window.EngPortals.logActivity('Süreli Test (Ara)', theme.code + ' testine ara verildi (' + answeredCount + ' soru kayıtlı)', 'Kalan: ' + formatMMSS(savedTime));
+    }
+    showToast('⏸️ Teste ara verildi! Kalan süren (' + formatMMSS(savedTime) + ') ve cevapların kaydedildi.');
+    renderWorkspace();
   }
 
   function formatMMSS(sec) {
@@ -1820,21 +2339,45 @@
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
-  function startTimedQuiz(theme) {
-    stopActiveQuizTimer();
-    state.quiz = {
-      themeId: theme.id,
-      status: 'running', // running | exploded | finished
-      index: 0,
-      wrongCount: 0,
-      maxWrong: 3,       // 3. yanlışta (3 can bitince) bomba patlar!
-      timeLeft: 300,     // 5 dakika = 300 sn
-      answers: [],       // [{ qIdx, chosen, correct, isOk }]
-      lastFeedback: null,
-      showExplodedReview: false,
-      reason: '',
-      timerId: null
-    };
+  function startTimedQuiz(theme, resumeSaved) {
+    if (state.quiz && state.quiz.timerId) {
+      clearInterval(state.quiz.timerId);
+      state.quiz.timerId = null;
+    }
+    const paused = resumeSaved ? getPausedQuiz(theme.id) : null;
+    if (!paused) {
+      clearPausedQuiz(theme.id);
+    }
+
+    state.quiz = paused
+      ? {
+          themeId: theme.id,
+          status: 'running',
+          index: Math.min(paused.index || 0, Math.max(0, theme.timedTest.length - 1)),
+          wrongCount: paused.wrongCount || 0,
+          maxWrong: 4,
+          timeLeft: Math.max(1, paused.timeLeft),
+          answers: Array.isArray(paused.answers) ? paused.answers.slice() : [],
+          lastFeedback: paused.lastFeedback || { ok: true, text: '▶️ Kaldığın yerden devam ediyorsun! Kalan süre: ' + formatMMSS(paused.timeLeft) },
+          showExplodedReview: false,
+          reason: '',
+          timerId: null
+        }
+      : {
+          themeId: theme.id,
+          status: 'running', // running | exploded | finished
+          index: 0,
+          wrongCount: 0,
+          maxWrong: 4,       // 4. yanlışta (4 can bitince) bomba patlar!
+          timeLeft: 900,     // 15 dakika = 900 sn
+          answers: [],       // [{ qIdx, chosen, correct, isOk }]
+          lastFeedback: null,
+          showExplodedReview: false,
+          reason: '',
+          timerId: null
+        };
+
+    savePausedQuiz(state.quiz);
 
     state.quiz.timerId = setInterval(function () {
       if (!state.quiz || state.quiz.status !== 'running') {
@@ -1845,11 +2388,14 @@
       const timerEl = document.getElementById('quiz-timer-val');
       const timerWrap = document.getElementById('quiz-timer-wrap');
       if (timerEl) timerEl.textContent = formatMMSS(state.quiz.timeLeft);
-      if (timerWrap && state.quiz.timeLeft <= 45) {
+      if (timerWrap && state.quiz.timeLeft <= 60) {
         timerWrap.classList.add('is-urgent');
       }
+      if (state.quiz.timeLeft % 5 === 0 && state.quiz.timeLeft > 0) {
+        savePausedQuiz(state.quiz);
+      }
       if (state.quiz.timeLeft <= 0) {
-        triggerBombExplosion('Süre doldu! 5 dakikanın sonuna geldik ve bomba patladı.');
+        triggerBombExplosion('Süre doldu! 15 dakikanın sonuna geldik ve bomba patladı.');
       }
     }, 1000);
 
@@ -1857,8 +2403,12 @@
   }
 
   function triggerBombExplosion(reasonText) {
-    stopActiveQuizTimer();
+    if (state.quiz && state.quiz.timerId) {
+      clearInterval(state.quiz.timerId);
+      state.quiz.timerId = null;
+    }
     if (!state.quiz) return;
+    clearPausedQuiz(state.quiz.themeId);
     state.quiz.status = 'exploded';
     state.quiz.reason = reasonText;
     playSfx('boom');
@@ -1895,23 +2445,45 @@
     // Başlangıç ekranı
     if (!qz) {
       const alreadyDone = Boolean(getThemeProgress(theme.id).timedTest);
+      const paused = getPausedQuiz(theme.id);
+      const qCount = theme.timedTest.length;
+      const pausedBannerHtml = paused
+        ? '<div class="review-box review-box--success" style="margin-top:0;margin-bottom:14px;">' +
+            '<strong>⏸️ Ara Verilmiş Testin Kayıtlı!</strong><br>' +
+            'Kaldığın Soru: <strong>' + (Math.min(paused.index + 1, qCount)) + ' / ' + qCount + '</strong> • ' +
+            'Cevaplanan: <strong>' + (paused.answers ? paused.answers.length : 0) + '</strong> • ' +
+            'Kalan Süre: <strong>' + formatMMSS(paused.timeLeft) + '</strong> • ' +
+            'Kalan Can: <strong>' + Math.max(0, 4 - (paused.wrongCount || 0)) + '/4</strong>' +
+          '</div>'
+        : '';
+
       ws.innerHTML =
         '<section class="quiz-arena" id="quiz-arena">' +
           '<h3 style="margin-top:0;font-family:var(--font-book);font-size:1.35rem;">💣 Konu Sonu Süreli Test — ' + escapeHtml(theme.code) + '</h3>' +
-          '<p class="eng-card__lead">Bu testte <strong>10 çoktan seçmeli soru</strong> ve toplam <strong>5 dakika</strong> süren var. Dikkatli ol: <strong>3 canın</strong> var — 3. yanlışı yaptığında bomba animasyonla patlar ve baştan başlarsın!</p>' +
+          '<p class="eng-card__lead">Bu testte <strong>' + qCount + ' çoktan seçmeli soru</strong> ve toplam <strong>15 dakika</strong> süren var. Dikkatli ol: <strong>4 canın</strong> var — 4. yanlışı yaptığında bomba animasyonla patlar! İstersen test sırasında <strong>⏸️ Teste Ara Ver ve Çık</strong> butonuna basıp kaldığın süre ve cevapları kaydedebilirsin.</p>' +
+          pausedBannerHtml +
           '<div class="grammar-formula">' +
-            '⏱️ Süre: 05:00  •  ❤️ Hak: 3 Can (3. yanlışta patlar!)  •  📝 Soru: 10 Adet  •  ' +
-            (alreadyDone ? '✅ Bu testi daha önce geçtin!' : '🎯 Geçince ilerleme barı artar!') +
+            '⏱️ Süre: 15:00  •  ❤️ Hak: 4 Can (4. yanlışta patlar!)  •  📝 Soru: ' + qCount + ' Adet  •  ' +
+            (alreadyDone ? '✅ Bu testi daha önce geçtin!' : '🎯 Geçince Yıllık İlerleme & Ünvan Barı artar!') +
           '</div>' +
           '<div class="eng-btn-row">' +
-            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="start-quiz-btn">🚀 Testi Başlat (5:00)</button>' +
+            (paused
+              ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="start-quiz-btn">▶️ Testi Başlat — Kaldığın Yerden Devam Et (' + formatMMSS(paused.timeLeft) + ')</button>' +
+                '<button type="button" class="bookmark-pill" id="start-fresh-quiz-btn">🔄 Baştan Başla (15:00)</button>'
+              : '<button type="button" class="bookmark-pill bookmark-pill--accent" id="start-quiz-btn">🚀 Testi Başlat (15:00)</button>') +
             '<button type="button" class="bookmark-pill" id="toggle-sound-btn">' + (state.soundEnabled ? '🔊 Sesler: Açık' : '🔇 Sesler: Kapalı') + '</button>' +
           '</div>' +
         '</section>';
 
       document.getElementById('start-quiz-btn').addEventListener('click', function () {
-        startTimedQuiz(theme);
+        startTimedQuiz(theme, Boolean(paused));
       });
+      const freshBtn = document.getElementById('start-fresh-quiz-btn');
+      if (freshBtn) {
+        freshBtn.addEventListener('click', function () {
+          startTimedQuiz(theme, false);
+        });
+      }
       document.getElementById('toggle-sound-btn').addEventListener('click', function () {
         state.soundEnabled = !state.soundEnabled;
         renderWorkspace();
@@ -1922,9 +2494,9 @@
     // Canlı test veya patlamış / bitmiş durum
     const total = theme.timedTest.length;
     const livesLeft = Math.max(0, qz.maxWrong - qz.wrongCount);
-    const bombStageCls = qz.wrongCount === 1 ? ' stage-1' : (qz.wrongCount >= 2 ? ' stage-2' : '');
+    const bombStageCls = qz.wrongCount === 1 || qz.wrongCount === 2 ? ' stage-1' : (qz.wrongCount >= 3 ? ' stage-2' : '');
 
-    const heartsHtml = [0, 1, 2].map(function (i) {
+    const heartsHtml = [0, 1, 2, 3].map(function (i) {
       const lost = i >= livesLeft ? ' is-lost' : '';
       return '<span class="bomb-life' + lost + '" aria-hidden="true">❤️</span>';
     }).join('');
@@ -1947,11 +2519,12 @@
       ws.innerHTML =
         '<section class="quiz-arena">' +
           '<div class="review-box review-box--success" style="margin-top:0;">' +
-            '<h3 style="margin:0 0 6px;font-family:var(--font-book);">🏆 Tebrikler! Bomba Patlamadan Testi Bitirdin!</h3>' +
-            '<p style="margin:0;">Skorun: <strong>' + correctNum + ' / ' + total + '</strong> • Kalan Süre: <strong>' + formatMMSS(qz.timeLeft) + '</strong> • Kalan Can: <strong>' + livesLeft + '/3</strong></p>' +
+            '<h3 style="margin:0 0 6px;font-family:var(--font-book);">🏆 Tebrikler! Bomba Patlamadan ' + total + ' Soruluk Testi Bitirdin!</h3>' +
+            '<p style="margin:0;">Skorun: <strong>' + correctNum + ' / ' + total + '</strong> • Kalan Süre: <strong>' + formatMMSS(qz.timeLeft) + '</strong> • Kalan Can: <strong>' + livesLeft + '/4</strong></p>' +
           '</div>' +
           '<div class="eng-btn-row">' +
-            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="quiz-restart-btn">🔄 Testi Tekrar Çöz</button>' +
+            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="quiz-to-vocab-btn">📚 Ünite Kelime Listesi &amp; Etkinliğine Geç &rarr;</button>' +
+            '<button type="button" class="bookmark-pill" id="quiz-restart-btn">🔄 Testi Tekrar Çöz</button>' +
             (state.activeThemeIdx < state.themes.length - 1
               ? '<button type="button" class="bookmark-pill" id="quiz-next-theme-btn">Sonraki Temaya Geç &rarr;</button>'
               : '') +
@@ -1962,12 +2535,24 @@
           '</div>' +
         '</section>';
 
+      const tvBtn = document.getElementById('quiz-to-vocab-btn');
+      if (tvBtn) {
+        tvBtn.addEventListener('click', function () {
+          state.activeTab = 'vocab';
+          renderAll();
+        });
+      }
       document.getElementById('quiz-restart-btn').addEventListener('click', function () {
-        startTimedQuiz(theme);
+        startTimedQuiz(theme, false);
       });
       const ntBtn = document.getElementById('quiz-next-theme-btn');
       if (ntBtn) {
         ntBtn.addEventListener('click', function () {
+          const nextTheme = state.themes[state.activeThemeIdx + 1];
+          if (nextTheme && window.EngPortals && !window.EngPortals.isThemeUnlocked(nextTheme.number)) {
+            showToast('🔒 ' + nextTheme.code + ' açılmadan önce ' + theme.code + ' haftaları ve Kelime Etkinliğini tamamlamalısın!');
+            return;
+          }
           state.activeThemeIdx += 1;
           state.activeTab = 'lesson';
           state.activeSummaryIdx = 0;
@@ -2037,12 +2622,12 @@
             wrongHtml +
           '</div>' +
           '<div class="eng-btn-row">' +
-            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="exploded-restart-btn">🔄 Şimdi Baştan Başla (5:00)</button>' +
+            '<button type="button" class="bookmark-pill bookmark-pill--accent" id="exploded-restart-btn">🔄 Şimdi Baştan Başla (15:00)</button>' +
           '</div>' +
         '</section>';
 
       document.getElementById('exploded-restart-btn').addEventListener('click', function () {
-        startTimedQuiz(theme);
+        startTimedQuiz(theme, false);
       });
       return;
     }
@@ -2051,10 +2636,10 @@
       '<section class="quiz-arena" id="quiz-arena" style="min-height:360px;">' +
         '<div class="quiz-hud">' +
           '<div><strong>Soru ' + (qz.index + 1) + ' / ' + total + '</strong></div>' +
-          '<div class="quiz-timer' + (qz.timeLeft <= 45 ? ' is-urgent' : '') + '" id="quiz-timer-wrap">' +
+          '<div class="quiz-timer' + (qz.timeLeft <= 60 ? ' is-urgent' : '') + '" id="quiz-timer-wrap">' +
             '<span aria-hidden="true">⏱️</span><span id="quiz-timer-val">' + formatMMSS(qz.timeLeft) + '</span>' +
           '</div>' +
-          '<div class="quiz-bomb-meter" title="3. yanlışta bomba patlar!">' +
+          '<div class="quiz-bomb-meter" title="4. yanlışta bomba patlar!">' +
             '<div class="bomb-icon-wrap' + bombStageCls + '" aria-hidden="true">💣</div>' +
             '<div class="bomb-lives" aria-label="Kalan can: ' + livesLeft + '">' + heartsHtml + '</div>' +
           '</div>' +
@@ -2064,8 +2649,9 @@
           '<p class="q-item__text">' + (qz.index + 1) + '. ' + escapeHtml(curQ.q) + '</p>' +
           '<div class="q-options">' + optsHtml + '</div>' +
         '</div>' +
-        '<div class="eng-btn-row">' +
-          '<button type="button" class="mini-action-btn" id="quiz-abort-restart-btn">🔄 Sıfırla</button>' +
+        '<div class="eng-btn-row" style="align-items:center;">' +
+          '<button type="button" class="bookmark-pill" id="quiz-pause-exit-btn">⏸️ Teste Ara Ver ve Çık (Kaydet)</button>' +
+          '<button type="button" class="mini-action-btn" id="quiz-abort-restart-btn">🔄 Baştan Sıfırla</button>' +
           '<button type="button" class="mini-action-btn" id="quiz-toggle-sfx">' + (state.soundEnabled ? '🔊 Ses Açık' : '🔇 Ses Kapalı') + '</button>' +
         '</div>' +
         overlayHtml +
@@ -2079,9 +2665,16 @@
         state.quiz.answers.push({ qIdx: state.quiz.index, chosen: chosen, correct: curQ.answer, isOk: isOk });
 
         if (isOk) {
+          let gp = 0;
+          if (window.EngPortals) {
+            gp = window.EngPortals.awardDirectPrestige('test_' + theme.id + '_' + state.quiz.index, false);
+            window.EngPortals.recordQuestionAccuracy(1, 1);
+            renderGamifyUI(false);
+          }
           playSfx('ok');
-          state.quiz.lastFeedback = { ok: true, text: '✅ Soru ' + (state.quiz.index + 1) + ' doğru! Harika gidiyorsun.' };
+          state.quiz.lastFeedback = { ok: true, text: '✅ Soru ' + (state.quiz.index + 1) + ' doğru!' + (gp ? ' (+' + gp + ' Prestij ⭐)' : '') };
         } else {
+          if (window.EngPortals) window.EngPortals.recordQuestionAccuracy(0, 1);
           recordMistake({
             id: 'test_' + theme.id + '_' + state.quiz.index,
             source: theme.code + ' • Süreli Test',
@@ -2093,31 +2686,42 @@
           });
           state.quiz.wrongCount += 1;
           if (state.quiz.wrongCount >= state.quiz.maxWrong) {
-            triggerBombExplosion('3. yanlışı yaptın ve 3 canın bitti! Bomba patladı.');
+            triggerBombExplosion('4. yanlışı yaptın ve 4 canın bitti! Bomba patladı.');
             return;
           }
           playSfx('wrong');
           state.quiz.lastFeedback = {
             ok: false,
-            text: '⚠️ Dikkat! Yanlış cevap (' + state.quiz.wrongCount + '/3 yanlış). Soru Hata Kutusuna eklendi!'
+            text: '⚠️ Dikkat! Yanlış cevap (' + state.quiz.wrongCount + '/4 yanlış). Soru Hata Kutusuna eklendi!'
           };
         }
 
         if (state.quiz.index + 1 >= total) {
-          stopActiveQuizTimer();
+          if (state.quiz.timerId) {
+            clearInterval(state.quiz.timerId);
+            state.quiz.timerId = null;
+          }
+          clearPausedQuiz(theme.id);
           state.quiz.status = 'finished';
           markMilestone(theme.id, 'timedTest');
           renderWorkspace();
         } else {
           state.quiz.index += 1;
+          savePausedQuiz(state.quiz);
           renderWorkspace();
         }
       });
     });
 
+    const pauseExitBtn = document.getElementById('quiz-pause-exit-btn');
+    if (pauseExitBtn) {
+      pauseExitBtn.addEventListener('click', function () {
+        pauseAndExitTimedQuiz(theme);
+      });
+    }
     const restartExploded = document.getElementById('exploded-restart-btn');
     if (restartExploded) {
-      restartExploded.addEventListener('click', function () { startTimedQuiz(theme); });
+      restartExploded.addEventListener('click', function () { startTimedQuiz(theme, false); });
     }
     const reviewExploded = document.getElementById('exploded-review-btn');
     if (reviewExploded) {
@@ -2128,7 +2732,7 @@
     }
     const abortBtn = document.getElementById('quiz-abort-restart-btn');
     if (abortBtn) {
-      abortBtn.addEventListener('click', function () { startTimedQuiz(theme); });
+      abortBtn.addEventListener('click', function () { startTimedQuiz(theme, false); });
     }
     const sfxBtn = document.getElementById('quiz-toggle-sfx');
     if (sfxBtn) {
@@ -2244,11 +2848,16 @@
         if (!window.AsiesDB) return;
         const titleEl = document.getElementById('drawer-note-title');
         const contentEl = document.getElementById('drawer-note-content');
+        const titleVal = titleEl.value.trim();
+        const contentVal = contentEl.value.trim();
         window.AsiesDB.notes.save('eng', {
-          title: titleEl.value.trim(),
-          content: contentEl.value.trim(),
+          title: titleVal,
+          content: contentVal,
           meta: { unit: unitSelect ? unitSelect.value : 'Genel İngilizce', type: 'Ders Notu' }
         });
+        if (window.EngPortals) {
+          window.EngPortals.logActivity('Not Defteri', '"' + titleVal + '" notu kaydedildi', '📓');
+        }
         titleEl.value = '';
         contentEl.value = '';
         refreshNotesUI();
@@ -2329,32 +2938,50 @@
 
     const gridHtml = filteredWeeks.map(function (w) {
       const isDone = Boolean(state.weeksDone[w.week]);
+      const isUnlocked = !window.EngPortals || window.EngPortals.isWeekUnlockedByVocab(w);
       const isActive = w.week === curWeek.week;
-      const typeCls = w.badgeType === 'exam' ? ' is-exam' : (w.badgeType === 'seal' ? ' is-seal' : '');
-      const statusIcon = isDone ? '✅' : (w.badgeType === 'exam' ? '📝' : (w.badgeType === 'seal' ? '🏅' : (w.badgeType === 'break' ? '🌿' : '•')));
+      const typeCls = (w.badgeType === 'exam' ? ' is-exam' : (w.badgeType === 'seal' ? ' is-seal' : '')) + (!isUnlocked ? ' is-locked-week' : '');
+      const statusIcon = !isUnlocked ? '🔒' : (isDone ? '✅' : (w.badgeType === 'exam' ? '📝' : (w.badgeType === 'seal' ? '🏅' : (w.badgeType === 'break' ? '🌿' : '•'))));
       return (
         '<button type="button" class="week-tile' + (isActive ? ' is-active' : '') + (isDone ? ' is-done' : '') + typeCls + '" data-select-week="' + w.week + '">' +
           '<span class="week-tile__top"><span>' + w.week + '. Hafta</span><span>' + statusIcon + '</span></span>' +
           '<span class="week-tile__title">' + escapeHtml(w.title) + '</span>' +
-          '<span class="week-tile__tag">T' + w.themeNumber + ' • ' + escapeHtml(w.badge) + '</span>' +
+          '<span class="week-tile__tag">T' + w.themeNumber + ' • ' + (!isUnlocked ? 'Kilitli' : escapeHtml(w.badge)) + '</span>' +
         '</button>'
       );
     }).join('');
 
+    const curWeekUnlocked = !window.EngPortals || window.EngPortals.isWeekUnlockedByVocab(curWeek);
     const badgeExtraCls = curWeek.badgeType === 'exam'
       ? ' week-badge--exam'
       : (curWeek.badgeType === 'seal' ? ' week-badge--seal' : (curWeek.badgeType === 'break' ? ' week-badge--break' : ''));
 
-    const goalsHtml = (curWeek.goals || []).map(function (g) {
-      return '<li>' + escapeHtml(g) + '</li>';
+    const tasksArr = curWeek.tasks || (curWeek.goals || []).map(function (g, i) {
+      return { id: 'w' + curWeek.week + '_t' + (i + 1), text: g, isNotebook: false };
+    });
+    const tasksHtml = tasksArr.map(function (task) {
+      const checked = window.EngPortals && window.EngPortals.isTaskDone(task.id);
+      return (
+        '<div class="week-task-item' + (checked ? ' is-checked' : '') + '">' +
+          '<label class="week-task-item__label">' +
+            '<input type="checkbox" data-task-check="' + escapeHtml(task.id) + '" data-task-text="' + escapeHtml(task.text) + '"' + (checked ? ' checked' : '') + '>' +
+            '<span>' + escapeHtml(task.text) + '</span>' +
+          '</label>' +
+          (task.isNotebook
+            ? '<button type="button" class="mini-action-btn" data-task-write="' + escapeHtml(curWeek.week + '. Hafta — ' + curWeek.title) + '">✍️ Defterde Yaz</button>'
+            : '') +
+        '</div>'
+      );
     }).join('');
 
     const wordsHtml = (curWeek.words || []).map(function (item, idx) {
+      const inBox = window.EngPortals && window.EngPortals.isInWordBox(item.word);
       return (
         '<div class="week-word-pill">' +
           '<strong>' + escapeHtml(item.word) + '</strong>' +
           '<span>— ' + escapeHtml(item.tr) + '</span>' +
           '<button type="button" class="mini-action-btn" data-w-speak="' + idx + '" title="Dinle">🔊</button>' +
+          '<button type="button" class="mini-action-btn' + (inBox ? ' is-saved' : '') + '" data-w-box="' + idx + '" title="Kelime Kutusuna Ekle">' + (inBox ? '📦 ✓' : '📦') + '</button>' +
           '<button type="button" class="mini-action-btn" data-w-note="' + idx + '" title="Not Defterine Ekle">📓</button>' +
         '</div>'
       );
@@ -2405,8 +3032,8 @@
       reviewHtml =
         '<div class="review-box ' + (allOk ? 'review-box--success' : 'review-box--warn') + '">' +
           '<strong>' + (allOk
-            ? '🎉 Mükemmel! ' + curWeek.week + '. Hafta kontrolünü 3/3 geçtin ve hafta tamamlandı olarak işaretlendi!'
-            : 'Sonuç: ' + correctCount + ' / ' + curWeek.miniCheck.length + ' doğru. Çözümleri inceleyip tekrar deneyebilirsin.') +
+            ? '🎉 Mükemmel! ' + curWeek.week + '. Hafta kontrolünü ' + curWeek.miniCheck.length + '/' + curWeek.miniCheck.length + ' geçtin ve hafta tamamlandı olarak işaretlendi!'
+            : 'Sonuç: ' + correctCount + ' / ' + curWeek.miniCheck.length + ' doğru. Yanlışların Hata Kutusuna eklendi; çözümleri inceleyip tekrar deneyebilirsin.') +
           '</strong>' +
           itemsHtml +
         '</div>';
@@ -2416,16 +3043,71 @@
       lesson: 'Konu Anlatımına Git',
       summary: 'Özet & Kelimelere Git',
       paragraph: 'Paragraf & Hikâyeye Git',
-      activities: 'Sıralı Etkinliklere Git',
-      test: '10 Soruluk Süreli Teste Git'
+      activities: 'Etkinliklere Git',
+      test: '20 Soruluk Süreli Teste Git'
     };
+
+    const examBlockHtml = (curWeekUnlocked && window.EngPortals) ? window.EngPortals.getExamBlockHtml(curWeek.week) : '';
+    const prevThemeNum = curWeek.themeNumber - 1;
+    const lockReasons = [];
+    if (curWeek.week > 1 && !state.weeksDone[curWeek.week - 1]) {
+      lockReasons.push('Önce <strong>' + (curWeek.week - 1) + '. Hafta</strong> tamamlanmalı.');
+    }
+    if (prevThemeNum >= 1 && window.EngPortals && !window.EngPortals.isThemeUnlocked(curWeek.themeNumber)) {
+      window.EngPortals.getUnitMissingReasons(prevThemeNum).forEach(function (r) {
+        lockReasons.push(escapeHtml(r) + ' tamamlanmalı.');
+      });
+    }
+    const lockedNoticeHtml =
+      '<div class="review-box review-box--warn" style="margin-top:0;">' +
+        '<h4 style="margin:0 0 6px;font-family:var(--font-book);">🔒 ' + curWeek.week + '. Hafta Henüz Kilitli!</h4>' +
+        '<p style="margin:0 0 8px;">Bu haftanın içeriklerine geçebilmek için aşağıdaki adımları tamamlamalısın:</p>' +
+        '<ul style="margin:0 0 12px;padding-left:20px;">' + lockReasons.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' +
+        '<div class="eng-btn-row" style="margin-top:0;">' +
+          (curWeek.week > 1 && !state.weeksDone[curWeek.week - 1]
+            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="unlock-prev-week-btn">&larr; ' + (curWeek.week - 1) + '. Haftaya Git</button>'
+            : '') +
+          (prevThemeNum >= 1 && window.EngPortals && !window.EngPortals.isThemeUnlocked(curWeek.themeNumber)
+            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="unlock-prev-vocab-btn">🧩 THEME ' + prevThemeNum + ' Kelime Etkinliğine Git &rarr;</button>'
+            : '') +
+          '<button type="button" class="bookmark-pill" id="unlock-free-mode-btn">🔓 Serbest Gezinme Modunu Aç</button>' +
+        '</div>' +
+      '</div>';
+
+    const detailInnerHtml = !curWeekUnlocked
+      ? lockedNoticeHtml
+      : (
+        examBlockHtml +
+        '<div class="grammar-tip" style="margin-bottom:16px;">💡 <strong>Altın Hatırlatma:</strong> ' + escapeHtml(curWeek.remember) + '</div>' +
+        '<h4 style="margin:0 0 8px;font-family:var(--font-book);color:var(--nature-moss);">🎯 Bu Haftanın Çalışma Görevleri (' + tasksArr.length + ' Görev — İşaretleyerek Takip Et)</h4>' +
+        '<div class="week-task-list">' + tasksHtml + '</div>' +
+        '<h4 style="margin:0 0 6px;font-family:var(--font-book);color:var(--nature-moss);">🔤 Haftanın Hedef Kelimeleri</h4>' +
+        '<div class="week-word-chips">' + wordsHtml + '</div>' +
+        '<div class="eng-btn-row" style="margin-top:4px;margin-bottom:20px;">' +
+          (linkedThemeIdx >= 0
+            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="week-jump-theme-btn">📖 ' + escapeHtml(linkedTheme.code) + ' — ' + escapeHtml(tabNames[curWeek.actionTab] || 'Derse Git') + ' &rarr;</button>'
+            : '') +
+          '<button type="button" class="bookmark-pill" id="week-toggle-done-btn">' + (curWeekDone ? '↩️ Tamamlandı İşaretini Kaldır' : '✅ Bu Haftayı Tamamlandı İşaretle') + '</button>' +
+        '</div>' +
+        '<div style="padding-top:16px;border-top:1.5px dashed var(--eng-border);">' +
+          '<h3>⚡ ' + curWeek.week + '. Hafta Hızlı Kontrol (' + curWeek.miniCheck.length + ' Soru)</h3>' +
+          '<p class="eng-card__lead">En az ' + Math.ceil(curWeek.miniCheck.length * 0.7) + '/' + curWeek.miniCheck.length + ' doğru yanıtla; haftan otomatik tamamlandı olarak kaydedilsin, Prestij ve Ünvan Barın dolsun!</p>' +
+          quizHtml +
+          '<div class="eng-btn-row">' +
+            (!wqState.submitted
+              ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="week-quiz-submit">Cevapları Kontrol Et</button>'
+              : '<button type="button" class="bookmark-pill" id="week-quiz-retry">Tekrar Çöz</button>') +
+          '</div>' +
+          reviewHtml +
+        '</div>'
+      );
 
     ws.innerHTML =
       '<section class="eng-card">' +
         '<div class="roadmap-head">' +
           '<div>' +
             '<h3>📅 6. Sınıf İngilizce — 36 Haftalık Ders &amp; Çalışma Planı</h3>' +
-            '<p class="eng-card__lead" style="margin-bottom:0;">1. Dönem (Hafta 1–18: Theme 1–4) ve 2. Dönem (Hafta 19–36: Theme 5–8) boyunca adım adım ilerle, yazılılara hazırlan ve 8 mührü topla!</p>' +
+            '<p class="eng-card__lead" style="margin-bottom:0;">1. Dönem (Hafta 1–18: Theme 1–4) ve 2. Dönem (Hafta 19–36: Theme 5–8) boyunca adım adım ilerle, yazılı provalarını çöz ve 8 mührü topla!</p>' +
           '</div>' +
           '<div class="roadmap-progress-wrap">' +
             '<div class="eng-progress-box__row">' +
@@ -2459,34 +3141,82 @@
             '<button type="button" class="mini-action-btn" id="week-next-btn"' + (curWeek.week >= totalWeeks ? ' disabled' : '') + '>Sonraki Hafta &rarr;</button>' +
           '</div>' +
         '</div>' +
-
-        '<div class="grammar-tip" style="margin-bottom:16px;">💡 <strong>Altın Hatırlatma:</strong> ' + escapeHtml(curWeek.remember) + '</div>' +
-
-        '<h4 style="margin:0 0 8px;font-family:var(--font-book);color:var(--nature-moss);">🎯 Bu Haftanın Çalışma Görevleri</h4>' +
-        '<ol class="week-goals">' + goalsHtml + '</ol>' +
-
-        '<h4 style="margin:0 0 6px;font-family:var(--font-book);color:var(--nature-moss);">🔤 Haftanın Hedef Kelimeleri</h4>' +
-        '<div class="week-word-chips">' + wordsHtml + '</div>' +
-
-        '<div class="eng-btn-row" style="margin-top:4px;margin-bottom:20px;">' +
-          (linkedThemeIdx >= 0
-            ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="week-jump-theme-btn">📖 ' + escapeHtml(linkedTheme.code) + ' — ' + escapeHtml(tabNames[curWeek.actionTab] || 'Derse Git') + ' &rarr;</button>'
-            : '') +
-          '<button type="button" class="bookmark-pill" id="week-toggle-done-btn">' + (curWeekDone ? '↩️ Tamamlandı İşaretini Kaldır' : '✅ Bu Haftayı Tamamlandı İşaretle') + '</button>' +
-        '</div>' +
-
-        '<div style="padding-top:16px;border-top:1.5px dashed var(--eng-border);">' +
-          '<h3>⚡ ' + curWeek.week + '. Hafta Hızlı Kontrol (3 Soru)</h3>' +
-          '<p class="eng-card__lead">3 soruyu doğru yanıtla; haftan otomatik tamamlandı olarak kaydedilsin!</p>' +
-          quizHtml +
-          '<div class="eng-btn-row">' +
-            (!wqState.submitted
-              ? '<button type="button" class="bookmark-pill bookmark-pill--accent" id="week-quiz-submit">Cevapları Kontrol Et</button>'
-              : '<button type="button" class="bookmark-pill" id="week-quiz-retry">Tekrar Çöz</button>') +
-          '</div>' +
-          reviewHtml +
-        '</div>' +
+        detailInnerHtml +
       '</section>';
+
+    // Kilitli hafta → önceki hafta / önceki ünite Kelime Etkinliği / Serbest Gezinme
+    const unlockPrevWeekBtn = document.getElementById('unlock-prev-week-btn');
+    if (unlockPrevWeekBtn && curWeek.week > 1) {
+      unlockPrevWeekBtn.addEventListener('click', function () {
+        state.activeWeek = curWeek.week - 1;
+        renderWorkspace();
+      });
+    }
+    const unlockFreeBtn = document.getElementById('unlock-free-mode-btn');
+    if (unlockFreeBtn) {
+      unlockFreeBtn.addEventListener('click', function () {
+        toggleFreeExplore(true);
+      });
+    }
+    const unlockVocabBtn = document.getElementById('unlock-prev-vocab-btn');
+    if (unlockVocabBtn && prevThemeNum >= 1) {
+      unlockVocabBtn.addEventListener('click', function () {
+        const pIdx = state.themes.findIndex(function (t) { return t.number === prevThemeNum; });
+        if (pIdx >= 0) {
+          state.activeThemeIdx = pIdx;
+          state.activeTab = 'vocab';
+          renderAll();
+        }
+      });
+    }
+
+    // Yazılı provası olaylarını bağla
+    if (curWeekUnlocked && window.EngPortals) {
+      window.EngPortals.bindExamEvents(ws, curWeek.week);
+    }
+
+    // Haftalık görev checkbox'ları ve "Defterde Yaz" kısa yolu
+    ws.querySelectorAll('[data-task-check]').forEach(function (chk) {
+      chk.addEventListener('change', function () {
+        if (window.EngPortals) {
+          window.EngPortals.toggleTaskDone(chk.getAttribute('data-task-check'), chk.getAttribute('data-task-text') || '');
+        }
+      });
+    });
+    ws.querySelectorAll('[data-task-write]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const titleInput = document.getElementById('drawer-note-title');
+        const unitSel = document.getElementById('drawer-note-unit');
+        const openNotesBtn = document.getElementById('open-notes-drawer-btn');
+        if (openNotesBtn) openNotesBtn.click();
+        if (titleInput) {
+          titleInput.value = btn.getAttribute('data-task-write');
+          titleInput.focus();
+        }
+        if (unitSel && linkedTheme) {
+          unitSel.value = linkedTheme.code + ': ' + linkedTheme.trTitle;
+        }
+      });
+    });
+
+    // Haftanın kelimelerini Kelime Kutusuna ekle
+    ws.querySelectorAll('[data-w-box]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const wObj = curWeek.words[Number(btn.getAttribute('data-w-box'))];
+        if (wObj && window.EngPortals) {
+          if (window.EngPortals.isInWordBox(wObj.word)) {
+            window.EngPortals.removeFromWordBox(wObj.word);
+          } else {
+            window.EngPortals.addToWordBox({
+              word: wObj.word,
+              tr: wObj.tr,
+              source: curWeek.week + '. Hafta (' + (linkedTheme ? linkedTheme.code : 'İngilizce') + ')'
+            });
+          }
+          renderWorkspace();
+        }
+      });
+    });
 
     // Filtre düğmeleri
     ws.querySelectorAll('[data-week-filter]').forEach(function (btn) {
@@ -2575,13 +3305,14 @@
           showToast(curWeek.week + '. hafta tamamlandı olarak işaretlendi! 🎉');
         }
         saveWeeksDone();
+        renderThemeStrip();
         renderProgressUI();
         renderGamifyUI(true);
         renderWorkspace();
       });
     }
 
-    // Haftalık 3 soruluk hızlı kontrol
+    // Haftalık 10 soruluk hızlı kontrol
     ws.querySelectorAll('[data-wq]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (wqState.submitted) return;
@@ -2596,14 +3327,20 @@
     if (wSubmit) {
       wSubmit.addEventListener('click', function () {
         if (Object.keys(wqState.answers).length < curWeek.miniCheck.length) {
-          showToast('Lütfen önce tüm 3 soruyu işaretle.');
+          showToast('Lütfen önce tüm ' + curWeek.miniCheck.length + ' soruyu işaretle.');
           return;
         }
         wqState.submitted = true;
+        let okN = 0;
+        let gainedW = 0;
         curWeek.miniCheck.forEach(function (qItem, qIdx) {
-          if (wqState.answers[qIdx] !== qItem.answer) {
+          const wqid = 'week_' + curWeek.week + '_' + qIdx;
+          if (wqState.answers[qIdx] === qItem.answer) {
+            okN++;
+            if (window.EngPortals) gainedW += window.EngPortals.awardDirectPrestige(wqid, false);
+          } else {
             recordMistake({
-              id: 'week_' + curWeek.week + '_' + qIdx,
+              id: wqid,
               source: curWeek.week + '. Hafta Kontrolü',
               q: qItem.q,
               options: qItem.options,
@@ -2613,18 +3350,27 @@
             });
           }
         });
-        const allRight = curWeek.miniCheck.every(function (qItem, qIdx) {
-          return wqState.answers[qIdx] === qItem.answer;
-        });
-        if (allRight) {
+        if (window.EngPortals) window.EngPortals.recordQuestionAccuracy(okN, curWeek.miniCheck.length);
+        const passScore = Math.ceil(curWeek.miniCheck.length * 0.7);
+        const passedWeek = okN >= passScore;
+        if (passedWeek) {
           state.weeksDone[curWeek.week] = true;
           saveWeeksDone();
+          if (window.EngPortals) {
+            window.EngPortals.logActivity('Hafta Kontrolü', curWeek.week + '. Hafta Hızlı Kontrolü (' + curWeek.miniCheck.length + ' soru) geçildi', okN + '/' + curWeek.miniCheck.length + (gainedW ? ' (+' + gainedW + 'P)' : ''));
+          }
           playSfx('ok');
+          renderThemeStrip();
           renderProgressUI();
           renderGamifyUI(true);
-          showToast('Harika! ' + curWeek.week + '. Hafta tamamlandı! 🎉');
+          if (window.EngPopQuiz && window.EngPopQuiz.checkAutoTrigger) {
+            window.EngPopQuiz.checkAutoTrigger();
+          }
+          showToast('Harika! ' + curWeek.week + '. Hafta tamamlandı (' + okN + '/' + curWeek.miniCheck.length + ')!' + (gainedW ? ' +' + gainedW + ' Prestij ⭐' : ' 🎉'));
         } else {
           playSfx('wrong');
+          showToast('Haftayı geçmek için en az ' + passScore + '/' + curWeek.miniCheck.length + ' doğru yapmalısın (' + okN + '/' + curWeek.miniCheck.length + ').');
+          renderGamifyUI(false);
         }
         renderWorkspace();
       });
@@ -2718,8 +3464,10 @@
         if (!item) return;
         state.mistakeTries[id] = oIdx;
         if (oIdx === item.answer) {
+          const gainedFix = window.EngPortals ? window.EngPortals.awardMistakeFixPrestige(item.id) : 0;
           playSfx('ok');
-          showToast('Doğru çözdün! İstersen Kaldır butonuyla silebilirsin. ✅');
+          renderGamifyUI(true);
+          showToast('Doğru çözdün!' + (gainedFix ? ' +' + gainedFix + ' Prestij Puanı kazandın! ⭐' : ' İstersen Kaldır butonuyla silebilirsin. ✅'));
         } else {
           playSfx('wrong');
         }
@@ -2801,9 +3549,12 @@
     body.innerHTML =
       '<div class="grammar-formula" style="margin-top:0;margin-bottom:14px;">' +
         '📊 Puanın: <strong>' + st.points + '</strong> • ' +
-        '📅 Haftalık Plan: <strong>' + st.weeksCompleted + '/36</strong> (+' + (st.weeksCompleted * 10) + 'p) • ' +
-        '🔥 Günlük Seri: <strong>' + st.curStreak + ' gün</strong> (+' + (st.curStreak * 5 + st.bestStreak * 2) + 'p) • ' +
-        '🎯 Tema Adımları: <strong>' + st.totalMilestones + '</strong> (+' + (st.totalMilestones * 2) + 'p)' +
+        '📅 Haftalar: <strong>' + st.weeksCompleted + '/36</strong> (+' + (st.weeksCompleted * 10) + 'p) • ' +
+        '🧩 Kelime Etk.: <strong>' + (st.vocabGatesDone || 0) + '/8</strong> (+' + ((st.vocabGatesDone || 0) * 15) + 'p) • ' +
+        '📝 Yazılılar: <strong>' + (st.examsDone || 0) + '/4</strong> (+' + ((st.examsDone || 0) * 15) + 'p) • ' +
+        '🎯 Tema &amp; Görev: <strong>+' + (st.totalMilestones * 2 + (st.tasksDone || 0) + (st.topicQcRank || 0)) + 'p</strong> • ' +
+        '🎁 Pop Quiz: <strong>+' + (st.popBonusRank || 0) + 'p</strong> • ' +
+        '🔥 Seri: <strong>' + st.curStreak + ' gün</strong> (+' + (st.curStreak * 5 + st.bestStreak * 2) + 'p)' +
       '</div>' +
       '<div class="rank-tier-list">' + tiersHtml + '</div>';
   }
@@ -2913,6 +3664,34 @@
      ANA ÇİZİM VE BAŞLATMA
      ======================================================================== */
 
+  function setRole(nextRole) {
+    state.role = nextRole || 'student';
+    stopActiveQuizTimer();
+    if (window.EngPortals) window.EngPortals.stopExamTimer();
+
+    document.querySelectorAll('[data-role-switch]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-role-switch') === state.role);
+    });
+
+    const studentView = document.getElementById('student-main-view');
+    const portalView = document.getElementById('eng-portal-view');
+    if (!studentView || !portalView) return;
+
+    if (state.role === 'student') {
+      portalView.hidden = true;
+      studentView.hidden = false;
+      renderAll();
+    } else if (state.role === 'teacher' && window.EngPortals) {
+      studentView.hidden = true;
+      portalView.hidden = false;
+      window.EngPortals.renderTeacherPortal(portalView);
+    } else if (state.role === 'parent' && window.EngPortals) {
+      studentView.hidden = true;
+      portalView.hidden = false;
+      window.EngPortals.renderParentPortal(portalView);
+    }
+  }
+
   function renderWorkspace() {
     const ws = document.getElementById('eng-workspace');
     const theme = getActiveTheme();
@@ -2926,12 +3705,14 @@
     else if (state.activeTab === 'activities') renderActivitiesTab(ws, theme);
     else if (state.activeTab === 'test') renderTestTab(ws, theme);
     else if (state.activeTab === 'roadmap') renderRoadmapTab(ws);
+    else if (state.activeTab === 'vocab' && window.EngPortals) window.EngPortals.renderVocabTab(ws, theme);
   }
 
   function renderAll() {
     renderThemeStrip();
     renderUnitHero();
     renderProgressUI();
+    renderGamifyUI(false);
     renderSideRails();
     renderWorkspace();
   }
@@ -2947,12 +3728,82 @@
     if (!state.themes.length) return;
 
     loadProgress();
+
+    // Kelime Kutusu, Ünite Kelime Etkinliği, Yazılı Provası, Öğretmen & Veli Modüllerini Bağla
+    if (window.EngPortals) {
+      window.EngPortals.init({
+        state: state,
+        ENG_RANKS: ENG_RANKS,
+        showToast: showToast,
+        playSfx: playSfx,
+        speakEnglish: speakEnglish,
+        formatMMSS: formatMMSS,
+        countThemeDone: countThemeDone,
+        countTopicQcDone: countTopicQcDone,
+        recordMistake: recordMistake,
+        renderThemeStrip: renderThemeStrip,
+        renderProgressUI: renderProgressUI,
+        renderGamifyUI: renderGamifyUI,
+        renderWorkspace: renderWorkspace,
+        renderAll: renderAll,
+        setRole: setRole
+      });
+    }
+
     initThemeMode();
     initAudioMenu();
     initSearch();
     initNotesDrawer();
     initMistakesDrawer();
     initRanksModal();
+    if (window.EngPopQuiz) {
+      window.EngPopQuiz.init({
+        state: state,
+        showToast: showToast,
+        playSfx: playSfx,
+        countThemeDone: countThemeDone,
+        recordMistake: recordMistake,
+        renderProgressUI: renderProgressUI,
+        renderGamifyUI: renderGamifyUI
+      });
+    }
+
+    // Rol Değiştirme Butonları (Öğrenci / Öğretmen / Veli)
+    document.querySelectorAll('[data-role-switch]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setRole(btn.getAttribute('data-role-switch'));
+      });
+    });
+
+    // Serbest Gezinme Modu düğmesi
+    applyFreeExploreUI();
+    const freeExploreBtn = document.getElementById('free-explore-btn');
+    if (freeExploreBtn) {
+      freeExploreBtn.addEventListener('click', function () {
+        toggleFreeExplore();
+      });
+    }
+
+    // "🚀 Haftaya Başla" Butonu — Doğrudan öğrencinin bulunduğu haftaya götürür
+    const startCurrentWeekBtn = document.getElementById('start-current-week-btn');
+    if (startCurrentWeekBtn) {
+      startCurrentWeekBtn.addEventListener('click', function () {
+        stopActiveQuizTimer();
+        if (window.EngPortals) window.EngPortals.stopExamTimer();
+        const targetWeek = getRecommendedCurrentWeek();
+        state.activeWeek = targetWeek;
+        state.weekFilter = 'all';
+        state.activeTab = 'roadmap';
+        const wObj = state.weeks.find(function (w) { return w.week === targetWeek; });
+        if (wObj) {
+          const tIdx = state.themes.findIndex(function (t) { return t.id === wObj.themeId; });
+          if (tIdx >= 0) state.activeThemeIdx = tIdx;
+        }
+        renderAll();
+        const detail = document.getElementById('week-detail-card');
+        if (detail) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
 
     // ASIES ortak veri tabanına ziyareti ve öğrenci adını bağla
     if (window.AsiesDB) {
@@ -3003,7 +3854,9 @@
     // URL hash ile doğrudan tema veya hafta seçme desteği (#theme-5, #week-12 vb.)
     const hash = window.location.hash.replace('#', '');
     if (hash) {
-      if (hash.startsWith('week-')) {
+      if (hash === 'popquiz' && window.EngPopQuiz) {
+        setTimeout(function () { window.EngPopQuiz.openPopQuizModal(false); }, 300);
+      } else if (hash.startsWith('week-')) {
         const wNum = Number(hash.replace('week-', ''));
         if (wNum >= 1 && wNum <= state.weeks.length) {
           state.activeWeek = wNum;

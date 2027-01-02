@@ -73,15 +73,16 @@
 
 ## 6. Hüseyin Batuhan Çırnaz — İngilizce Dersi Sorumlusu (`ders/eng`)
 - **Üye:** Hüseyin Batuhan Çırnaz (`@batuhancirnaz266`)
-- **Son Güncelleme:** 2026-12-24
-- **Durum:** Ses & Melodi, Hata Kutusu, 10 Soruluk Kontrol, Günlük Seri & Ünvanlar Eklendi
+- **Son Güncelleme:** 2027-01-01
+- **Durum:** Sıralı Kilit, Serbest Gezinme, Prestij & Örnek Öğrenci, Doğruluk Oranları Tamamlandı
 - **Yapılanlar:**
-  - `library/eng/engagentcore.md` oluşturuldu ve 3 PDF kaynağına (2026–2027 MEB 6. Sınıf Ders Kitabı, ÇKÇKL Workbook, Unit 3: Downtown) dayalı 8 temalık müfredat veri bankası (`library/eng/js/data-part1.js`, `data-part2.js`) hazırlandı.
-  - Ortak ASIES kitap teması (`web_sitesi/css/theme.css`, `paper-canvas.js`), `AsiesDB` ve `book-audio.js` ile tam uyumlu etkileşimli İngilizce sitesi (`library/eng/index.html`, `css/eng.css`, `js/eng-app.js`, `engnotes.html`) geliştirildi.
-  - Not defteri yan çekmecesi `[hidden]` kapanmama hatası düzeltildi ve `library/eng/js/eng-weeks-data.js` ile 36 haftalık ders & çalışma planı eklendi.
-  - Ana sitedeki **Ses & Melodi** (`book-audio.js` + `#audio-menu` popover) İngilizce sitesine entegre edildi.
-  - Yan kenardaki figür ve kelime kutucukları **aşağıdan yukarı** hareket edecek, değişirken eski kelimeler yukarıdan çıkıp tüm temalardan farklı yeni kelimeler alttan gelecek şekilde yenilendi.
-  - Üst bara interaktif **⚠️ Hata Kutusu** (yanlış yapılan tüm soruları otomatik kaydetme, kutu içinde tekrar çözme ve tek tek veya topluca kaldırma) eklendi.
-  - Tüm 8 temada **"Konuyu Öğrendim mi?"** soruları **3'ten 10'a** çıkarıldı (toplam 80 soru).
-  - **🔥 Günlük Seri** ve haftalık ilerleme + günlük seriye göre yükselen **8 kademeli Ünvan Sistemi** (`Kelime Kâşifi` → `İngilizce Baş Bilgesi`) eklendi.
-- **Sıradaki Adım:** Tarayıcıda yeni özellikleri test edip `.\scripts\asies-git.ps1 save` ile `ders/eng` dalına göndermek ve GitHub'da `main` dalına Pull Request açmak.
+  - `library/eng/js/eng-enrich-activities.js` eklendi: 4 etkinlik tüm 8 temada büyütüldü (Boşluk Doldurma 10, Kelime Sürükleme 8, Seçenekli 10, Açık Uçlu 7 = 280 madde).
+  - **Sıralı Kilit Sistemi & 🔓 Serbest Gezinme Modu:** Üniteler (Theme 1→8), haftalar (1→36) ve 4 etkinlik sırayla kilitlendi (sonraki ünite için önceki ünitenin tüm içerikleri + kelime etkinliği + haftaları tamamlanmalı). Üst bara tek tıkla tüm kilitleri açan **Serbest Gezinme Modu** eklendi (bu modda çözümler yine kaydedilir ve prestij kazandırır).
+  - **⭐ Prestij Puanı & 👑 Örnek Öğrenci:** Direkt doğru soru `+10 Prestij`, doğru etkinlik maddesi `+5 Prestij`, **⚠️ Hata Kutusu**ndan telafi edilen soru `+4 Prestij` olarak eklendi. En çok prestij toplayan öğrenci **👑 Örnek Öğrenci** seçiliyor; Öğrenci dashboard/sınıf tablosunda, Öğretmen ve Veli panellerinde görünüyor.
+  - **🎯 Soru & Etkinlik Doğruluk Oranları (%):** Öğretmen tablosu, Öğretmen PDF raporu, öğrenci detayı ve Veli paneline soru ve etkinlik doğru yanıtlama oranları eklendi.
+  - **⏸️ Süreli Teste Ara Verme & Kaldığı Yerden Devam Etme:** 20 soruluk (15 dk / 4 can) Konu Sonu Süreli Testine **"⏸️ Teste Ara Ver ve Çık (Kaydet)"** butonu eklendi; kalan süre, cevaplanan sorular ve kalan can `localStorage` üzerinde (`asies_v1_eng_paused_quizzes`) kaydedilip tekrar başlatıldığında kaldığı yerden devam ediyor.
+  - **⬆️ Yan Kenar 4+4 Kelime Kutucuğu & 160 Ekstra Kelime:** Sağ ve sol kenardaki kelime kutucukları simetrik 4+4 (toplam 8 eşzamanlı, üst kutu taşma/kırpılma sorunu giderildi) ve 160 ekstra çeşitli kelime (toplam 271 benzersiz kelime) olarak düzenlendi.
+  - **🔒 Kelime Listesi Hafta & Ünite Kilitleri:** 7. Sekme (Kelime Listesi & Etkinlik) artık öğrencinin tamamlamadığı hafta ve ünitelerin kelimelerini kilitli tutar; öğrenci hafta ve üniteleri bitirdikçe (veya Serbest Gezinme Modunu açtığında) kelimeler ve kelime etkinliği açılır.
+  - **👑 Ünvan Seviyesi Destekli Örnek Öğrenci Skoru:** Örnek Öğrenci seçiminde Prestij Puanına ek olarak **Ünvan Seviyesi (`Seviye × 100`)** de belirleyici olarak eklendi.
+  - **🎁 Sürpriz Pop Quiz (Yazılı Öncesi & Karışık Tarihler — Gizli Takvim), Konu Bazlı 4×10 Kontrol, 10 Soruluk Haftalık Kontrol & Zengin Anlatım/Sade Özetler:** Yazılılardan 2 hafta önce (6, 15, 24, 33. haftalar), yazılı öncesi haftada (7, 16, 25, 34. haftalar) ve yıl boyu 27 karışık sürpriz tarihte (tarihler öğrenciye gösterilmeden, normal günlerde butonu gizli olarak) otomatik açılan, öğrencinin şu ana kadar öğrendiği konulardan 5 farklı tarzda soru soran ve ekstra Prestij (+15) & Ünvan (+5) kazandıran Pop Quiz (`eng-popquiz.js`); ünitelerde konu seçmeli 4×10 "Konuyu Öğrendim mi?" (320 soru); 36 haftanın tamamında 10 soruluk hızlı kontrol (360 soru); tablo/diyalog/sık hata kutularıyla zenginleştirilmiş konu anlatımları ve "1 Dakikada Özet" + mini kartlı sade özetler (`eng-enrich-lessons.js`); tüm **Altın Hatırlatma** metinlerinin güncel 20 soru / 15 dk / 4 can yapısına göre yenilenmesi ve **Haftalık Çalışma Görevleri + İnteraktif Paragraf** için `+5 Prestij` desteği eklendi.
+- **Sıradaki Adım:** Açık PR #19 üzerinden Ekip Başkanı (**Egemen Gülaçar**) onay ve Merge sürecini tamamlamak.
